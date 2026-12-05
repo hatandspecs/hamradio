@@ -1,0 +1,3396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What Predicts a W3YA-1 Relay, Across Every Station My Gateway Hears | Natale's Tech Notes</title>
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>What Predicts a W3YA-1 Relay, Across Every Station My Gateway Hears</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: November 29, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <p><strong>After three rounds of controlled tests from my own station, I still could
+not say what decides whether the W3YA-1 digipeater relays me. This article
+looks at every station instead, in two arms. Arm 1 tests twelve hypotheses
+about the variables in an APRS frame against 39,672 chances W3YA-1 had to
+relay 32 other transmitters, using nine statistical methods. Arm 2 tests the
+seven hypotheses arm 1 leaves open, with 192 controlled transmissions and
+further archive analysis. W3YA-1 relayed none of the 14,578 frames of 97
+bytes or more in the archive, and below that it has an edge that does not
+track signal strength, preamble length or modem type. Frames sent in quick
+succession and telemetry definition messages also show low relay rates, but
+a check added after review found that my receiver misses most of W3YA-1’s
+relays in exactly those bursts, so those findings say as much about my
+receiver as about W3YA-1. What sets the length edge is not observable from
+my station.</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Main result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Relay rates by level, within length bands</td>
+      <td>Rates fall from 4,361 of 14,422 (30%) at 82 B or less to 0 of 14,578 at 97 B or more</td>
+    </tr>
+    <tr>
+      <td>2. Logistic regression, clustered</td>
+      <td>Data type, hop alias, collisions, bursts and W3YA-1’s own recent traffic pass a multiple-comparison correction; signal shape and bit pattern do not</td>
+    </tr>
+    <tr>
+      <td>3. Dose-response curve</td>
+      <td>Half-rate point 82.3 B for <code class="language-plaintext highlighter-rouge">WIDE1-1</code> traffic against 91.7 B for everything else, with each station’s short-frame rate fitted separately</td>
+    </tr>
+    <tr>
+      <td>4. Mixed-effects regression</td>
+      <td>Station explains about 23% of the variation, frame content 13%, day 1%</td>
+    </tr>
+    <tr>
+      <td>5. Firth penalized regression</td>
+      <td>Messages relayed at 0.04 times the odds of position reports; <code class="language-plaintext highlighter-rouge">WIDE1-1</code> falls further than other paths at 83 to 88 B</td>
+    </tr>
+    <tr>
+      <td>6. Conditional regression on identical frames</td>
+      <td>No path effect detectable below 83 B; too few long matched frames to test above it</td>
+    </tr>
+    <tr>
+      <td>7. Trend tests</td>
+      <td>Collisions and same-station bursts lower the rate step by step</td>
+    </tr>
+    <tr>
+      <td>8. Generalized additive model</td>
+      <td>For one station’s position reports, <code class="language-plaintext highlighter-rouge">WIDE1-1</code> drops about 5 B before <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+    </tr>
+    <tr>
+      <td>9. Gradient boosting</td>
+      <td>Length alone predicts relays with AUC 0.81; the hop alias adds nothing once station and data type are known</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The methods agree that W3YA-1 behaves like a device with a fixed limit near
+90 bytes and no relay observed above 96, shared across stations it hears
+differently. That pattern points at something inside or at W3YA-1’s
+site, not at how strong any one station is. The verdict on each arm 1
+hypothesis follows the methods, then the arm 2 hypotheses, their tests and
+results, and a summary of what both arms can and cannot say.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Strength</th>
+      <th>Finding</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Strong</strong></td>
+      <td>No relay observed of a frame of 97 B or more: 0 of 14,578, from 14 transmitters and 9,114 distinct frames</td>
+    </tr>
+    <tr>
+      <td><strong>Strong</strong></td>
+      <td>A sharp edge below that, between 83 and 89 B for my frames and between 93 and 94 B for frames relayed to W3YA-1 on <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+    </tr>
+    <tr>
+      <td><strong>Strong, controlled</strong></td>
+      <td>The edge does not move with preamble length (E1, planned and predicted in advance) or with transmit power (my earlier tests)</td>
+    </tr>
+    <tr>
+      <td><strong>Strong</strong></td>
+      <td>No effect of bit pattern, twist or the transmitter’s modem class on relays</td>
+    </tr>
+    <tr>
+      <td><strong>Suggestive</strong></td>
+      <td>Telemetry definition messages are rarely relayed even with no earlier frame from the station; a following frame could still hide W3YA-1’s relay from my receiver</td>
+    </tr>
+    <tr>
+      <td><strong>Suggestive</strong></td>
+      <td>Relay rates rose within each station from 2026-11-23, with no change in my receiver’s view of W3YA-1</td>
+    </tr>
+    <tr>
+      <td><strong>Mostly my receiver</strong></td>
+      <td>Lower relay rates for frames in bursts and on a busy channel: my receiver misses W3YA-1’s copy under the same conditions</td>
+    </tr>
+    <tr>
+      <td><strong>Unresolved</strong></td>
+      <td>Whether <code class="language-plaintext highlighter-rouge">WIDE1-1</code> meets an earlier edge: the archive’s 9.4 B difference has a transmitter-level interval that includes zero, and E2 could not test it</td>
+    </tr>
+    <tr>
+      <td><strong>Unresolved</strong></td>
+      <td>What sets the edge</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Everything except E1 and E2 is exploratory: the hypotheses and the tests
+came from the same archive. Logs collected after 2026-11-29 will serve as a
+held-out check on the strong findings.</p>
+
+<h2 id="what-my-own-tests-have-ruled-out">What my own tests have ruled out</h2>
+
+<p><a href="/hamradio/articles/digipeater-frame-length-threshold">The Digipeater That Cannot Relay My
+Messages</a>
+found W3YA-1 relaying my gateway to 82 bytes and not above. <a href="/hamradio/articles/igate-modem-frame-length-2026-11">Frame Length
+Across Four Transmit Chains and Ten
+Digipeaters</a>
+found that at 89 bytes two radios with internal TNCs got 9 of 52 frames
+through, 4 of 7 of them from an FT5DR handheld, and two Dire Wolf transmit
+chains got 0 of 44.</p>
+
+<p>Between those articles and the station log, these have been varied at my end
+with no change at the edge:</p>
+
+<ul>
+  <li><strong>Transmit power</strong>, 5 to 75 W.</li>
+  <li><strong>Bit pattern</strong> of the padding: repeated dots, <code class="language-plaintext highlighter-rouge">U</code> (alternating bits) and
+pseudo-random text, 0 of 36 at 90 bytes.</li>
+  <li><strong>The radio, sound card, antenna and power together</strong>, by building a second
+Dire Wolf station on different hardware.</li>
+  <li><strong>Deviation</strong>, FM against data-FM audio paths, and Dire Wolf’s audio sample
+rate.</li>
+  <li><strong>The path</strong>: <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, <code class="language-plaintext highlighter-rouge">WIDE1-1</code>, and two-hop paths.</li>
+</ul>
+
+<p>None of it moved the edge. I do not know what does. My last attempt before
+this analysis was a census of every station’s frames by length alone, below.</p>
+
+<h2 id="the-data-2026-10-22-to-2026-11-29">The data, 2026-10-22 to 2026-11-29</h2>
+
+<p>This first arm transmits nothing. Every number comes from the 21 Dire Wolf
+logs on my gateway, from 2026-10-22 to 2026-11-29 UTC, 37.6 days, with my own
+calls excluded.</p>
+
+<ul>
+  <li><strong>Timestamps begin on 2026-11-08.</strong> The first twelve days have none, and
+their start date is estimated from timestamps stations put in their own
+packets. Without timestamps, copies of one transmission are grouped by how
+close together they arrive in the log. Calibrated on the timestamped half,
+copies of one transmission land a median 1 and at most 24 received frames
+apart, and a 10-frame window keeps 99.86% of them while merging 3.3% of later
+repeats into the earlier one. Variables that need a clock (collisions,
+bursts, time of day) exist only for the 25,662 trials from 2026-11-08 to
+2026-11-28.</li>
+  <li><strong>A trial is one frame from one transmitter that W3YA-1 could have
+relayed.</strong> The transmitter is the last station to have handled the frame:
+its source, or the digipeater that relayed it to W3YA-1. Its length comes
+from that transmitter’s own copy as my receiver heard it, so nothing is
+estimated. The next hop has to be one W3YA-1 takes: <code class="language-plaintext highlighter-rouge">WIDEn-N</code> with N of 1 or
+more, or <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name.</li>
+  <li><strong>Only transmitters W3YA-1 relayed at least once count.</strong> That establishes
+each one is in range. Nineteen transmitters with 73 trials between them
+never were, and are left out; including them moves no rate by more than
+0.1 percentage point.</li>
+  <li><strong>The outcome is whether I heard W3YA-1 relay that frame from that
+transmitter.</strong> W3YA-1 has no duplicate filter: it will relay the same frame
+again when a second digipeater hands it back. Each transmitter’s attempt is
+scored separately.</li>
+  <li><strong>A relay I failed to decode would read as a refusal.</strong> When a later
+digipeater’s copy proves W3YA-1 relayed a frame, I decoded W3YA-1’s own
+copy 5,908 times out of 6,529 (90.5%). That rate does not fall with frame
+length, but it falls sharply on a busy channel and after a burst from the
+same station; see “Robustness checks”. The first version of this article
+gave 142 of 143, from a one-off check that no script reproduces.</li>
+  <li><strong>Frames nobody relayed to me and I could not hear direct are absent from
+both sides of every ratio.</strong> The whole data set leans toward what reaches my
+receiver on a busy shared channel.</li>
+</ul>
+
+<p>39,672 trials, 18,139 distinct frames, 32 transmitters. The same frame
+repeats: W3NEP-2’s most frequent frame appears 3,028 times among the trials
+of 96 B or less.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Length W3YA-1 heard</th>
+      <th>Relayed</th>
+      <th>95% CI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>82 B or less</td>
+      <td>4,361 of 14,422 (30.2%)</td>
+      <td>29.5 to 31.0%</td>
+    </tr>
+    <tr>
+      <td>83 to 88 B</td>
+      <td>1,220 of 4,785 (25.5%)</td>
+      <td>24.3 to 26.8%</td>
+    </tr>
+    <tr>
+      <td>89 to 92 B</td>
+      <td>206 of 2,142 (9.6%)</td>
+      <td>8.4 to 10.9%</td>
+    </tr>
+    <tr>
+      <td>93 to 96 B</td>
+      <td>259 of 3,745 (6.9%)</td>
+      <td>6.1 to 7.8%</td>
+    </tr>
+    <tr>
+      <td>97 B or more</td>
+      <td>0 of 14,578</td>
+      <td>0.0 to 0.03%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Lengths are on-air bytes: 7 per address, control, PID, information field,
+two flags and the frame check sequence. At 1200 baud each byte is 6.67 ms.</p>
+
+<h2 id="a-census-by-frame-length-alone">A census by frame length alone</h2>
+
+<p><strong>Counted by length, W3YA-1 relayed no input longer than 95 bytes from any
+station, and between 89 and 95 bytes nearly all of its relays came from one
+transmitter. Length alone could not say why.</strong> The census was the last step
+I took looking for a single pattern before turning to every variable at
+once.</p>
+
+<h3 id="the-lengths-w3ya-1-relayed">The lengths W3YA-1 relayed</h3>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/w3ya_input_lengths.png" alt="Histogram of the on-air lengths W3YA-1 relayed, as it heard them, from 35 to 95 bytes, split into exact and inferred measurements" /></p>
+
+<p>I heard 32,417 relays by W3YA-1 of other stations’ frames. The input length is
+what W3YA-1 heard before it added anything:</p>
+
+<ul>
+  <li><strong>Exact, 6,049 relays:</strong> the transmitter’s own copy was in the log.</li>
+  <li><strong>Inferred, 26,368 relays:</strong> W3YA-1’s copy minus the 7 bytes of its own
+callsign, which it inserts when it consumes a <code class="language-plaintext highlighter-rouge">WIDEn-N</code> hop and does not
+insert when the path named it. Checked against every exact pair, the rule
+gives the right input length 5,976 times out of 6,049 (98.8%).</li>
+</ul>
+
+<p>Inputs run from 35 to 95 bytes, median 73. The longest frame W3YA-1 put on the
+air was 102 bytes, a 95-byte input plus its callsign.</p>
+
+<h3 id="every-frame-my-gateway-heard-over-the-same-span">Every frame my gateway heard over the same span</h3>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/heard_lengths.png" alt="Histogram of every frame length the gateway decoded, 30 to 225 bytes, with a dashed line at 95 bytes marking the longest frame W3YA-1 relayed" /></p>
+
+<p>274,264 decoded copies from stations other than mine, median 92 bytes, 90th
+percentile 121 bytes. 44.4% are longer than 95 bytes. Three decodes over 240
+bytes are corrupt and are not plotted. The channel is full of frames longer
+than anything W3YA-1 relays.</p>
+
+<h3 id="the-relay-rate-by-length">The relay rate by length</h3>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/w3ya_relay_probability.png" alt="Relay probability against length heard in 4-byte bins with 95% intervals, for all in-range transmitters and with KE4MHE-10 excluded, and trial counts per bin underneath" /></p>
+
+<p>How to read this chart:</p>
+
+<ul>
+  <li><strong>Each dot is the share of trials W3YA-1 relayed</strong> in a 4-byte bin of
+length, such as 88 to 91 bytes.</li>
+  <li><strong>The vertical bar through each dot is its Wilson 95% confidence
+interval.</strong> A short bar means many trials and a well-measured rate; a long
+bar means few trials. Where a bar rises far above a dot at zero, as it does
+past 140 bytes, the zero rests on a few dozen trials.</li>
+  <li><strong>Blue is every in-range transmitter; orange leaves out KE4MHE-10</strong>, the
+one station that dominates the long frames.</li>
+  <li><strong>The lower panel counts the trials in each bin</strong> on a logarithmic scale:
+each gridline is ten times the one below. Bins with fewer than 10 trials
+are not plotted.</li>
+</ul>
+
+<p>The band totals are in the table above. With KE4MHE-10 left out, the drop is
+sharper:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Length W3YA-1 heard</th>
+      <th>Excluding KE4MHE-10</th>
+      <th>95% CI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>82 B or less</td>
+      <td>1,554 of 7,241 (21.5%)</td>
+      <td>20.5 to 22.4%</td>
+    </tr>
+    <tr>
+      <td>83 to 88 B</td>
+      <td>425 of 2,918 (14.6%)</td>
+      <td>13.3 to 15.9%</td>
+    </tr>
+    <tr>
+      <td>89 to 92 B</td>
+      <td>6 of 1,038 (0.6%)</td>
+      <td>0.3 to 1.3%</td>
+    </tr>
+    <tr>
+      <td>93 to 96 B</td>
+      <td>3 of 1,811 (0.2%)</td>
+      <td>0.1 to 0.5%</td>
+    </tr>
+    <tr>
+      <td>97 B or more</td>
+      <td>0 of 5,021</td>
+      <td>0.0 to 0.1%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Byte by byte, the curve is not a function of length alone. Each byte count is
+dominated by a few recurring frames from a few stations:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Length</th>
+      <th>Relayed</th>
+      <th> </th>
+      <th>Length</th>
+      <th>Relayed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>84</td>
+      <td>886 of 2,322</td>
+      <td> </td>
+      <td>92</td>
+      <td>47 of 250</td>
+    </tr>
+    <tr>
+      <td>85</td>
+      <td>7 of 345</td>
+      <td> </td>
+      <td>93</td>
+      <td>251 of 1,244</td>
+    </tr>
+    <tr>
+      <td>88</td>
+      <td>277 of 1,818</td>
+      <td> </td>
+      <td>94</td>
+      <td>3 of 252</td>
+    </tr>
+    <tr>
+      <td>89</td>
+      <td>16 of 86</td>
+      <td> </td>
+      <td>95</td>
+      <td>5 of 1,475</td>
+    </tr>
+    <tr>
+      <td>90</td>
+      <td>7 of 28</td>
+      <td> </td>
+      <td>96</td>
+      <td>0 of 774</td>
+    </tr>
+    <tr>
+      <td>91</td>
+      <td>136 of 1,778</td>
+      <td> </td>
+      <td>97</td>
+      <td>0 of 747</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="the-frames-that-got-through-above-88-bytes">The frames that got through above 88 bytes</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Heard from</th>
+      <th>Original source</th>
+      <th>Length</th>
+      <th>Relayed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>NJ3T-4</td>
+      <td>93 B</td>
+      <td>244 of 1,243</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>K3DNA</td>
+      <td>91 B</td>
+      <td>134 of 426</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>W3YMW</td>
+      <td>92 B</td>
+      <td>24 of 61</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>KA2NDW-1</td>
+      <td>92 B</td>
+      <td>21 of 82</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>W3NEP-2</td>
+      <td>95 B</td>
+      <td>5 of 3,533</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>456 of the 465 relays between 89 and 95 bytes came through KE4MHE-10. Through
+that one transmitter, NJ3T-4’s 93-byte beacon got through one time in five and
+W3NEP-2’s 95-byte frames one time in 700 (Fisher p = 2e-142). Two bytes and a
+different frame separate them.</p>
+
+<p>KE4MHE-10’s own frames between 83 and 92 bytes were relayed 0 of 123 times;
+the frames it relayed for others between 83 and 96 bytes went through 1,251
+of 4,782 (Fisher p = 1e-16). Same radio, same path into W3YA-1. The hop
+W3YA-1 would take is <code class="language-plaintext highlighter-rouge">WIDE1-1</code> on KE4MHE-10’s own frames and <code class="language-plaintext highlighter-rouge">WIDE2-1</code> on the
+others, but the packet types differ too.</p>
+
+<h3 id="the-stations-w3ya-1-refused">The stations W3YA-1 refused</h3>
+
+<p>Seventeen transmitters had a frame of 89 bytes or more refused. Fifteen of
+them had frames of 82 bytes or less relayed; the other two had one relay each,
+BARKYV’s at 85 bytes and K3ARL-3’s at 89. The twelve with 20 or more long
+refusals:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter</th>
+      <th>km from W3YA-1</th>
+      <th>Registry device</th>
+      <th>Not relayed</th>
+      <th>of which 89 B or more</th>
+      <th>Relayed</th>
+      <th>Longest relayed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>66</td>
+      <td>Microsat WX3in1 Plus 2.0</td>
+      <td>17,585</td>
+      <td>12,139</td>
+      <td>4,058</td>
+      <td>95 B</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>91</td>
+      <td>mixed</td>
+      <td>8,303</td>
+      <td>4,264</td>
+      <td>113</td>
+      <td>85 B</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>32</td>
+      <td>UIdigi</td>
+      <td>3,841</td>
+      <td>1,760</td>
+      <td>360</td>
+      <td>88 B</td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>23</td>
+      <td>Kantronics KPC-3</td>
+      <td>884</td>
+      <td>582</td>
+      <td>244</td>
+      <td>90 B</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>77</td>
+      <td>Microsat WX3in1 Mini</td>
+      <td>729</td>
+      <td>442</td>
+      <td>192</td>
+      <td>93 B</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>49</td>
+      <td>UIdigi</td>
+      <td>461</td>
+      <td>387</td>
+      <td>9</td>
+      <td>82 B</td>
+    </tr>
+    <tr>
+      <td>KF0JZM-7</td>
+      <td> </td>
+      <td>unregistered tocall</td>
+      <td>204</td>
+      <td>192</td>
+      <td>10</td>
+      <td>76 B</td>
+    </tr>
+    <tr>
+      <td>W3NEP-2</td>
+      <td>153</td>
+      <td>Microsat WX3in1 Plus 2.0</td>
+      <td>138</td>
+      <td>58</td>
+      <td>6</td>
+      <td>70 B</td>
+    </tr>
+    <tr>
+      <td>BARKYV</td>
+      <td> </td>
+      <td>none heard</td>
+      <td>101</td>
+      <td>82</td>
+      <td>1</td>
+      <td>85 B</td>
+    </tr>
+    <tr>
+      <td>N3TJJ-13</td>
+      <td>119</td>
+      <td>Microsat WX3in1 Plus 2.0</td>
+      <td>37</td>
+      <td>29</td>
+      <td>1</td>
+      <td>72 B</td>
+    </tr>
+    <tr>
+      <td>WA3HLC-1</td>
+      <td>127</td>
+      <td>Microsat WX3in1 Mini</td>
+      <td>36</td>
+      <td>21</td>
+      <td>1</td>
+      <td>72 B</td>
+    </tr>
+    <tr>
+      <td>NJ3T-4</td>
+      <td>148</td>
+      <td>Kantronics KPC-3</td>
+      <td>45</td>
+      <td>20</td>
+      <td>11</td>
+      <td>88 B</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Distances run from W3YA-1’s beacon position to each digipeater’s. The
+registry device comes from the station’s most-used tocall, looked up in the
+aprs.fi device registry.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter modem</th>
+      <th>Stations</th>
+      <th>82 B or less</th>
+      <th>83 to 88 B</th>
+      <th>89 to 96 B</th>
+      <th>97 B or more</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hardware, Kantronics KPC-3</td>
+      <td>K3DNA, NJ3T-4</td>
+      <td>135 of 335</td>
+      <td>118 of 245</td>
+      <td>2 of 189</td>
+      <td>0 of 415</td>
+    </tr>
+    <tr>
+      <td>Hardware, UIdigi (TNC2 class)</td>
+      <td>WO3T-1, W3VO-1</td>
+      <td>79 of 464</td>
+      <td>290 of 2,060</td>
+      <td>0 of 1,186</td>
+      <td>0 of 961</td>
+    </tr>
+    <tr>
+      <td>Microsat, modem type not established</td>
+      <td>7 stations</td>
+      <td>3,099 of 11,326</td>
+      <td>810 of 2,460</td>
+      <td>463 of 4,301</td>
+      <td>0 of 13,117</td>
+    </tr>
+    <tr>
+      <td>Other or unknown</td>
+      <td>21 stations</td>
+      <td>1,048 of 2,297</td>
+      <td>2 of 20</td>
+      <td>0 of 211</td>
+      <td>0 of 85</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The four hardware-modem digipeaters got 2 of 1,375 relayed between 89 and 96
+bytes, against 214 of 799 at 82 bytes or less (Fisher p = 1e-98). My
+2026-11-26 result, where two internal-TNC radios got through at 89 bytes and
+two Dire Wolf chains did not, suggested hardware against software tone
+generation as the dividing line. Across the channel’s hardware-modem
+digipeaters it is not.</p>
+
+<h3 id="what-the-census-could-not-separate">What the census could not separate</h3>
+
+<p>The census answered which lengths W3YA-1 relays and for whom. It could not
+say why, because every comparison it made moved several things at once.
+KE4MHE-10’s own frames and its relays differ in path, packet type and source
+together. Adjacent byte counts differ in station mix more than in length. The
+hardware-modem stations are also the closest digipeaters. Separating those
+needs every measurable variable in one analysis, with the station held fixed.</p>
+
+<h2 id="the-variables-my-receiver-can-measure-in-a-frame">The variables my receiver can measure in a frame</h2>
+
+<p><strong>The census looked at frame length, the transmitting station, its equipment
+and its distance from W3YA-1, and could not separate them. The rest of this
+article looks at every other variable my station can know about a frame from
+hearing it, and tests them all together.</strong></p>
+
+<h3 id="what-an-aprs-packet-is-on-the-air">What an APRS packet is on the air</h3>
+
+<p>An APRS packet is an AX.25 frame sent as audio tones through an FM radio at
+1200 bits per second: a 1200 Hz tone (mark) and a 2200 Hz tone (space), with
+a change of tone for every 0 bit. In the order it is transmitted:</p>
+
+<ol>
+  <li><strong>Preamble.</strong> The transmitter keys up and sends repeated flag bytes while
+the receiving station’s demodulator locks on. Its length is the
+transmitter’s <code class="language-plaintext highlighter-rouge">TXDELAY</code> setting, and no receiver logs it.</li>
+  <li><strong>Address field</strong>, 7 bytes per address. The destination, which in APRS
+is a “tocall” naming the sending software or device (<code class="language-plaintext highlighter-rouge">APDW17</code> is Dire
+Wolf 1.7); the source callsign; and up to eight digipeater path entries
+such as <code class="language-plaintext highlighter-rouge">WIDE1-1</code>, <code class="language-plaintext highlighter-rouge">WIDE2-1</code> or <code class="language-plaintext highlighter-rouge">W3YA-1</code>.</li>
+  <li><strong>Control and protocol bytes</strong>, one each, the same in every APRS frame.</li>
+  <li><strong>Information field</strong>, the APRS payload. Its first character says what
+kind of packet it is: <code class="language-plaintext highlighter-rouge">!</code> or <code class="language-plaintext highlighter-rouge">=</code> a position, <code class="language-plaintext highlighter-rouge">/</code> or <code class="language-plaintext highlighter-rouge">@</code> a position with a
+time, <code class="language-plaintext highlighter-rouge">&gt;</code> a status, <code class="language-plaintext highlighter-rouge">:</code> a message, <code class="language-plaintext highlighter-rouge">T</code> telemetry, a backtick or apostrophe
+a compressed Mic-E position, <code class="language-plaintext highlighter-rouge">}</code> a third-party packet gated from the
+internet.</li>
+  <li><strong>Frame check sequence</strong>, a two-byte checksum. A receiver that gets one
+bit wrong discards the whole frame; AX.25 has no error correction.</li>
+  <li><strong>Closing flag.</strong></li>
+</ol>
+
+<p>A digipeater that relays a frame retransmits all of it, marks the path entry
+it used, and for a <code class="language-plaintext highlighter-rouge">WIDEn-N</code> alias usually inserts its own callsign, adding 7
+bytes. <code class="language-plaintext highlighter-rouge">WIDE1-1</code> is the alias for a first hop through a nearby “fill-in”
+digipeater; <code class="language-plaintext highlighter-rouge">WIDE2-1</code> and <code class="language-plaintext highlighter-rouge">WIDE2-2</code> ask for wide-area hops.</p>
+
+<p><strong>Twist</strong> is the difference in level between the mark and space tones, in dB,
+as my receiver measures it. FM transmitters boost high audio frequencies
+(pre-emphasis) and receivers cut them back (de-emphasis). When the two do not
+match, for example when a TNC feeds a radio’s data port and skips the boost,
+one tone arrives louder than the other. A demodulator deciding between the
+two tones tolerates some twist, and a lot of it raises the bit error rate.
+The part of the twist that starts in the transmitter’s audio reaches W3YA-1
+as well as my receiver.</p>
+
+<h3 id="the-variables">The variables</h3>
+
+<p>The names in the second column are the ones the figures and tables use.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Group</th>
+      <th>Variable</th>
+      <th>What it is in the packet or on the channel</th>
+      <th>What it could reveal about W3YA-1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The frame</td>
+      <td>Length (<code class="language-plaintext highlighter-rouge">L</code>)</td>
+      <td>On-air bytes from address field to checksum, flags included</td>
+      <td>A size or duration limit</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Information length (<code class="language-plaintext highlighter-rouge">info_len</code>)</td>
+      <td>Bytes in the APRS payload alone</td>
+      <td>A payload limit, separate from the whole frame</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Data type (<code class="language-plaintext highlighter-rouge">dtype</code>)</td>
+      <td>The payload’s first character: position, Mic-E, message, status, telemetry, third-party and others</td>
+      <td>Filtering or slower handling of some packet types</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Path entries (<code class="language-plaintext highlighter-rouge">path_entries</code>)</td>
+      <td>Number of digipeater addresses in the path</td>
+      <td>A limit on path handling</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Stuffed bits (<code class="language-plaintext highlighter-rouge">stuffed</code>)</td>
+      <td>Extra 0 bits the transmitter inserts after five 1s in a row, so data never looks like a flag</td>
+      <td>Extra duration, and runs with no tone change</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Transition density (<code class="language-plaintext highlighter-rouge">trans_density</code>)</td>
+      <td>Share of bits that are tone changes</td>
+      <td>How much timing information the receiver’s clock recovery gets</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Fewest transitions in 64 bits (<code class="language-plaintext highlighter-rouge">min_trans_64</code>)</td>
+      <td>Tone changes in the sparsest 64-bit stretch of the frame</td>
+      <td>The stretch a clock recovery loop with no error correction has to coast through</td>
+    </tr>
+    <tr>
+      <td>The path</td>
+      <td>Hop alias (<code class="language-plaintext highlighter-rouge">hop_alias</code>)</td>
+      <td>The alias W3YA-1 would use: <code class="language-plaintext highlighter-rouge">WIDE1-1</code>, <code class="language-plaintext highlighter-rouge">WIDE2-1</code>, <code class="language-plaintext highlighter-rouge">WIDE2-2</code>, or its own call</td>
+      <td>Different handling of fill-in and wide-area aliases</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Hops before (<code class="language-plaintext highlighter-rouge">hops_before</code>)</td>
+      <td>How many stations had relayed the frame before this transmitter</td>
+      <td>Whether W3YA-1 heard it from the source or from a digipeater</td>
+    </tr>
+    <tr>
+      <td>The transmitter</td>
+      <td>Identity (<code class="language-plaintext highlighter-rouge">tx</code>)</td>
+      <td>Callsign of the station W3YA-1 heard: the source, or the digipeater that relayed it</td>
+      <td>Everything fixed about one station at once</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Device (<code class="language-plaintext highlighter-rouge">tx_device</code>)</td>
+      <td>Its tocall, looked up in the aprs.fi device registry</td>
+      <td>Firmware or hardware differences</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Modem class (<code class="language-plaintext highlighter-rouge">tx_modem</code>)</td>
+      <td>Hardware TNC, where the registry establishes one</td>
+      <td>Hardware against software tone generation</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Distance (<code class="language-plaintext highlighter-rouge">tx_km</code>)</td>
+      <td>Kilometers from W3YA-1’s beacon position to the transmitter’s, digipeaters only</td>
+      <td>Signal margin</td>
+    </tr>
+    <tr>
+      <td>The source</td>
+      <td>Source device (<code class="language-plaintext highlighter-rouge">src_device</code>)</td>
+      <td>Registry device of the station that wrote the packet</td>
+      <td>Equipment of the original sender</td>
+    </tr>
+    <tr>
+      <td>Signal at my receiver</td>
+      <td>Audio level (<code class="language-plaintext highlighter-rouge">audio</code>)</td>
+      <td>Dire Wolf’s level for the frame</td>
+      <td>How strongly the transmitter reaches me, not W3YA-1</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Twist (<code class="language-plaintext highlighter-rouge">twist_db</code>)</td>
+      <td>Mark tone level over space tone level, dB</td>
+      <td>Audio tilt from the transmitter</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Slicers (<code class="language-plaintext highlighter-rouge">slicers</code>)</td>
+      <td>How many of Dire Wolf’s nine demodulator thresholds decoded the frame</td>
+      <td>Decoding margin at my receiver</td>
+    </tr>
+    <tr>
+      <td>The channel</td>
+      <td>Busy within 1 s (<code class="language-plaintext highlighter-rouge">busy_1s</code>)</td>
+      <td>Frames from other stations within 1 s</td>
+      <td>Collisions</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Load over 10 s (<code class="language-plaintext highlighter-rouge">load_10s</code>)</td>
+      <td>Frames from other stations in the 10 s before</td>
+      <td>Congestion</td>
+    </tr>
+    <tr>
+      <td>Transmitter behavior</td>
+      <td>Burst (<code class="language-plaintext highlighter-rouge">tx_burst_10s</code>)</td>
+      <td>Earlier frames from the same transmitter within 10 s</td>
+      <td>Back-to-back transmissions</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Gap (<code class="language-plaintext highlighter-rouge">tx_gap</code>)</td>
+      <td>Seconds since that transmitter’s previous frame</td>
+      <td>Same, as a time</td>
+    </tr>
+    <tr>
+      <td>W3YA-1’s activity</td>
+      <td>Relaying the same frame (<code class="language-plaintext highlighter-rouge">w3ya_tx_same</code>)</td>
+      <td>W3YA-1 heard within 1 s relaying this frame from another station</td>
+      <td>W3YA-1 busy with the same packet</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Sending something else (<code class="language-plaintext highlighter-rouge">w3ya_tx_other</code>)</td>
+      <td>W3YA-1 heard within 1 s sending a different frame</td>
+      <td>W3YA-1 deaf while it transmits</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Already relayed (<code class="language-plaintext highlighter-rouge">w3ya_already</code>)</td>
+      <td>W3YA-1 had relayed this frame from another transmitter earlier</td>
+      <td>Something about the frame itself</td>
+    </tr>
+    <tr>
+      <td> </td>
+      <td>Recently relayed (<code class="language-plaintext highlighter-rouge">w3ya_recent</code>)</td>
+      <td>Time since W3YA-1 last relayed the same frame</td>
+      <td>A time-based duplicate rule</td>
+    </tr>
+    <tr>
+      <td>Time</td>
+      <td>Hour block, day (<code class="language-plaintext highlighter-rouge">hour_block</code>, <code class="language-plaintext highlighter-rouge">day</code>)</td>
+      <td>Local six-hour block; UTC day</td>
+      <td>Changes at the site or on the channel</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Things that matter to W3YA-1 that no receiver here can see:</p>
+
+<ul>
+  <li><strong>The signal as W3YA-1 heard it</strong>: its level, its noise and any
+interference at the site.</li>
+  <li><strong>W3YA-1’s configuration</strong> and its radio.</li>
+  <li><strong>Each transmitter’s preamble length.</strong></li>
+</ul>
+
+<h2 id="arm-1-hypotheses">Arm 1 hypotheses</h2>
+
+<p>Each hypothesis says that one or more of the variables above changes whether
+W3YA-1 relays a frame. Arm 1 tests all twelve against the archive with the
+nine methods below; the verdicts follow the methods.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Hypothesis</th>
+      <th>Variables</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A1</td>
+      <td>Longer frames are relayed less, with a limit near some length</td>
+      <td><code class="language-plaintext highlighter-rouge">L</code></td>
+    </tr>
+    <tr>
+      <td>A2</td>
+      <td>The limit is signal margin: stations W3YA-1 hears less well hit it at shorter lengths</td>
+      <td><code class="language-plaintext highlighter-rouge">tx_km</code>, each station’s short-frame rate</td>
+    </tr>
+    <tr>
+      <td>A3</td>
+      <td>The payload length matters separately from the whole frame</td>
+      <td><code class="language-plaintext highlighter-rouge">info_len</code></td>
+    </tr>
+    <tr>
+      <td>A4</td>
+      <td>The transmitter’s equipment matters: hardware modems get long frames through where software modems do not</td>
+      <td><code class="language-plaintext highlighter-rouge">tx_device</code>, <code class="language-plaintext highlighter-rouge">tx_modem</code>, <code class="language-plaintext highlighter-rouge">src_device</code></td>
+    </tr>
+    <tr>
+      <td>A5</td>
+      <td>Some packet types are relayed less than others</td>
+      <td><code class="language-plaintext highlighter-rouge">dtype</code></td>
+    </tr>
+    <tr>
+      <td>A6</td>
+      <td>The path matters: the alias W3YA-1 would use, or how many hops came before</td>
+      <td><code class="language-plaintext highlighter-rouge">hop_alias</code>, <code class="language-plaintext highlighter-rouge">hops_before</code>, <code class="language-plaintext highlighter-rouge">path_entries</code>. Resampling transmitters as well as frames, the 9.4 B difference has a 95% interval of -7.6 to 14.3 B</td>
+    </tr>
+    <tr>
+      <td>A7</td>
+      <td>The bit pattern matters: stuffing and sparse tone changes make frames harder to decode</td>
+      <td><code class="language-plaintext highlighter-rouge">stuffed</code>, <code class="language-plaintext highlighter-rouge">trans_density</code>, <code class="language-plaintext highlighter-rouge">min_trans_64</code></td>
+    </tr>
+    <tr>
+      <td>A8</td>
+      <td>The transmitted audio matters: twist or level</td>
+      <td><code class="language-plaintext highlighter-rouge">twist_db</code>, <code class="language-plaintext highlighter-rouge">audio</code>, <code class="language-plaintext highlighter-rouge">slicers</code></td>
+    </tr>
+    <tr>
+      <td>A9</td>
+      <td>Collisions and congestion cost relays</td>
+      <td><code class="language-plaintext highlighter-rouge">busy_1s</code>, <code class="language-plaintext highlighter-rouge">load_10s</code></td>
+    </tr>
+    <tr>
+      <td>A10</td>
+      <td>A frame sent close behind the same station’s previous frame is relayed less</td>
+      <td><code class="language-plaintext highlighter-rouge">tx_burst_10s</code>, <code class="language-plaintext highlighter-rouge">tx_gap</code></td>
+    </tr>
+    <tr>
+      <td>A11</td>
+      <td>W3YA-1’s own activity matters: transmitting, or duplicate rules</td>
+      <td><code class="language-plaintext highlighter-rouge">w3ya_tx_same</code>, <code class="language-plaintext highlighter-rouge">w3ya_tx_other</code>, <code class="language-plaintext highlighter-rouge">w3ya_already</code>, <code class="language-plaintext highlighter-rouge">w3ya_recent</code></td>
+    </tr>
+    <tr>
+      <td>A12</td>
+      <td>Relay rates change with time of day or from day to day</td>
+      <td><code class="language-plaintext highlighter-rouge">hour_block</code>, <code class="language-plaintext highlighter-rouge">day</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="reading-the-results-odds-ratios-confidence-intervals-and-p-values">Reading the results: odds ratios, confidence intervals and p-values</h2>
+
+<p>Most of the methods report an <strong>odds ratio</strong> (OR). The odds of a relay are
+relays divided by refusals: 1 relay in 4 trials is odds of 1 to 3. An odds
+ratio compares two groups’ odds. OR 1 means no difference, OR 0.5 means half
+the odds, OR 2 double. For a continuous variable it is the change per unit
+stated, such as per extra frame within a second. For rare outcomes an odds
+ratio is close to the ratio of rates; for common ones it exaggerates it.</p>
+
+<p>A <strong>95% confidence interval</strong> (CI) is the range of values the data are
+consistent with. If the whole measurement were repeated many times and an
+interval computed the same way each time, about 95% of those intervals would
+contain the true value. A narrow interval means the data pin the value down;
+a wide one means they do not.</p>
+
+<ul>
+  <li><strong>For a rate</strong>, “30.2%, 95% CI 29.5 to 31.0%” means the data are
+consistent with a true relay rate between 29.5 and 31.0% for that group. Rates here use the
+<strong>Wilson interval</strong>, a standard method for proportions that stays sensible
+near 0% and with few trials: 0 of 8 gives 0 to 32%, not 0 to 0%.</li>
+  <li><strong>For an odds ratio</strong>, an interval that excludes 1 means the data are not
+consistent with “no difference”. “OR 0.39, 95% CI 0.31 to 0.50” means each
+extra frame within a second cuts the odds of a relay to between 31% and 50%
+of what they were, and no effect (1) is well outside that range. An
+interval that includes 1 means no difference is still plausible.</li>
+</ul>
+
+<p>A <strong>p-value</strong> is the probability of seeing a difference at least as large as
+the one measured if there were in truth no difference. p = 0.01 means a
+difference this big would turn up by chance about once in a hundred tries
+with no real effect. By convention, p below 0.05 is called significant. A
+p-value is not the probability that a hypothesis is true, and it says nothing
+about how big an effect is: a tiny effect measured on enough data gets a tiny
+p. Values like 2e-142 are scientific notation, 2 × 10⁻¹⁴², effectively zero.</p>
+
+<p>A <strong>bootstrap</strong> estimates uncertainty by resampling: build a new data set the
+same size as the real one by drawing trials at random with replacement, refit
+the model, repeat a few hundred times, and take the middle 95% of the
+estimates as the interval. It needs no formula for the uncertainty, which
+some of these models do not have.</p>
+
+<p><strong>Repeated frames break the usual assumption of independent trials.</strong> A
+beacon heard 3,028 times is not 3,028 independent observations. Where a
+method allows it, uncertainty is computed by <strong>clustering</strong> on frame content
+(source plus information field) or by a <strong>cluster bootstrap</strong>, which draws
+whole frames, every repeat included, at a time. Both make a thousand repeats
+of one beacon count as roughly one piece of evidence.</p>
+
+<p><strong>Testing many variables produces false positives by chance.</strong> At p below
+0.05, about one test in twenty passes with no real effect behind it. The
+<strong>Bonferroni correction</strong> divides the threshold by the number of tests.
+Method 2 runs 50 tests, 25 variables over two length ranges, so a variable
+passes only at p below 0.05 / 50 = 0.001. It is conservative: it misses some
+real effects in exchange for few false ones.</p>
+
+<p><strong>Two variables are confounded when they move together in the data</strong>, so a
+raw comparison of one also carries the other. Almost every long frame relayed
+on <code class="language-plaintext highlighter-rouge">WIDE2-1</code> came from one transmitter, KE4MHE-10, so a raw <code class="language-plaintext highlighter-rouge">WIDE2-1</code> rate is
+partly a KE4MHE-10 rate. Methods 2 onward hold the transmitter fixed to
+separate them, which works only where a station has frames at several levels
+of the variable.</p>
+
+<h2 id="method-1-relay-rates-by-level-within-length-bands">Method 1: relay rates by level, within length bands</h2>
+
+<p><strong>Most variables move the relay rate, but much of that movement comes from
+which stations and frame lengths sit at each level.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> A cross-tabulation: for each level of a variable, relays
+over trials, inside three length bands (82 B or less, 83 to 88 B, 89 to
+96 B). Frames of 97 B or more are left out, since none was relayed.</li>
+  <li><strong>Typical use.</strong> Summary tables of outcomes by group: election polls broken out by age and region, or the table of patient characteristics at the start of a clinical trial report.</li>
+  <li><strong>Why it fits here.</strong> It shows the raw counts, with sample sizes, before any model makes assumptions about them.</li>
+  <li><strong>What it assumes.</strong> Nothing beyond correct counting.</li>
+  <li><strong>What it can say.</strong> What happened, with sample sizes, before any model
+touches it.</li>
+  <li><strong>What it cannot say.</strong> Why. Every variable that differs between stations
+carries the stations’ differences with it.</li>
+  <li><strong>How it is applied.</strong> Every variable in the table above, 25,094 trials of
+96 B or less, with Wilson intervals on each rate.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable and level</th>
+      <th>82 B or less</th>
+      <th>83 to 88 B</th>
+      <th>89 to 96 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Position report</td>
+      <td>658 of 1,463 (45%)</td>
+      <td>418 of 2,040 (20%)</td>
+      <td>417 of 3,051 (14%)</td>
+    </tr>
+    <tr>
+      <td>Message</td>
+      <td>51 of 1,250 (4%)</td>
+      <td>1 of 405 (0%)</td>
+      <td>0 of 863 (0%)</td>
+    </tr>
+    <tr>
+      <td>Hop <code class="language-plaintext highlighter-rouge">WIDE1-1</code></td>
+      <td>1,740 of 4,301 (40%)</td>
+      <td>4 of 150 (3%)</td>
+      <td>0 of 374 (0%)</td>
+    </tr>
+    <tr>
+      <td>Hop <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>2,503 of 9,783 (26%)</td>
+      <td>1,156 of 4,521 (26%)</td>
+      <td>463 of 5,419 (9%)</td>
+    </tr>
+    <tr>
+      <td>Gap 1 to 2 s since the transmitter’s last frame</td>
+      <td>102 of 1,372 (7%)</td>
+      <td>32 of 368 (9%)</td>
+      <td>16 of 817 (2%)</td>
+    </tr>
+    <tr>
+      <td>Gap 6 to 30 s</td>
+      <td>1,363 of 3,591 (38%)</td>
+      <td>551 of 1,505 (37%)</td>
+      <td>200 of 1,480 (14%)</td>
+    </tr>
+    <tr>
+      <td>No other frame within 1 s</td>
+      <td>2,646 of 8,075 (33%)</td>
+      <td>789 of 2,742 (29%)</td>
+      <td>355 of 3,589 (10%)</td>
+    </tr>
+    <tr>
+      <td>One other frame within 1 s</td>
+      <td>120 of 825 (15%)</td>
+      <td>31 of 197 (16%)</td>
+      <td>4 of 312 (1%)</td>
+    </tr>
+    <tr>
+      <td>W3YA-1 had relayed the frame before</td>
+      <td>569 of 1,353 (42%)</td>
+      <td>332 of 752 (44%)</td>
+      <td>196 of 933 (21%)</td>
+    </tr>
+    <tr>
+      <td>W3YA-1 had not</td>
+      <td>2,200 of 7,639 (29%)</td>
+      <td>489 of 2,202 (22%)</td>
+      <td>163 of 2,974 (5%)</td>
+    </tr>
+    <tr>
+      <td>Transmitter 8 to 49 km from W3YA-1</td>
+      <td>860 of 2,275 (38%)</td>
+      <td>402 of 2,292 (18%)</td>
+      <td>3 of 1,574 (0%)</td>
+    </tr>
+    <tr>
+      <td>Transmitter 50 to 66 km</td>
+      <td>2,807 of 7,181 (39%)</td>
+      <td>795 of 1,867 (43%)</td>
+      <td>456 of 3,038 (15%)</td>
+    </tr>
+    <tr>
+      <td>Hardware TNC2-class modem</td>
+      <td>79 of 464 (17%)</td>
+      <td>290 of 2,060 (14%)</td>
+      <td>0 of 1,186 (0%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>Messages are rarely relayed at any length.</strong> 51 of 1,250 at 82 B or
+less.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">WIDE1-1</code> traffic does well short and falls off first.</strong> 40% below 83 B,
+4 of 150 at 83 to 88 B, while <code class="language-plaintext highlighter-rouge">WIDE2-1</code> holds at 26%.</li>
+  <li><strong>A frame sent 1 to 2 s after the same station’s previous frame does badly
+at every length.</strong> 7% against 38% at 82 B or less. Most of that turns out
+to be my receiver missing W3YA-1’s copy; see “Robustness checks”.</li>
+  <li><strong>The closest digipeaters fail at long lengths.</strong> Stations within 49 km of
+W3YA-1 got 3 of 1,574 relayed at 89 to 96 B, against 456 of 3,038 for
+stations 50 to 66 km away. A limit set by signal margin would favor the
+close stations.</li>
+  <li><strong>TNC2-class hardware-modem digipeaters got none of 1,186 through at 89 to
+96 B.</strong></li>
+</ul>
+
+<p>Most of these rows are confounded: each variable travels with others, so a
+raw rate cannot be credited to the variable named in its row. Nearly all long
+<code class="language-plaintext highlighter-rouge">WIDE2-1</code> relays come from one transmitter, KE4MHE-10, at 66 km, so the
+<code class="language-plaintext highlighter-rouge">WIDE2-1</code> row and the 50 to 66 km row are largely the same frames. The
+hardware-modem digipeaters are also the closest ones. Each row describes
+which frames got through, not why. Method 2 holds length and transmitter
+fixed to separate them.</p>
+
+<h2 id="method-2-logistic-regression-with-clustered-standard-errors">Method 2: logistic regression with clustered standard errors</h2>
+
+<p><strong>With length and transmitter held fixed, data type, hop alias, collisions,
+bursts and W3YA-1’s own recent activity still predict a relay. The bit
+pattern, twist and slicer count do not.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> Logistic regression models the log of the odds of a relay
+as a sum of terms. Each term’s coefficient converts to an odds ratio for
+that variable with the other terms held fixed.</li>
+  <li><strong>Typical use.</strong> Medical risk factors: whether smoking raises the risk of a disease with age and sex held fixed. Clustered standard errors are the usual repair when observations come in groups, such as students within schools or repeated visits by one patient.</li>
+  <li><strong>Why it fits here.</strong> A relay is a yes-or-no outcome, length and station have to be held fixed to see anything else, and the same frame repeats thousands of times.</li>
+  <li><strong>What it assumes.</strong> The effect of each variable is the same at every
+length and for every station (no interactions unless written in), the
+terms add on the log-odds scale, and trials are independent apart from the
+clustering allowed for.</li>
+  <li><strong>What it can say.</strong> Whether a variable predicts a relay beyond what length
+and the station already explain, with an interval.</li>
+  <li><strong>What it cannot say.</strong> Cause. A variable that travels with an unmeasured
+one gets its credit. It also cannot estimate a level with no relays (the
+next sections deal with that).</li>
+  <li><strong>How it is applied.</strong> For each variable, one model: relay against a
+smooth curve in length (a 4-degree-of-freedom spline), a separate intercept
+for each transmitter, and the variable. Station-level variables (device,
+modem, distance) are fitted without the transmitter term, which would
+absorb them. The test is a cluster-robust Wald test of the variable’s terms,
+clustered on frame content. Each model is fitted twice, over all lengths
+to 96 B and over 83 to 96 B alone, where the edge is. Then one joint model
+carries every within-station variable at once.</li>
+</ul>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/variables_or.png" alt="Forest plot of adjusted odds ratios with 95% intervals for the continuous and yes/no variables, each fitted over all lengths to 96 bytes and over 83 to 96 bytes; filled blue points pass a Bonferroni correction" /></p>
+
+<p>How to read this chart:</p>
+
+<ul>
+  <li><strong>Each row is one variable</strong>, named as in the variable table. The label in
+parentheses is the set of frames the model was fitted on: <code class="language-plaintext highlighter-rouge">(all)</code> every
+frame up to 96 B, <code class="language-plaintext highlighter-rouge">(83-96)</code> only frames near the edge.</li>
+  <li><strong>The dot is the estimated odds ratio</strong>, with length and transmitter held
+fixed: how the odds of a relay change per unit of the variable, using the
+units in the table below (per frame, per 5 audio units, per 10 km). For a
+yes-or-no variable it compares yes with no.</li>
+  <li><strong>The horizontal bar is the 95% confidence interval</strong> for that odds ratio.</li>
+  <li><strong>The vertical line at 1 is no effect.</strong> Left of it means fewer relays,
+right of it more. A bar that crosses the line means the data are consistent
+with no effect.</li>
+  <li><strong>The horizontal scale is logarithmic</strong>, so half the odds (0.5) and double
+the odds (2) sit the same distance from 1.</li>
+  <li><strong>Filled blue circles pass the Bonferroni correction; grey squares do not.</strong></li>
+  <li><strong>Variables with several categories</strong>, such as data type and hop alias, are
+not on the chart. They are in the table.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Effect</th>
+      <th>OR, all lengths to 96 B</th>
+      <th>OR, 83 to 96 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Data type</td>
+      <td>message against position</td>
+      <td>0.04 (0.02 to 0.07)</td>
+      <td>0.00 (0.00 to 0.02)</td>
+    </tr>
+    <tr>
+      <td>Hop alias</td>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> against <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>1.38 (1.03 to 1.85)</td>
+      <td>0.03 (0.00 to 0.21)</td>
+    </tr>
+    <tr>
+      <td>Gap</td>
+      <td>1 to 2 s against 6 to 30 s</td>
+      <td>0.11 (0.08 to 0.15)</td>
+      <td>0.09 (0.05 to 0.16)</td>
+    </tr>
+    <tr>
+      <td>Busy, 1 s</td>
+      <td>per other frame</td>
+      <td>0.39 (0.31 to 0.50)</td>
+      <td>0.33 (0.20 to 0.55)</td>
+    </tr>
+    <tr>
+      <td>Burst, 10 s</td>
+      <td>per earlier frame from the same station</td>
+      <td>0.64 (0.54 to 0.75)</td>
+      <td>0.61 (0.45 to 0.82)</td>
+    </tr>
+    <tr>
+      <td>Load, 10 s</td>
+      <td>per frame</td>
+      <td>0.83 (0.78 to 0.89)</td>
+      <td>0.84 (0.76 to 0.93)</td>
+    </tr>
+    <tr>
+      <td>W3YA-1 transmitting something else within 1 s</td>
+      <td>yes against no</td>
+      <td>0.29 (0.16 to 0.53)</td>
+      <td>0.24 (0.09 to 0.69), fails correction</td>
+    </tr>
+    <tr>
+      <td>W3YA-1 relaying the same frame within 1 s</td>
+      <td>yes against no</td>
+      <td>0.75 (0.46 to 1.21), fails</td>
+      <td>0.35 (0.21 to 0.59)</td>
+    </tr>
+    <tr>
+      <td>W3YA-1 had already relayed the frame</td>
+      <td>yes against no</td>
+      <td>1.66 (1.35 to 2.04)</td>
+      <td>1.53 (1.20 to 1.96)</td>
+    </tr>
+    <tr>
+      <td>Audio level at my receiver</td>
+      <td>per 5 units</td>
+      <td>0.93 (0.90 to 0.97)</td>
+      <td>0.95 (0.89 to 1.01), fails</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>No effect detected, p above 0.05 in both ranges: twist (p 0.69 and 0.23),
+slicers, stuffed bits, transition density, fewest transitions in 64 bits,
+and hour of day. Information-field length (p 0.93 at 83 to 96 B) and distance
+(p 0.61 there) do nothing at the edge. Modem class at 83 to 96 B gives p 0.25.
+Day passes in both ranges.</p>
+
+<p>The joint model, 15,691 timestamped trials from 21 transmitters, keeps data
+type, hop alias, already-relayed, W3YA-1 transmitting something else,
+busy-1 s, bursts and audio level, each tested given all the others. Load
+over 10 s (p 0.55), twist (0.44), slicers (0.57) and fewest transitions
+(0.058) drop out.</p>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>The bit pattern of the frame does not predict a relay.</strong> That agrees with
+my own padding test, now across 32 transmitters.</li>
+  <li><strong>Twist does not either.</strong> Audio tilt in the transmitter, the property W3YA-1
+would receive along with my receiver, has no detectable effect.</li>
+  <li><strong>The hop alias changes sign across the edge.</strong> <code class="language-plaintext highlighter-rouge">WIDE1-1</code> is better below
+83 B and much worse above it, which a single odds ratio over all lengths
+hides.</li>
+  <li><strong>Collisions lower the rate.</strong> Each other frame within a second cuts the
+odds to about 0.39 times. A busy channel also makes my receiver miss
+W3YA-1’s relays, so this measures both stations (“Robustness checks”).</li>
+  <li><strong>W3YA-1 transmitting within a second of a frame lowers the rate.</strong> A
+half-duplex digipeater cannot hear while it transmits, though the same
+detection caveat applies.</li>
+  <li><strong>Frames W3YA-1 had relayed from someone else are more likely to be relayed
+again.</strong> Something about the frame itself carries over between
+transmitters. This model cannot say what.</li>
+  <li><strong>Louder at my receiver means slightly fewer W3YA-1 relays.</strong> My audio level
+measures the path to me, not to W3YA-1, so I do not read anything into it.</li>
+</ul>
+
+<h2 id="method-3-dose-response-curve">Method 3: dose-response curve</h2>
+
+<p><strong>Fitted with each transmitter’s own short-frame rate, the relay rate halves
+at 82.3 B for <code class="language-plaintext highlighter-rouge">WIDE1-1</code> traffic and 91.7 B for everything else. That point
+stays within 5 B across stations whose short-frame rates differ by a factor of
+2.6.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> A curve with a physical shape: a flat plateau for short
+frames, then a fall to zero. P(relay) = plateau × (1 − logistic((L − L50) /
+s)). The plateau is the relay rate when length is no obstacle, which is
+mostly how well W3YA-1 hears that transmitter. L50 is the length at which
+the rate falls to half the plateau, and s is how sharp the fall is, in
+bytes.</li>
+  <li><strong>Typical use.</strong> Pharmacology and toxicology: how the response to a drug rises with dose and levels off, summarized by the dose that produces half the maximum effect (EC50), or the dose that kills half the test animals (LD50).</li>
+  <li><strong>Why it fits here.</strong> Frame length behaves like a dose with a plateau and a cutoff, and L50 below is the same idea as an EC50, measured in bytes.</li>
+  <li><strong>What it assumes.</strong> That shape. A curve with a bump, or two separate
+drops, would be forced into it anyway.</li>
+  <li><strong>What it can say.</strong> Where the edge sits and how sharp it is, in bytes,
+with plateau and edge kept apart.</li>
+  <li><strong>What it cannot say.</strong> Anything about variables other than length and the
+grouping chosen.</li>
+  <li><strong>How it is applied.</strong> Maximum likelihood over every trial, including those
+of 97 B and more, which pin the tail. Intervals from 300 cluster-bootstrap
+resamples. First by groups (pooled), then as a shared-cliff model in which
+every transmitter gets its own plateau and each hop alias one shared L50
+(100 resamples). Then separately for each transmitter with enough trials
+on both sides of the edge.</li>
+</ul>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/m1_dose_response.png" alt="Relay percentage against on-air length for WIDE1-1 and WIDE2-1 traffic, pooled across stations, with fitted curves and bootstrap bands: WIDE1-1 plateaus near 56 percent and halves at 69 bytes, WIDE2-1 plateaus near 26 percent and halves at 91 bytes" /></p>
+
+<p>This figure is the pooled fit. The pooled <code class="language-plaintext highlighter-rouge">WIDE1-1</code> curve halves at 69 B, and
+that number is misleading. Short <code class="language-plaintext highlighter-rouge">WIDE1-1</code> frames come mostly from stations
+W3YA-1 hears well, and long ones mostly from stations it hears poorly, so
+pooling folds each station’s plateau into the length effect. The
+shared-cliff model separates them:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hop W3YA-1 would take</th>
+      <th>L50</th>
+      <th>95% CI</th>
+      <th>Width s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code></td>
+      <td>82.3 B</td>
+      <td>78.9 to 87.8 B</td>
+      <td>1.7 B</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE2-n</code> and other</td>
+      <td>91.7 B</td>
+      <td>89.0 to 93.3 B</td>
+      <td>1.4 B</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The difference is 9.4 B, 95% CI 4.6 to 13.3 B.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/m1_plateau_vs_l50.png" alt="L50 against plateau for five transmitters: WO3T-1 at 15 percent and 88.7 bytes, KE4MHE-10 at 38 percent and 93.3 bytes, N3SNN-3 at 39 percent and 90.1 bytes identified; N3DXC-2 and K3DNA with intervals wider than 15 bytes shown in grey" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter</th>
+      <th>Trials</th>
+      <th>Plateau</th>
+      <th>L50</th>
+      <th>95% CI</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>WO3T-1</td>
+      <td>4,201</td>
+      <td>15.1%</td>
+      <td>88.7 B</td>
+      <td>80.2 to 88.9 B</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>21,643</td>
+      <td>37.5%</td>
+      <td>93.3 B</td>
+      <td>88.4 to 93.5 B</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>921</td>
+      <td>39.2%</td>
+      <td>90.1 B</td>
+      <td>86.2 to 91.9 B</td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>1,128</td>
+      <td>44.9%</td>
+      <td>88.7 B</td>
+      <td>75.0 to 91.1 B, not identified</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>8,416</td>
+      <td>4.5%</td>
+      <td>74.6 B</td>
+      <td>60.0 to 80.0 B, not identified</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>A width of 1.4 to 1.7 B is about 10 ms at 1200 baud.</strong> The edge is a
+step. Signal margin degrades a link gradually as frames get longer; it does
+not produce a 10 ms step.</li>
+  <li><strong>The plateau varies and L50 does not.</strong> If W3YA-1 decoded long frames from
+strong stations and not weak ones, better-heard stations would have later
+edges. WO3T-1 at a 15% plateau and N3SNN-3 at 39% have L50s 1.4 B apart.
+Three identified stations is too few for a correlation test, so this is a
+spread, not a statistic.</li>
+  <li><strong>The <code class="language-plaintext highlighter-rouge">WIDE1-1</code> edge sits earlier.</strong> Whether that comes from the alias or
+from the kind of station that sends <code class="language-plaintext highlighter-rouge">WIDE1-1</code> traffic is the question
+methods 5, 6, 8 and 9 take up.</li>
+</ul>
+
+<h2 id="method-4-mixed-effects-regression">Method 4: mixed-effects regression</h2>
+
+<p><strong>After allowing for stations, frames and days, the station is the largest
+source of variation, messages still have 0.18 times the odds, and <code class="language-plaintext highlighter-rouge">WIDE1-1</code>
+has 1.49 times the odds below the edge.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> A logistic regression in which stations, frame contents and
+days are treated as random samples from larger populations. Each gets its
+own offset (a random intercept), and the model estimates how widely those
+offsets spread. Stations, frames and days are crossed: one frame is relayed
+by several stations on several days.</li>
+  <li><strong>Typical use.</strong> Education and medicine: test scores of students nested in classrooms and schools, or patients in a trial run at several hospitals. Crossed versions are standard in psycholinguistics, where each subject responds to many words and each word to many subjects.</li>
+  <li><strong>Why it fits here.</strong> Here each transmitter relays many frames and each frame is relayed by several transmitters on several days, which is the crossed structure this model was built for.</li>
+  <li><strong>What it assumes.</strong> The offsets are normally distributed on the log-odds
+scale, and the fixed effects are the same for every station.</li>
+  <li><strong>What it can say.</strong> How much of the variation belongs to stations, to
+frames, and to days, and fixed effects with all three allowed for at once.
+Frames that repeat thousands of times get partial weight rather than full
+weight.</li>
+  <li><strong>What it cannot say.</strong> Why a station or a frame is high or low. It also
+shrinks small stations toward the average, by design.</li>
+  <li><strong>How it is applied.</strong> Timestamped trials of 96 B or less, 15,853 trials,
+25 transmitters, 5,830 frame contents, 21 days. Fixed terms: a length spline,
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code>, message type, same-station burst count. Fitted by Markov chain
+Monte Carlo (Bambi and PyMC), 2 chains of 600 draws after 600 tuning steps.
+The largest R-hat, a convergence check where 1.01 or below is the usual
+target, is 1.018, so the intervals are slightly less settled than they look.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Random effect</th>
+      <th>SD on the log-odds scale</th>
+      <th>94% interval</th>
+      <th>Share of variation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Transmitter</td>
+      <td>1.09</td>
+      <td>0.76 to 1.59</td>
+      <td>23%</td>
+    </tr>
+    <tr>
+      <td>Frame content</td>
+      <td>0.82</td>
+      <td>0.68 to 0.99</td>
+      <td>13%</td>
+    </tr>
+    <tr>
+      <td>Day</td>
+      <td>0.24</td>
+      <td>0.16 to 0.35</td>
+      <td>1%</td>
+    </tr>
+    <tr>
+      <td>Trial-to-trial (fixed for a logistic model)</td>
+      <td>1.81</td>
+      <td> </td>
+      <td>63%</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Fixed effect</th>
+      <th>OR</th>
+      <th>94% interval</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> against any other hop</td>
+      <td>1.49</td>
+      <td>1.23 to 1.79</td>
+    </tr>
+    <tr>
+      <td>Message against any other type</td>
+      <td>0.18</td>
+      <td>0.10 to 0.34</td>
+    </tr>
+    <tr>
+      <td>Per earlier frame from the same station in 10 s</td>
+      <td>0.73</td>
+      <td>0.68 to 0.78</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>Which station sent the frame matters more than which frame it was, and
+both matter far more than the day.</strong> Most variation is trial-to-trial,
+which on a busy channel includes every collision nobody measured.</li>
+  <li><strong>Frame content explains 13% on its own.</strong> Two frames of the same length
+from the same station can fare differently. This is the same carry-over that
+method 2 found in “already relayed”.</li>
+  <li><strong>Messages fare worse than other frames from the same transmitter.</strong> The
+transmitter term absorbs anything constant about each station, so this is
+not a matter of which stations send messages.</li>
+  <li><strong>This model does not include a separate <code class="language-plaintext highlighter-rouge">WIDE1-1</code> effect above the edge.</strong>
+Its <code class="language-plaintext highlighter-rouge">WIDE1-1</code> odds ratio is dominated by the short frames that are most of
+the trials.</li>
+</ul>
+
+<h2 id="method-5-firth-penalized-logistic-regression">Method 5: Firth penalized logistic regression</h2>
+
+<p><strong>Keeping the cells where nothing was relayed, <code class="language-plaintext highlighter-rouge">WIDE1-1</code> falls further than
+other paths at 83 to 88 B and 93 to 96 B, beyond what length does to
+everyone, with station and data type held fixed.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> Ordinary logistic regression fails when a group has no
+relays: the best-fitting odds ratio is zero, and the fit either
+crashes or reports nonsense. This is called separation. Firth’s method adds
+a small penalty that keeps those estimates finite and reduces bias in small
+cells.</li>
+  <li><strong>Typical use.</strong> Rare-event studies with small samples, such as a rare side effect in a drug trial, where some groups have no events and ordinary logistic regression fails.</li>
+  <li><strong>Why it fits here.</strong> Every frame of 97 B or more and every long <code class="language-plaintext highlighter-rouge">WIDE1-1</code> frame was refused, so the cells that matter most have zero relays.</li>
+  <li><strong>What it assumes.</strong> The same as logistic regression. The penalty pulls
+extreme estimates toward less extreme ones, so a cell with 0 relays gets a
+small odds ratio, not zero.</li>
+  <li><strong>What it can say.</strong> Effects in exactly the cells that matter here: long
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> frames, long messages, which have zero or near-zero relays.</li>
+  <li><strong>What it cannot say.</strong> A precise value for a cell with no relays. The
+interval there is wide and the point estimate depends on the penalty.</li>
+  <li><strong>How it is applied.</strong> Every trial at every length. Relay against length
+band, band × <code class="language-plaintext highlighter-rouge">WIDE1-1</code> interaction, data type, and transmitter. Intervals
+from 150 cluster-bootstrap resamples, refitting the penalized model each
+time.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>OR</th>
+      <th>95% bootstrap CI</th>
+      <th>Relayed in cell</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Length 89 to 92 B (against 82 or less)</td>
+      <td>0.217</td>
+      <td>0.122 to 0.577</td>
+      <td>206 of 2,142</td>
+    </tr>
+    <tr>
+      <td>Length 93 to 96 B</td>
+      <td>0.114</td>
+      <td>0.009 to 0.204</td>
+      <td>259 of 3,745</td>
+    </tr>
+    <tr>
+      <td>Length 97 B or more</td>
+      <td>0.0001</td>
+      <td>0.00004 to 0.0002</td>
+      <td>0 of 14,578</td>
+    </tr>
+    <tr>
+      <td>Message (against position)</td>
+      <td>0.043</td>
+      <td>0.019 to 0.23</td>
+      <td>52 of 3,501</td>
+    </tr>
+    <tr>
+      <td>Mic-E</td>
+      <td>0.38</td>
+      <td>0.21 to 0.70</td>
+      <td>1,739 of 4,970</td>
+    </tr>
+    <tr>
+      <td>Status</td>
+      <td>0.38</td>
+      <td>0.09 to 0.89</td>
+      <td>862 of 4,394</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> at 82 B or less</td>
+      <td>1.18</td>
+      <td>1.00 to 1.45</td>
+      <td>1,744 of 8,789</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> × 83 to 88 B</td>
+      <td>0.135</td>
+      <td>0.018 to 0.54</td>
+      <td>4 of 150</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> × 89 to 92 B</td>
+      <td>0.188</td>
+      <td>0.026 to 1.66</td>
+      <td>0 of 136</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> × 93 to 96 B</td>
+      <td>0.027</td>
+      <td>0.009 to 0.56</td>
+      <td>0 of 238</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>OR is the odds ratio against the reference level: lengths against 82 B or
+less, types against position reports. The 95% bootstrap CI is the middle 95%
+of the odds ratios from 150 refits, each on a resample of whole frames drawn
+with replacement; an interval that excludes 1 means the difference is not
+plausibly zero. Cells with no relays get odds ratios near zero with wide
+intervals, which is the penalty doing its job.</p>
+
+<p>Reading it: the <code class="language-plaintext highlighter-rouge">WIDE1-1</code> row is its odds against other paths at 82 B or
+less. Each interaction row is how much further <code class="language-plaintext highlighter-rouge">WIDE1-1</code> falls in that band
+beyond what length does to everyone.</p>
+
+<ul>
+  <li><strong>The extra <code class="language-plaintext highlighter-rouge">WIDE1-1</code> drop survives station and data type in two of three
+bands.</strong> At 89 to 92 B the interval reaches 1.66, so that band says
+nothing.</li>
+  <li><strong>Messages are at 0.04 times the odds of position reports.</strong> Firth agrees
+with methods 2 and 4.</li>
+  <li><strong>97 B and longer is a wall.</strong> The penalized estimate is the smallest
+number the method will report for 0 of 14,578.</li>
+</ul>
+
+<h2 id="method-6-conditional-logistic-regression-on-identical-frames">Method 6: conditional logistic regression on identical frames</h2>
+
+<p><strong>When the same frame reaches W3YA-1 on both <code class="language-plaintext highlighter-rouge">WIDE1-1</code> and <code class="language-plaintext highlighter-rouge">WIDE2-1</code>, the
+path makes no detectable difference below 83 B. Above it there are too few
+matched frames to test.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> A regression that compares trials only within a matched
+set, here identical frames (same source, same information field) heard on
+different paths. Everything fixed within a set cancels: the content, the
+type, the bit pattern, the source station.</li>
+  <li><strong>Typical use.</strong> Matched case-control studies in epidemiology: each patient with a disease is compared with healthy people matched on age and sex, so everything matched cancels.</li>
+  <li><strong>Why it fits here.</strong> Many identical frames reached W3YA-1 by two paths, so the frame itself can be matched and the path compared within it.</li>
+  <li><strong>What it assumes.</strong> Within a set, only the path and the 7-byte length
+difference each inserted callsign makes vary.</li>
+  <li><strong>What it can say.</strong> The effect of the path with the frame held exactly
+constant, which no other method here achieves.</li>
+  <li><strong>What it cannot say.</strong> Anything about sets without both paths and both
+outcomes, which drop out. It discards most of the data.</li>
+  <li><strong>How it is applied.</strong> 85 matched sets, 362 trials, containing both a
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> and a <code class="language-plaintext highlighter-rouge">WIDE2-1</code> copy with at least one relay and one refusal.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Term</th>
+      <th>OR</th>
+      <th>95% CI</th>
+      <th>p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code></td>
+      <td>1.53</td>
+      <td>0.98 to 2.38</td>
+      <td>0.061</td>
+    </tr>
+    <tr>
+      <td>Length, per byte</td>
+      <td>1.02</td>
+      <td>0.98 to 1.06</td>
+      <td>0.45</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The odds ratio compares <code class="language-plaintext highlighter-rouge">WIDE1-1</code> with <code class="language-plaintext highlighter-rouge">WIDE2-1</code> copies of the same frame;
+the length row is per byte. The 95% CI is the range the data are consistent
+with, and p is the probability of a difference at least this large if the
+path had no effect. p = 0.061 is just above the conventional 0.05, so the
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> advantage could be chance.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hop</th>
+      <th>82 B or less</th>
+      <th>83 to 96 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code></td>
+      <td>83 of 160</td>
+      <td>2 of 2</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>87 of 187</td>
+      <td>3 of 13</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>Below the edge the path has no clear effect.</strong> The odds ratio’s interval
+includes 1.</li>
+  <li><strong>Above the edge there are 15 matched trials.</strong> Two <code class="language-plaintext highlighter-rouge">WIDE1-1</code> copies were
+both relayed, which runs against the earlier-edge finding, and two is an
+existence proof, not a rate.</li>
+  <li><strong>This method is the one built to settle whether the alias or the frame
+matters.</strong> The archive does not contain the frames it needs. Long
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> frames are nearly all stations’ own beacons, which rarely come
+back on <code class="language-plaintext highlighter-rouge">WIDE2-1</code> long enough to match.</li>
+</ul>
+
+<h2 id="method-7-trend-tests-for-ordered-variables">Method 7: trend tests for ordered variables</h2>
+
+<p><strong>Collisions and same-station bursts lower the relay rate in even steps. The
+gap since the station’s last frame and 10-second channel load do not follow a
+straight line.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> For a variable with ordered levels (0, 1, 2 frames), a trend
+test asks whether the rate changes by a constant step per level, and a
+departure test asks whether the levels need more than one step to describe
+them. The Cochran-Armitage test is the classic version for counts.</li>
+  <li><strong>Typical use.</strong> Genetics and toxicology: the Cochran-Armitage test asks whether disease rises with the number of copies of a gene variant (0, 1 or 2), or whether tumors rise across ordered dose groups.</li>
+  <li><strong>Why it fits here.</strong> Several variables are ordered counts, such as how many other frames were heard within a second, and the question is whether each step costs the same.</li>
+  <li><strong>What it assumes.</strong> The levels are ordered and evenly spaced in effect.
+Cochran-Armitage also assumes independent trials, which these are not.</li>
+  <li><strong>What it can say.</strong> Whether “more of X” means “steadily fewer relays”, or
+whether the pattern has a threshold or a peak.</li>
+  <li><strong>What it cannot say.</strong> Cause, and nothing about unordered variables.</li>
+  <li><strong>How it is applied.</strong> Inside relay against length spline plus transmitter,
+clustered on content, 96 B or less, each ordered variable as a linear trend
+term and as polynomial contrasts for the departure. Cochran-Armitage is
+shown unadjusted, for reference only.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Levels</th>
+      <th>OR per level</th>
+      <th>95% CI</th>
+      <th>Trend p</th>
+      <th>Departure p</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Busy, 1 s</td>
+      <td>0, 1, 2+ frames</td>
+      <td>0.39</td>
+      <td>0.31 to 0.50</td>
+      <td>1e-14</td>
+      <td>0.85</td>
+    </tr>
+    <tr>
+      <td>Burst, 10 s</td>
+      <td>0, 1, 2, 3+ earlier frames</td>
+      <td>0.60</td>
+      <td>0.51 to 0.72</td>
+      <td>7e-9</td>
+      <td>0.018</td>
+    </tr>
+    <tr>
+      <td>Gap</td>
+      <td>1-2, 3-5, 6-30, &gt;30 s</td>
+      <td>1.58</td>
+      <td>1.40 to 1.79</td>
+      <td>4e-13</td>
+      <td>3e-41</td>
+    </tr>
+    <tr>
+      <td>Load, 10 s</td>
+      <td>0, 1, 2, 3-4, 5+</td>
+      <td>0.80</td>
+      <td>0.73 to 0.88</td>
+      <td>3e-6</td>
+      <td>5e-11</td>
+    </tr>
+    <tr>
+      <td>Hops before</td>
+      <td>0, 1, 2, 3+</td>
+      <td>0.85</td>
+      <td>0.73 to 0.99</td>
+      <td>0.038</td>
+      <td>0.014</td>
+    </tr>
+    <tr>
+      <td>Slicers</td>
+      <td>1-3, 4-5, 6-7</td>
+      <td>1.26</td>
+      <td>1.14 to 1.40</td>
+      <td>8e-6</td>
+      <td>0.98</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Two p-values per variable answer two different questions:</p>
+
+<ul>
+  <li><strong>Trend p</strong> tests whether the relay odds change in one direction as the
+variable goes up a level. Small means a real upward or downward trend.</li>
+  <li><strong>Departure p</strong> tests whether the levels need more than one constant step
+to describe them. Large means a straight-line step fits; small means the
+pattern bends, levels off or peaks.</li>
+  <li><strong>The per-level OR</strong> is the size of the constant step, and means most when
+the departure p is large.</li>
+</ul>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>Each frame within a second takes the same share of the odds.</strong> Trend with
+no departure is what plain collisions would produce.</li>
+  <li><strong>Gap peaks in the middle.</strong> 6 to 30 s since the station’s previous frame
+does best, more than 30 s is lower, and 1 to 2 s is lowest. The 1 to 2 s
+drop is mostly my receiver missing W3YA-1’s copy after a burst (“Robustness
+checks”), not a measured property of W3YA-1.</li>
+  <li><strong>Slicers disagree between methods.</strong> Counted per slicer in method 2 the
+effect is nil (OR 0.97, p 0.2); grouped in levels here it trends upward.
+Two codings of one variable giving opposite answers means I do not trust
+either, and slicer count measures decoding margin at my receiver anyway.</li>
+</ul>
+
+<h2 id="method-8-generalized-additive-model">Method 8: generalized additive model</h2>
+
+<p><strong>For KE4MHE-10’s position reports, the relay curve for <code class="language-plaintext highlighter-rouge">WIDE1-1</code> drops about
+5 B before the curve for <code class="language-plaintext highlighter-rouge">WIDE2-1</code>.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> A regression in which a continuous variable’s effect is a
+smooth curve fitted from the data rather than a straight line. A penalty
+keeps the curve from following noise.</li>
+  <li><strong>Typical use.</strong> Environmental health: daily deaths against air pollution, with smooth curves for temperature and season whose shapes nobody knows in advance. Also species abundance along an environmental gradient in ecology.</li>
+  <li><strong>Why it fits here.</strong> The shape of the length effect, and of audio level and channel load, is unknown and probably not a straight line.</li>
+  <li><strong>What it assumes.</strong> Effects are smooth and add on the log-odds scale. The
+penalty weight decides how wiggly each curve can be.</li>
+  <li><strong>What it can say.</strong> The shape of an effect: a threshold, a plateau, a peak.</li>
+  <li><strong>What it cannot say.</strong> Much about significance here, for two reasons
+below.</li>
+  <li><strong>How it is applied.</strong> Timestamped trials of 96 B or less, 15,699 trials.
+Smooth curves for audio level, 10-second load, and time since the first
+timestamp, plus a separate length curve for each hop alias. Transmitter,
+data type, bursts and busy count enter as ordinary terms. The automatic
+selection of penalty weights failed in the software (statsmodels), so every
+weight is fixed at 1, and the standard errors are model-based rather than
+clustered. The partial-effect panels for audio, load and time came out
+uncentered and are not shown.</li>
+</ul>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/m6_gam_length_by_hop.png" alt="Fitted relay percentage against on-air length, 40 to 96 bytes, for KE4MHE-10 position reports, one curve for WIDE1-1 and one for WIDE2-1: the WIDE1-1 curve falls through half its plateau near 88 bytes, the WIDE2-1 curve near 93" /></p>
+
+<p>Fitted relay percentage against on-air length, 40 to 96 B, for one
+transmitter and one data type, with the other terms at their reference
+values. The curves below 80 B rest on few long-path frames and their
+wandering is not meaningful.</p>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>Same station, same data type, different alias, and the <code class="language-plaintext highlighter-rouge">WIDE1-1</code> curve
+falls first.</strong> This holds the station and type fixed by construction, which
+the pooled curves in method 3 do not.</li>
+  <li><strong>The station’s own position reports go out on <code class="language-plaintext highlighter-rouge">WIDE1-1</code> and its relays
+for others on <code class="language-plaintext highlighter-rouge">WIDE2-1</code>.</strong> Those are different frames from different
+sources, so the curves still compare different content.</li>
+</ul>
+
+<h2 id="method-9-gradient-boosting">Method 9: gradient boosting</h2>
+
+<p><strong>A model free to find any interaction predicts relays well, ranks length far
+above everything else, and gives the hop alias no weight once the station and
+data type are known.</strong></p>
+
+<ul>
+  <li><strong>What it is.</strong> An ensemble of decision trees, each correcting the errors of
+the ones before it. It finds interactions and thresholds nobody specified.</li>
+  <li><strong>Typical use.</strong> Fraud detection, credit scoring and most prediction contests on tabular data, where accuracy matters more than a readable model.</li>
+  <li><strong>Why it fits here.</strong> It finds interactions and thresholds the regressions did not specify, so it checks whether the regressions missed something.</li>
+  <li><strong>What it assumes.</strong> Very little about shape. It needs enough data to learn
+each pattern, and it credits whichever of two correlated variables it
+happens to split on first.</li>
+  <li><strong>What it can say.</strong> How predictable relays are from what my receiver can
+measure, and which variables carry the information.</li>
+  <li><strong>What it cannot say.</strong> Cause, or a size of effect in odds terms. Between
+correlated variables its credit is arbitrary.</li>
+  <li><strong>How it is applied.</strong> Every trial at every length, 24 variables plus
+transmitter. Five-fold cross-validation with each frame content kept
+inside one fold, so a repeated beacon cannot be memorized in training and
+recognized in testing. Importance is the rise in out-of-fold error when one
+variable is shuffled, averaged over the folds. SHAP values were also
+computed and discarded: they ranked first a variable whose shuffling
+changed nothing.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variables</th>
+      <th>Out-of-fold AUC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Length only</td>
+      <td>0.810</td>
+    </tr>
+    <tr>
+      <td>Length and transmitter</td>
+      <td>0.863</td>
+    </tr>
+    <tr>
+      <td>All</td>
+      <td>0.898</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>AUC is the probability that the model scores a random relayed trial above a
+random refused one: 0.5 is guessing, 1.0 is perfect.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>Rise in error when shuffled</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Length</td>
+      <td>0.381</td>
+    </tr>
+    <tr>
+      <td>Transmitter</td>
+      <td>0.084</td>
+    </tr>
+    <tr>
+      <td>Data type</td>
+      <td>0.025</td>
+    </tr>
+    <tr>
+      <td>Gap</td>
+      <td>0.019</td>
+    </tr>
+    <tr>
+      <td>Information-field length</td>
+      <td>0.015</td>
+    </tr>
+    <tr>
+      <td>Source device</td>
+      <td>0.006</td>
+    </tr>
+    <tr>
+      <td>Distance, time, audio, load, busy, hops before, slicers, burst</td>
+      <td>0.001 to 0.002 each</td>
+    </tr>
+    <tr>
+      <td>Hop alias, twist, path entries, stuffed bits, transition measures</td>
+      <td>0.000 or below</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/hamradio/assets/images/w3ya_relay_variables_2026-11/m7_boost_pd.png" alt="Partial dependence of predicted relay probability on on-air length, 40 to 130 bytes, for frames on WIDE1-1 and on WIDE2-1: both curves step down near 84, 90 and 93 bytes and reach zero by 96" /></p>
+
+<p>The partial-dependence plot takes real frames, changes only their length,
+and averages the model’s predictions. Both paths’ frames fall together, in
+steps near 84, 90 and 93 B, to zero at 96 B.</p>
+
+<p>Reading it:</p>
+
+<ul>
+  <li><strong>Length alone gets most of the way.</strong> AUC 0.81 from one variable.</li>
+  <li><strong>Station adds the next largest share</strong>, then data type and gap.</li>
+  <li><strong>The booster sees no separate cliff for <code class="language-plaintext highlighter-rouge">WIDE1-1</code>.</strong> It explains the
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> pattern with the transmitter and data type, which travel with the
+alias in this archive.</li>
+</ul>
+
+<h2 id="arm-1-verdicts-the-nine-methods-together">Arm 1 verdicts: the nine methods together</h2>
+
+<p>Supported means the methods that can test it agree and the effect survives
+holding length and transmitter fixed. Not supported means the methods find no
+effect, or evidence against it. Unresolved means they disagree or cannot
+test it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Hypothesis</th>
+      <th>Verdict</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A1</td>
+      <td>Longer frames are relayed less</td>
+      <td><strong>Supported</strong></td>
+      <td>All nine: a fall near 90 B and 0 of 14,578 relayed at 97 B or more, from 14 transmitters</td>
+    </tr>
+    <tr>
+      <td>A2</td>
+      <td>The limit is signal margin</td>
+      <td><strong>Not supported</strong></td>
+      <td>Methods 1 and 3: L50 steady at 89 to 93 B while short-frame rates vary 2.6 times; the closest digipeaters fail long frames; distance has no effect at the edge (p 0.61). Only three stations had an identifiable edge</td>
+    </tr>
+    <tr>
+      <td>A3</td>
+      <td>Payload length matters separately</td>
+      <td><strong>Not supported</strong></td>
+      <td>Method 2: p 0.93 at the edge; method 9: little weight</td>
+    </tr>
+    <tr>
+      <td>A4</td>
+      <td>Hardware modems get long frames through</td>
+      <td><strong>Not supported</strong></td>
+      <td>Method 1: hardware-modem digipeaters 2 of 1,375 at 89 to 96 B; method 2: modem class p 0.25 at the edge. Device labels that do pass track individual stations</td>
+    </tr>
+    <tr>
+      <td>A5</td>
+      <td>Some packet types are relayed less</td>
+      <td><strong>Supported</strong>, cause unknown</td>
+      <td>Methods 1, 2, 4, 5 and 9: messages at 0.04 to 0.18 times the odds of other types, within each transmitter</td>
+    </tr>
+    <tr>
+      <td>A6</td>
+      <td>The path matters</td>
+      <td><strong>Unresolved</strong></td>
+      <td>Methods 3, 5 and 8: <code class="language-plaintext highlighter-rouge">WIDE1-1</code> edge 5 to 9 B earlier. Method 9: no, it is the station and type. Method 6: too few long matched frames</td>
+    </tr>
+    <tr>
+      <td>A7</td>
+      <td>The bit pattern matters</td>
+      <td><strong>Not supported</strong></td>
+      <td>Methods 2 and 9: no effect from stuffing or transition measures</td>
+    </tr>
+    <tr>
+      <td>A8</td>
+      <td>The transmitted audio matters</td>
+      <td><strong>Not supported</strong></td>
+      <td>Twist has no effect (p 0.69 and 0.23); audio level describes the path to me, not W3YA-1; slicer count gives opposite answers in methods 2 and 7</td>
+    </tr>
+    <tr>
+      <td>A9</td>
+      <td>Collisions and congestion cost relays</td>
+      <td><strong>Observed; cause not separated</strong></td>
+      <td>Methods 1, 2 and 7: OR 0.39 per other frame within 1 s. But my receiver decodes W3YA-1’s proven relays 97% of the time on a quiet channel and 61% with one other frame nearby, so much of this may be detection</td>
+    </tr>
+    <tr>
+      <td>A10</td>
+      <td>Back-to-back frames are relayed less</td>
+      <td><strong>Observed; mostly my receiver</strong></td>
+      <td>Methods 1, 2, 4, 7 and 9: a 1 to 2 s gap gives OR 0.11. When the sending station had transmitted 1 to 3 s earlier, I decoded W3YA-1’s proven relay only 2 times in 29</td>
+    </tr>
+    <tr>
+      <td>A11</td>
+      <td>W3YA-1’s own activity matters</td>
+      <td><strong>Supported</strong>, in part, with the same detection caveat</td>
+      <td>Method 2: W3YA-1 transmitting something else within 1 s, OR 0.29; a frame W3YA-1 already relayed from another station is more likely relayed again, OR 1.66; no time-based duplicate rule at the edge</td>
+    </tr>
+    <tr>
+      <td>A12</td>
+      <td>Rates change with time</td>
+      <td><strong>Supported</strong> for day, small</td>
+      <td>Methods 2 and 4: day passes but explains 1% of the variation; hour of day does not pass</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Where they agree, the result does not depend on any one method’s
+assumptions. Where they disagree, the disagreement follows one fault line:
+in this archive the alias, the transmitter and the data type move together.
+Long <code class="language-plaintext highlighter-rouge">WIDE1-1</code> frames are mostly stations’ own beacons and messages. Methods
+that hold the station fixed with a parameter find an alias effect; the one
+method free to credit correlated variables credits the station; the one
+method that holds the frame exactly fixed has no long frames to work with.
+Passive data cannot break that tie. A transmitter that sends the same frame
+on both paths can.</p>
+
+<h2 id="what-arm-1-does-not-establish">What arm 1 does not establish</h2>
+
+<ul>
+  <li><strong>The cause of the edge.</strong> No mechanism is identified. H1 fits the numbers
+and is untested.</li>
+  <li><strong>Whether the alias matters.</strong> Three methods say yes and one says no, on
+data where the alias, the station and the type move together.</li>
+  <li><strong>Anything about frames my receiver never decoded.</strong> The data set is what
+reached my gateway on a shared channel.</li>
+  <li><strong>Station-level effects with confidence.</strong> 32 transmitters, of which three
+had an identifiable edge.</li>
+  <li><strong>Precise intervals from methods 4 and 8.</strong> The mixed model converged
+slightly short of the usual target, and the additive model’s penalty
+weights are a fallback.</li>
+</ul>
+
+<h2 id="arm-2-hypotheses-what-arm-1-leaves-open">Arm 2 hypotheses: what arm 1 leaves open</h2>
+
+<p>Arm 1 settles which variables move the relay rate. It leaves seven questions
+about why, each stated here as a hypothesis about W3YA-1 with what would
+falsify it. Arm 2 tests them with controlled transmissions and further
+archive analysis.</p>
+
+<p><strong>H1. W3YA-1 limits total keyed time, preamble included, to about 0.85 s.</strong>
+A transmitter keys up, sends flag bytes for its <code class="language-plaintext highlighter-rouge">TXDELAY</code>, then the frame. If
+something at W3YA-1 stops accepting a transmission after a fixed time, the
+edge would sit at a fixed duration, and stations with longer preambles would
+hit it at shorter frames. Dire Wolf on my gateway runs its default 300 ms
+<code class="language-plaintext highlighter-rouge">TXDELAY</code>. If the FT5DR runs about 250 ms, which I have assumed and not yet
+checked, my own tests line up by total time:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter, length</th>
+      <th>Preamble + frame</th>
+      <th>Relayed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>FT5DR, 76 B</td>
+      <td>about 757 ms</td>
+      <td>4 of 7</td>
+    </tr>
+    <tr>
+      <td>FT5DR, 83 B</td>
+      <td>about 803 ms</td>
+      <td>1 of 1</td>
+    </tr>
+    <tr>
+      <td>Dire Wolf, 76 B</td>
+      <td>about 807 ms</td>
+      <td>21 of 32</td>
+    </tr>
+    <tr>
+      <td>FT5DR, 89 B</td>
+      <td>about 843 ms</td>
+      <td>4 of 7</td>
+    </tr>
+    <tr>
+      <td>Dire Wolf, 83 B</td>
+      <td>about 853 ms</td>
+      <td>6 of 32</td>
+    </tr>
+    <tr>
+      <td>FT5DR, 95 B</td>
+      <td>about 883 ms</td>
+      <td>0 of 6</td>
+    </tr>
+    <tr>
+      <td>Dire Wolf, 89 B</td>
+      <td>about 893 ms</td>
+      <td>0 of 32</td>
+    </tr>
+    <tr>
+      <td>Dire Wolf, 95 B</td>
+      <td>about 933 ms</td>
+      <td>0 of 32</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The archive is consistent with H1: an edge only 10 ms wide, an L50 that does
+not track signal strength, hardware-modem stations failing as hard as
+software ones, and an earlier edge for originating stations, whose
+preambles may be longer than digipeaters’. The archive cannot test it, because
+no receiver logs preamble length. Stuffed bits, which add duration, show a
+weak effect in the wrong direction (OR 1.51 per bit at 83 to 96 B, p 0.053),
+though a few stuffed bits add only a few milliseconds. <strong>Falsified if</strong>
+shortening my preamble does not move my edge, or if the FT5DR’s delay setting
+is 400 ms or more.</p>
+
+<p><strong>H2. The wall above 96 B is a separate limit from the edge near 90 B.</strong> No
+input of 97 B or more was relayed, and nothing longer than 102 B has ever
+been heard from W3YA-1, against 224 B and more from other digipeaters,
+including one running the same Kantronics firmware. A transmit-side time
+limit at W3YA-1 would cap its own output in the same way H1 caps its input.
+<strong>Falsified if</strong> a 99 B frame with a short preamble is relayed.</p>
+
+<p><strong>H3. W3YA-1 misses frames that arrive while it, or anything else, is
+transmitting.</strong> Collisions within a second, bursts from one station, a 1 to
+2 s gap and W3YA-1’s own transmission all lower the rate at every length.
+This is ordinary half-duplex behavior and probably not specific to W3YA-1.
+<strong>Testable without transmitting</strong>: the same burst and collision measures
+computed for the other digipeaters in the archive.</p>
+
+<p><strong>H4. The message refusals come from how messages are sent, not from the
+type itself.</strong> Messages do worse than other frames from the same transmitter
+(method 4), yet my own 76 B messages, from Dire Wolf on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name,
+were relayed 21 of 32 times on 2026-11-26, against 51 of 1,250 for other
+stations’ messages at 82 B or less. W3YA-1 does relay messages. One
+difference is that several iGates gate the same internet message to RF
+within seconds of each other: on 2026-11-28 three of them transmitted the
+same acknowledgment within 18 seconds. A message can then reach W3YA-1 among
+copies of itself, spread over more seconds than the 1-second busy count
+covers. <strong>Testable without transmitting</strong>: count other stations’ copies of
+the same message within 20 s, and compare relay rates with and without them.</p>
+
+<p><strong>H5. Something about individual frames matters beyond length.</strong> Through the
+same transmitter, KE4MHE-10, NJ3T-4’s 93-byte beacon was relayed 244 of
+1,243 times and W3NEP-2’s 95-byte frames 5 of 3,533. The fitted edge width
+predicts a ratio of about 3 between those two lengths; the observed ratio is
+about 140. None of the
+bit-level measures explains it. One candidate is timing: a frame that
+several digipeaters relay at the same moment collides at W3YA-1. <strong>Testable
+without transmitting</strong>: busy-channel counts for those two frames.</p>
+
+<p><strong>H6. Something at W3YA-1’s site or on the channel changed around 2026-11-23.</strong>
+Relay rates at 82 B or less ran 21 to 36% per day from 2026-11-09 to
+2026-11-22 and 40 to 46% from 2026-11-23 to 2026-11-28. My mast had not
+moved since 2026-11-13, and these are other stations’ frames. Day explains
+1% of the variation, so this is a small effect on a long series. <strong>Testable</strong>
+by asking W3YA-1’s administrator whether anything changed then.</p>
+
+<p><strong>H7. W3YA-1 handles <code class="language-plaintext highlighter-rouge">WIDE1-1</code> frames differently from <code class="language-plaintext highlighter-rouge">WIDE2-n</code> frames.</strong>
+Methods 3, 5 and 8 put the <code class="language-plaintext highlighter-rouge">WIDE1-1</code> edge 5 to 9 B earlier; method 9 credits
+the station and data type instead; method 6 cannot test it. As I read the
+Kantronics documentation, a fill-in alias such as <code class="language-plaintext highlighter-rouge">WIDE1-1</code> and a <code class="language-plaintext highlighter-rouge">WIDEn-N</code>
+alias are configured through separate settings, so a difference is possible.
+I do not know how W3YA-1 is configured. <strong>Falsified if</strong> the same frames from my station, on
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> and <code class="language-plaintext highlighter-rouge">WIDE2-1</code>, fall at the same length.</p>
+
+<h2 id="arm-2-plan-controlled-tests-from-my-station">Arm 2 plan: controlled tests from my station</h2>
+
+<p>The archive narrows the question to things a transmitter can vary on
+purpose: preamble length, frame length and path. Each test below holds
+everything else fixed, mixes its conditions in random order within every
+cycle so that a change in conditions during the run spreads across all of
+them, and scores relays from my gateway’s own log. aprs.fi drops relayed
+copies of my frames inside its duplicate window and cannot be used. All
+transmissions are from my own calls.</p>
+
+<h3 id="two-checks-that-cost-no-airtime">Two checks that cost no airtime</h3>
+
+<ol>
+  <li><strong>Read the FT5DR’s APRS transmit delay from its menu.</strong> If it is 400 ms
+or more, H1 is already refuted by the 4 of 7 at 89 B, and experiments E1
+and E3 below are not worth running.</li>
+  <li><strong>Ask W3YA-1’s administrator</strong>, who already knows about the length
+behavior, what <code class="language-plaintext highlighter-rouge">TXDELAY</code> W3YA-1 uses, whether its receiver or radio
+interface has any timer, and whether anything changed around 2026-11-23.</li>
+</ol>
+
+<h3 id="e1-preamble-length-against-frame-length">E1: preamble length against frame length</h3>
+
+<p>The test of H1. My gateway sends message frames to a non-existent addressee
+on the path <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, so only W3YA-1 can relay them and a relay is
+unambiguous. Lengths 76, 83, 89 and 95 B repeat the 2026-11-26 conditions.
+The preamble is set per frame through Dire Wolf’s KISS <code class="language-plaintext highlighter-rouge">TXDELAY</code> command to
+150, 300 or 450 ms, so all twelve combinations mix within each cycle with no
+restarts.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Preamble</th>
+      <th>76 B</th>
+      <th>83 B</th>
+      <th>89 B</th>
+      <th>95 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>150 ms</td>
+      <td>657 ms</td>
+      <td>703 ms</td>
+      <td>743 ms</td>
+      <td>783 ms</td>
+    </tr>
+    <tr>
+      <td>300 ms</td>
+      <td>807 ms</td>
+      <td>853 ms</td>
+      <td>893 ms</td>
+      <td>933 ms</td>
+    </tr>
+    <tr>
+      <td>450 ms</td>
+      <td>957 ms</td>
+      <td>1,003 ms</td>
+      <td>1,043 ms</td>
+      <td>1,083 ms</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Cells are preamble plus frame, to the closing flag.</p>
+
+<ul>
+  <li><strong>Prediction under H1.</strong> At 150 ms, 89 and 95 B frames are relayed at about
+the 76 B rate, which no Dire Wolf frame of mine has managed (0 of 64). At
+450 ms, 76 B frames drop to about zero.</li>
+  <li><strong>Prediction if H1 is wrong.</strong> The preamble changes nothing, and 89 B stays
+at zero in every row.</li>
+  <li><strong>Control.</strong> The 300 ms row, run alongside the others. The banked
+2026-11-26 counts are a second reference, but relay rates rose after
+2026-11-23, so the contemporaneous row is the comparison.</li>
+  <li><strong>Analysis.</strong> Fit the relay rate against preamble + k × length and check
+whether k comes out near 6.67 ms per byte, which would mean a byte of frame
+and 6.67 ms of preamble are interchangeable.</li>
+  <li><strong>Optional 99 B column</strong>, the test of H2: under H1 a 99 B frame at 150 ms
+(about 810 ms) is relayed; a fixed byte limit refuses it.</li>
+  <li><strong>Size and cost.</strong> 8 cycles, 96 frames (120 with the 99 B column), 30 s
+apart, about 50 minutes. Each frame is under a second, and W3YA-1 is the
+only digipeater named, so the run adds about three minutes of transmissions
+to 144.390 MHz, relays included. With 8 per cell, 3 relays in 16 long
+frames at 150 ms against 0 in 48 at 300 ms is Fisher p of about 0.01.</li>
+  <li><strong>Recovery.</strong> If 76 B fails at 150 ms, that points at my radio clipping
+its own key-up, and the row is rerun at 200 ms.</li>
+</ul>
+
+<h3 id="e3-the-ft5dr-at-its-shortest-and-longest-delay">E3: the FT5DR at its shortest and longest delay</h3>
+
+<p>Run only if E1 supports H1, and by hand from the handheld: messages at 76
+and 89 B at the radio’s shortest and longest transmit delays, 6 to 8 of each.
+<strong>Prediction under H1</strong>: the hardware TNC that got 89 B through loses it at
+the long delay. That would separate preamble length from modem type from the
+other direction. About 30 typed messages.</p>
+
+<h3 id="e2-hop-alias-with-the-frame-held-fixed">E2: hop alias with the frame held fixed</h3>
+
+<p>The test of H7, which method 6 could not run. Status frames, which nothing
+acknowledges, from my gateway on <code class="language-plaintext highlighter-rouge">W3YA-1</code>, <code class="language-plaintext highlighter-rouge">WIDE1-1</code> and <code class="language-plaintext highlighter-rouge">WIDE2-1</code>, each a
+single path entry so the byte counts are identical, at 76, 83 and 89 B with
+the preamble fixed. <strong>Prediction if the alias matters</strong>: <code class="language-plaintext highlighter-rouge">WIDE1-1</code> falls
+earlier than <code class="language-plaintext highlighter-rouge">WIDE2-1</code>. 72 frames, 45 s apart, about 55 minutes. The <code class="language-plaintext highlighter-rouge">WIDE</code>
+paths also trigger WO3T-1 and KE4MHE-10, so each frame costs three or four
+transmissions, about four minutes of channel time in all.</p>
+
+<p>E1 goes first, then E3, then E2. The order matters because a positive E1
+changes what E2 is for: if preamble length explains the edge, the <code class="language-plaintext highlighter-rouge">WIDE1-1</code>
+effect probably reflects which stations send <code class="language-plaintext highlighter-rouge">WIDE1-1</code> traffic, and E2 checks
+that directly.</p>
+
+<h2 id="arm-2-results-2026-11-29">Arm 2 results, 2026-11-29</h2>
+
+<p>E1 and E2 ran from my gateway on 2026-11-29, E1 from 11:46 to 12:47 EST and
+E2 from 12:47 to 13:42 EST. The predictions above were written before either
+run and are left as they were. The two no-airtime checks and E3 have not
+been done yet.</p>
+
+<h3 id="e1-the-preamble-does-not-move-the-edge">E1: the preamble does not move the edge</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Preamble</th>
+      <th>76 B</th>
+      <th>83 B</th>
+      <th>89 B</th>
+      <th>95 B</th>
+      <th>99 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>150 ms</td>
+      <td>4 of 8</td>
+      <td>5 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+    <tr>
+      <td>300 ms</td>
+      <td>3 of 8</td>
+      <td>2 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+    <tr>
+      <td>450 ms</td>
+      <td>3 of 8</td>
+      <td>3 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>120 message frames on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, 30 s apart, about three minutes of
+transmissions including W3YA-1’s 20 relays. Dire Wolf logged each preamble
+change (<code class="language-plaintext highlighter-rouge">KISS protocol set TXDELAY = N</code>) immediately before its frame; the
+keyed time on the air was not measured independently.</p>
+
+<ul>
+  <li><strong>H1 is refuted.</strong> At 150 ms, 89 and 95 B frames, keyed for about 743 to
+783 ms, were relayed 0 of 16 times. At 450 ms, 76 and 83 B frames, keyed
+for about 957 to 1,003 ms, were relayed 6 of 16 times. The edge sits between
+83 and 89 B at every preamble.</li>
+  <li><strong>Below the edge the preamble makes no detectable difference.</strong> 76 and 83 B
+together: 9 of 16 at 150 ms, 5 of 16 at 300 ms, 6 of 16 at 450 ms.</li>
+  <li><strong>The limit is in the frame itself.</strong> At a fixed 1200 baud a byte limit and
+a time limit counted from the start of the frame (about 560 to 590 ms here)
+are the same thing, and this test cannot separate them.</li>
+  <li><strong>H2 is not falsified.</strong> No 99 B frame was relayed at any preamble, 0 of
+    <ol>
+      <li>With the edge and the wall both behaving as frame limits, E1 cannot
+say whether they are one mechanism or two.</li>
+    </ol>
+  </li>
+  <li><strong>The FT5DR’s 4 of 7 at 89 B on 2026-11-26 is now unexplained.</strong> Preamble
+length was the explanation H1 offered for it. E3 as designed tests a
+preamble effect that E1 found no sign of; repeating the FT5DR at 89 and 95 B,
+to check whether 4 of 7 holds up, would be the more useful handheld test.</li>
+  <li><strong>83 B did better than on 2026-11-26</strong>: 10 of 24 in E1 against 6 of 32
+then. That is consistent with the higher relay rates seen across the
+channel after 2026-11-23, and on this many frames it is a hint, not a
+change.</li>
+</ul>
+
+<h3 id="e2-wide-paths-from-my-station-rarely-reach-w3ya-1">E2: <code class="language-plaintext highlighter-rouge">WIDE</code> paths from my station rarely reach W3YA-1</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Path</th>
+      <th>76 B</th>
+      <th>83 B</th>
+      <th>89 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">W3YA-1</code> by name</td>
+      <td>4 of 8</td>
+      <td>6 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code></td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>1 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>72 status frames, 45 s apart. W3TM-10, the digipeater nearest my gateway,
+took most <code class="language-plaintext highlighter-rouge">WIDE</code> frames within 2 to 4 seconds and KE4MHE-10 took others, so
+each <code class="language-plaintext highlighter-rouge">WIDE</code> frame cost two or three transmissions; about four minutes of
+channel time in all.</p>
+
+<ul>
+  <li><strong>H7 is untested.</strong> With <code class="language-plaintext highlighter-rouge">WIDE</code> paths relayed 1 of 48 times even below the
+edge, there is no rate to compare across the edge. The design did not allow
+for W3TM-10 answering first. The test needs W3YA-1 to be the only
+digipeater that acts on a <code class="language-plaintext highlighter-rouge">WIDE</code> path, which my location does not provide.</li>
+  <li><strong>The <code class="language-plaintext highlighter-rouge">WIDE1-1</code> zero is not clearly different from the station’s own
+beacons.</strong> The same day, W3YA-1 relayed 4 of the 11 beacon and status frames
+my gateway sent on <code class="language-plaintext highlighter-rouge">WIDE1-1</code> (65 to 74 B). 0 of 8 against 4 of 11 gives a
+Fisher p of about 0.10.</li>
+  <li><strong>The explicit path repeated E1.</strong> 10 of 16 at 76 and 83 B, 0 of 8 at 89 B.
+Across both runs, Dire Wolf frames of 89 B on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name were relayed
+0 of 32 times on 2026-11-29, as on 2026-11-26.</li>
+</ul>
+
+<h3 id="archive-tests-of-h3-h4-h5-and-h6">Archive tests of H3, H4, H5 and H6</h3>
+
+<p>These need no transmissions. They use the timestamped half of the archive,
+25,505 W3YA-1 trials from 2026-11-08 to 2026-11-28, and for H3 the same trial
+tables built for three other digipeaters. They are exploratory: the
+hypotheses came from this archive, so a result here is a lead, not a
+confirmation.</p>
+
+<p><strong>H3: the burst penalty is mostly my receiver.</strong> The same model (length,
+transmitter, gap since the station’s previous frame, other frames within 1 s)
+fitted for W3YA-1 and for three digipeaters it shares the channel with:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>Trials</th>
+      <th>Gap 1 to 2 s</th>
+      <th>Gap 6 to 30 s</th>
+      <th>OR, gap 1 to 2 s against 6 to 30 s</th>
+      <th>OR per other frame within 1 s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>W3YA-1</td>
+      <td>15,699</td>
+      <td>150 of 2,557 (6%)</td>
+      <td>2,114 of 6,576 (32%)</td>
+      <td>0.12 (0.08 to 0.16)</td>
+      <td>0.53 (0.44 to 0.63)</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>10,675</td>
+      <td>502 of 757 (66%)</td>
+      <td>1,619 of 3,255 (50%)</td>
+      <td>1.70 (1.10 to 2.63)</td>
+      <td>0.98 (0.76 to 1.27)</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>16,753</td>
+      <td>1,150 of 2,541 (45%)</td>
+      <td>3,177 of 6,545 (49%)</td>
+      <td>1.31 (0.98 to 1.77)</td>
+      <td>0.61 (0.48 to 0.78)</td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>17,764</td>
+      <td>13 of 2,570 (1%)</td>
+      <td>14 of 7,074 (0%)</td>
+      <td>2.49 (1.27 to 4.89)</td>
+      <td>2.00 (1.15 to 3.46)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>The penalty appears only for W3YA-1.</strong> KE4MHE-10 and WO3T-1 relay frames
+sent 1 to 2 s behind the station’s previous frame as often as isolated
+ones, or more often.</li>
+  <li><strong>My receiver explains most of it.</strong> W3YA-1 is the weakest of these
+digipeaters into my receiver. Among relays a later digipeater proves
+W3YA-1 made, I decoded W3YA-1’s copy 2 times in 29 when the sending station
+had transmitted 1 to 3 s earlier, against 3,101 times in 3,304 otherwise.
+A missed copy reads as a refusal, so this alone produces a burst penalty
+at W3YA-1 and not at the stronger digipeaters.</li>
+  <li><strong>Collisions are in the same position.</strong> Proven relays decode 97% of the
+time with no other frame nearby, 61% with one, and 5 of 37 with two or
+more.</li>
+  <li><strong>The K3DNA row is not usable.</strong> My receiver rarely hears K3DNA’s own
+transmitter, so nearly all its relays are missing from the log, and its
+rates of 0 to 1% measure my reception, not K3DNA.</li>
+  <li><strong>Whether W3YA-1 itself misses frames in bursts is not established.</strong> A
+receiver closer to W3YA-1, or one that hears it more strongly, could
+answer it.</li>
+</ul>
+
+<p><strong>H4: the refused “messages” are almost all telemetry definitions.</strong> Of 2,198
+timestamped message-type trials, 2,180 are telemetry definition frames, the
+<code class="language-plaintext highlighter-rouge">PARM.</code>, <code class="language-plaintext highlighter-rouge">UNIT.</code>, <code class="language-plaintext highlighter-rouge">EQNS.</code> and <code class="language-plaintext highlighter-rouge">BITS.</code> messages a station addresses to itself
+to label its telemetry channels, from five transmitters. Person-to-person
+messages number 7 and acknowledgments 6, too few for any rate.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Message kind</th>
+      <th>Trials</th>
+      <th>82 B or less</th>
+      <th>83 to 96 B</th>
+      <th>Share sent 1 to 2 s behind the station’s previous frame</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Telemetry definition</td>
+      <td>2,180</td>
+      <td>28 of 731 (4%)</td>
+      <td>1 of 775 (0%)</td>
+      <td>62%</td>
+    </tr>
+    <tr>
+      <td>Person to person</td>
+      <td>7</td>
+      <td>2 of 7</td>
+      <td> </td>
+      <td>14%</td>
+    </tr>
+    <tr>
+      <td>Acknowledgment</td>
+      <td>6</td>
+      <td>1 of 6</td>
+      <td> </td>
+      <td>50%</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>The gating-copies idea is refuted.</strong> It was about person-to-person
+messages gated by several iGates, and there are seven such trials.</li>
+  <li><strong>Timing explains part of the penalty.</strong> Telemetry definitions usually go
+out in a burst right behind the station’s telemetry or position frame.
+Adjusted for length and transmitter, the message odds ratio is 0.080 (95% CI
+0.039 to 0.163); adding gap, collisions and other copies of the same frame
+moves it to 0.258 (0.122 to 0.543), still well below 1.</li>
+  <li><strong>Isolated telemetry definitions still do badly.</strong> At 82 B or less, with
+more than 5 s since the station’s last frame and nothing else on the
+channel, 2 of 43 were relayed, against 142 of 399 position reports and 192
+of 472 telemetry data frames.</li>
+</ul>
+
+<p><strong>H5: the NJ3T-4 and W3NEP-2 contrast is packet type plus a sharp edge.</strong>
+KE4MHE-10’s relays for other stations, by source, at 90 to 96 B:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Source</th>
+      <th>Length</th>
+      <th>Type</th>
+      <th>Relayed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>K3DNA</td>
+      <td>91 B</td>
+      <td>position</td>
+      <td>134 of 426 (31%)</td>
+    </tr>
+    <tr>
+      <td>W3NEP-2</td>
+      <td>91 B</td>
+      <td>message</td>
+      <td>0 of 438 (0%)</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10, its own</td>
+      <td>91 B</td>
+      <td>message</td>
+      <td>0 of 44 (0%)</td>
+    </tr>
+    <tr>
+      <td>KA2NDW-1</td>
+      <td>92 B</td>
+      <td>object</td>
+      <td>21 of 82 (26%)</td>
+    </tr>
+    <tr>
+      <td>W3YMW</td>
+      <td>92 B</td>
+      <td>position</td>
+      <td>24 of 57 (42%)</td>
+    </tr>
+    <tr>
+      <td>NJ3T-4</td>
+      <td>93 B</td>
+      <td>position</td>
+      <td>244 of 859 (28%)</td>
+    </tr>
+    <tr>
+      <td>WV8MT-4</td>
+      <td>94 B</td>
+      <td>position with time</td>
+      <td>3 of 162 (2%)</td>
+    </tr>
+    <tr>
+      <td>W3NEP-2</td>
+      <td>95 B</td>
+      <td>status</td>
+      <td>5 of 816 (1%)</td>
+    </tr>
+    <tr>
+      <td>K3WVU-9</td>
+      <td>96 B</td>
+      <td>position</td>
+      <td>0 of 33 (0%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Through one transmitter, positions and objects of 91 to 93 B get through
+about a quarter to two fifths of the time, messages of the same length
+never, and everything from 94 B up almost never.</strong> W3NEP-2’s frames fail at
+91 B because they are messages and at 95 B because they are past the edge.</li>
+  <li><strong>For relayed <code class="language-plaintext highlighter-rouge">WIDE2-1</code> frames the edge sits between 93 and 94 B as W3YA-1
+hears them</strong>, 100 and 101 B as it would emit them. That is sharper than the
+fitted widths in method 3 suggested.</li>
+  <li><strong>Other digipeaters relaying the same frame at the same moment do not cost
+relays.</strong> Each other copy within 3 s raises the odds, OR 1.29 (1.14 to 1.44),
+the same direction as “already relayed” in method 2: frames that travel
+widely are frames that are heard well.</li>
+</ul>
+
+<p><strong>H6: the rise after 2026-11-23 holds within each station, and my receiver
+did not cause it.</strong></p>
+
+<ul>
+  <li><strong>Within transmitter and length</strong>, the odds of a relay were 1.35 times
+higher from 2026-11-23 (95% CI 1.23 to 1.48). KE4MHE-10 at 82 B or less went
+from 1,444 of 3,955 (37%) to 652 of 1,496 (44%).</li>
+  <li><strong>My receiver’s view of W3YA-1 did not change.</strong> The median audio level of
+W3YA-1’s own beacons was 19 before and 19 after. When a downstream
+digipeater proved W3YA-1 had relayed a frame, I decoded W3YA-1’s own copy
+2,034 of 2,213 times before (92%) and 1,069 of 1,120 after (95%). Three
+points of detection cannot produce a 35% rise in odds.</li>
+  <li><strong>The cause is unknown.</strong> The model does not adjust for channel load, and
+the administrator has not been asked.</li>
+</ul>
+
+<h3 id="the-hypothesis-list-after-both-arms">The hypothesis list after both arms</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hypothesis</th>
+      <th>Status after 2026-11-29</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>H1, a keyed-time limit including the preamble</td>
+      <td><strong>Refuted</strong> by E1</td>
+    </tr>
+    <tr>
+      <td>H2, a separate wall above 96 B</td>
+      <td>Not falsified; E1 cannot separate it from the edge</td>
+    </tr>
+    <tr>
+      <td>H3, missed frames during collisions and W3YA-1’s own transmissions</td>
+      <td><strong>Not established.</strong> The penalty appears only for W3YA-1, but my receiver decodes W3YA-1’s proven relays 2 times in 29 after a burst, so it is mostly detection</td>
+    </tr>
+    <tr>
+      <td>H4, message refusals from several iGates gating the same message</td>
+      <td><strong>Refuted as worded.</strong> The refused messages are telemetry definitions; bursts explain part of the penalty and a type effect remains</td>
+    </tr>
+    <tr>
+      <td>H5, frame-specific factors beyond length</td>
+      <td><strong>Resolved</strong> into packet type plus an edge between 93 and 94 B on relayed <code class="language-plaintext highlighter-rouge">WIDE2-1</code> frames</td>
+    </tr>
+    <tr>
+      <td>H6, a change near 2026-11-23</td>
+      <td><strong>Supported</strong> within each station; not my receiver; cause unknown</td>
+    </tr>
+    <tr>
+      <td>H7, <code class="language-plaintext highlighter-rouge">WIDE1-1</code> handled differently</td>
+      <td>Untested; E2 could not reach W3YA-1 on <code class="language-plaintext highlighter-rouge">WIDE</code> paths, and the archive’s 9.4 B difference has a transmitter-level interval that includes zero</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="robustness-checks">Robustness checks</h2>
+
+<p>An outside review of the first version raised four questions about the
+archive analysis. Each is answered here from the same data, with the script
+<code class="language-plaintext highlighter-rouge">w3ya_robustness.py</code>.</p>
+
+<h3 id="does-my-receiver-see-w3ya-1s-relays-equally-well-everywhere">Does my receiver see W3YA-1’s relays equally well everywhere?</h3>
+
+<p>A relay I fail to decode counts as a refusal. Whenever a later digipeater’s
+copy shows W3YA-1 relayed a frame, the question is whether I also decoded
+W3YA-1’s own copy. Over 6,529 such transmissions I did 5,908 times (90.5%).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>W3YA-1 emitted length</th>
+      <th>Decoded here</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>&lt;=82 B</td>
+      <td>2,103 of 2,487 (84.6%)</td>
+    </tr>
+    <tr>
+      <td>83-88 B</td>
+      <td>997 of 1,128 (88.4%)</td>
+    </tr>
+    <tr>
+      <td>89-92 B</td>
+      <td>281 of 348 (80.7%)</td>
+    </tr>
+    <tr>
+      <td>93-96 B</td>
+      <td>2,336 of 2,353 (99.3%)</td>
+    </tr>
+    <tr>
+      <td>&gt;=97 B</td>
+      <td>191 of 213 (89.7%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Other frames heard in the 4 s from the original copy (timestamped half)</th>
+      <th>Decoded here</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0</td>
+      <td>2,923 of 3,007 (97.2%)</td>
+    </tr>
+    <tr>
+      <td>1</td>
+      <td>175 of 289 (60.6%)</td>
+    </tr>
+    <tr>
+      <td>2+</td>
+      <td>5 of 37 (13.5%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Detection does not fall with length</strong>, so the edge is not an artifact of
+my receiver. The best band is 93 to 96 B, at 99%.</li>
+  <li><strong>Detection falls hard on a busy channel.</strong> With one other frame heard in
+the four seconds after the original, it is 61%; with two or more, 5 of 37.</li>
+  <li><strong>Detection collapses after a burst.</strong> When the sending station had
+transmitted 1 to 3 s earlier, I decoded W3YA-1’s proven relay 2 times in
+29, against 3,101 times in 3,304 otherwise.</li>
+</ul>
+
+<p>The collision and burst effects in methods 1, 2, 4, 7 and 9 therefore
+measure my receiver at least as much as W3YA-1. W3YA-1 is the weakest of
+the digipeaters into my receiver, which is why the effect showed up for it
+and not for KE4MHE-10 or WO3T-1.</p>
+
+<h3 id="how-much-does-clustering-on-transmitter-change">How much does clustering on transmitter change?</h3>
+
+<p>The published intervals resample frames. KE4MHE-10 supplies over half the
+trials, so station mix also matters. Resampling transmitters first and
+frames within each transmitter second:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hop</th>
+      <th>L50</th>
+      <th>95% CI, frames only (published)</th>
+      <th>95% CI, transmitters then frames</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>WIDE1-1</td>
+      <td>82.3 B</td>
+      <td>78.9 to 87.8 B</td>
+      <td>76.2 to 88.1 B</td>
+    </tr>
+    <tr>
+      <td>WIDE2-n and other</td>
+      <td>91.7 B</td>
+      <td>89.0 to 93.3 B</td>
+      <td>76.2 to 93.4 B</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variable</th>
+      <th>OR</th>
+      <th>95% CI, frame clusters</th>
+      <th>95% CI, transmitter clusters</th>
+      <th>Transmitters</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>message vs other type</td>
+      <td>0.08</td>
+      <td>0.04 to 0.15</td>
+      <td>0.04 to 0.13</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <td>WIDE1-1 vs other hop</td>
+      <td>1.41</td>
+      <td>1.06 to 1.88</td>
+      <td>1.05 to 1.91</td>
+      <td>19</td>
+    </tr>
+    <tr>
+      <td>gap 1 to 2 s vs 6 to 30 s</td>
+      <td>0.11</td>
+      <td>0.08 to 0.15</td>
+      <td>0.09 to 0.12</td>
+      <td>13</td>
+    </tr>
+    <tr>
+      <td>per other frame within 1 s</td>
+      <td>0.39</td>
+      <td>0.31 to 0.50</td>
+      <td>0.33 to 0.47</td>
+      <td>13</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>The edge estimates are unchanged, but the intervals widen</strong>, the
+<code class="language-plaintext highlighter-rouge">WIDE2-n</code> one down to 76 B on the low side. With few transmitters per hop,
+where the edge sits for an unseen station is much less certain than the
+published intervals implied.</li>
+  <li><strong>The <code class="language-plaintext highlighter-rouge">WIDE1-1</code> difference does not survive.</strong> Its interval now runs from
+-7.6 to 14.3 B and includes zero.</li>
+  <li><strong>The odds ratios barely move</strong>, but rest on 13 to 19 transmitters.</li>
+</ul>
+
+<h3 id="does-leaving-out-never-relayed-transmitters-bias-the-rates">Does leaving out never-relayed transmitters bias the rates?</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Length</th>
+      <th>In-range transmitters only (published)</th>
+      <th>Every transmitter</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>&lt;=82 B</td>
+      <td>4,361 of 14,422 (30.2%)</td>
+      <td>4,361 of 14,470 (30.1%)</td>
+    </tr>
+    <tr>
+      <td>83-88 B</td>
+      <td>1,220 of 4,785 (25.5%)</td>
+      <td>1,220 of 4,785 (25.5%)</td>
+    </tr>
+    <tr>
+      <td>89-92 B</td>
+      <td>206 of 2,142 (9.6%)</td>
+      <td>206 of 2,143 (9.6%)</td>
+    </tr>
+    <tr>
+      <td>93-96 B</td>
+      <td>259 of 3,745 (6.9%)</td>
+      <td>259 of 3,763 (6.9%)</td>
+    </tr>
+    <tr>
+      <td>&gt;=97 B</td>
+      <td>0 of 14,578 (0.0%)</td>
+      <td>0 of 14,584 (0.0%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The 19 transmitters W3YA-1 never relayed supplied 73 trials. Including them
+moves no rate by more than 0.1 percentage point.</p>
+
+<h3 id="how-firm-is-the-zero-at-97-b-and-up">How firm is the zero at 97 B and up?</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Counting unit</th>
+      <th>n</th>
+      <th>Approximate 95% upper bound on the relay rate (3/n)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>trials (copies)</td>
+      <td>14,578</td>
+      <td>0.0206%</td>
+    </tr>
+    <tr>
+      <td>distinct frames</td>
+      <td>9,114</td>
+      <td>0.0329%</td>
+    </tr>
+    <tr>
+      <td>transmitters</td>
+      <td>14</td>
+      <td>21.4%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Zero relays in 14,578 copies is strong evidence of a practical limit, not
+proof of an absolute one. Counted as 9,114 distinct frames it bounds the
+relay rate below about 0.03%. Counted as 14 transmitters it bounds it only
+below about 21% for a transmitter like the ones seen, which is the honest
+figure for the claim that the limit applies to every station.</p>
+
+<h2 id="what-both-arms-say-about-w3ya-1">What both arms say about W3YA-1</h2>
+
+<p><strong>What can be said, from 39,672 archive trials and 192 controlled frames:</strong></p>
+
+<ul>
+  <li><strong>No frame of 97 B or more was seen relayed.</strong> W3YA-1 relayed none of
+14,578 such frames from the 14 transmitters that sent them (the bound on
+that zero is under “Robustness checks”), and none of 24 controlled 99 B
+frames from mine.</li>
+  <li><strong>Below that it has an edge whose position depends on the station or the
+path.</strong> For frames relayed to it on <code class="language-plaintext highlighter-rouge">WIDE2-1</code>, between 93 and 94 B. For my
+frames on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, between 83 and 89 B, which is not explained by
+the length W3YA-1 would emit.</li>
+  <li><strong>The edge is not signal margin.</strong> It does not move with how well W3YA-1
+hears a station, the closest digipeaters hit it as hard as anyone, and five
+to seventy-five watts did not move mine.</li>
+  <li><strong>The edge is not in the transmitter’s preamble, bit pattern, deviation,
+sample rate, radio, sound card or antenna</strong>, each varied from my station,
+and the archive finds no effect of twist or of the transmitter’s modem
+class.</li>
+  <li><strong>Frames in bursts and on a busy channel show lower relay rates</strong>, but my
+receiver misses W3YA-1’s copy under the same conditions, so the archive
+cannot say how much of that is W3YA-1.</li>
+  <li><strong>Telemetry definition messages are rarely relayed</strong>, including when no
+earlier frame from the station preceded them; a following frame could
+still hide W3YA-1’s relay from my receiver.</li>
+  <li><strong>Relay rates rose about a third in odds from 2026-11-23</strong>, within each
+station, with nothing at my receiver to account for it.</li>
+</ul>
+
+<p><strong>What cannot be said:</strong></p>
+
+<ul>
+  <li><strong>What sets the edge.</strong> Every transmitter-side candidate my station can
+vary has been varied except the path, which E2 could not test. The
+remaining candidates are at W3YA-1’s site: its receiver audio
+level, noise at the ridge, its radio, and its configuration, none of which
+is observable from here.</li>
+  <li><strong>Why my frames meet the edge at a shorter length than relayed <code class="language-plaintext highlighter-rouge">WIDE2-1</code>
+frames.</strong> The path alias could be the reason, and E2 could not test it
+because nearer digipeaters answer <code class="language-plaintext highlighter-rouge">WIDE</code> paths from my station first.</li>
+  <li><strong>Why the FT5DR got 4 of 7 through at 89 B</strong> on 2026-11-26 when Dire Wolf
+has never got one through. Seven frames is a small sample, and it has not
+been repeated.</li>
+  <li><strong>Why telemetry definitions are refused when sent alone.</strong> A KPC-3 is not
+known to filter by packet type, and I cannot read W3YA-1’s configuration.</li>
+  <li><strong>What changed around 2026-11-23.</strong></li>
+  <li><strong>Anything about frames my receiver never decoded.</strong></li>
+</ul>
+
+<h2 id="conjectures-consistent-with-the-evidence">Conjectures consistent with the evidence</h2>
+
+<p>These are guesses, not findings, and none has been tested. Each is listed
+with what it would explain, what it leaves out or conflicts with, and what
+would test it. C1 to C6 concern how W3YA-1 handles frames; C7 to C10 concern
+its KPC-3 and the RF environment at its site.</p>
+
+<p><strong>C1. W3YA-1 handles frames that name it, or its fill-in alias, through a
+different path from <code class="language-plaintext highlighter-rouge">WIDEn-N</code> frames, with a smaller limit.</strong> As I read the
+Kantronics documentation, a KPC-3 digipeats on its own callsign, on aliases
+and on <code class="language-plaintext highlighter-rouge">WIDEn-N</code> through separate settings.</p>
+
+<ul>
+  <li><strong>Explains:</strong> my frames on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name stopping between 83 and 89 B
+while relayed <code class="language-plaintext highlighter-rouge">WIDE2-1</code> frames reach 93 B; the earlier <code class="language-plaintext highlighter-rouge">WIDE1-1</code> edge in
+methods 3, 5 and 8; and the 2026-11-15 audit of my own archive, in which
+my frames above 82 B failed on <code class="language-plaintext highlighter-rouge">WIDE1-1</code> (0 of 28) and on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name
+(0 of 52) alike.</li>
+  <li><strong>Leaves out:</strong> the FT5DR’s 4 of 7 at 89 B on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, and the
+FTX-1 internal TNC’s 5 of 45 on <code class="language-plaintext highlighter-rouge">WIDE1-1</code>.</li>
+  <li><strong>Test:</strong> W3YA-1’s configuration from its administrator, or a <code class="language-plaintext highlighter-rouge">WIDE2-1</code>
+sweep from a station that W3TM-10 does not hear.</li>
+</ul>
+
+<p><strong>C2. A limit at the site measured from the start of the frame.</strong> A timer or
+buffer in W3YA-1’s radio interface or TNC that stops accepting a frame after
+roughly 0.6 s of data, whatever the preamble.</p>
+
+<ul>
+  <li><strong>Explains:</strong> E1, where the edge ignored the preamble; the wall above
+96 B for every station; and the sharpness of the edge, about 10 ms wide.</li>
+  <li><strong>Leaves out:</strong> why the edge falls at different lengths for my frames (83
+to 89 B, about 560 to 590 ms) and for relayed <code class="language-plaintext highlighter-rouge">WIDE2-1</code> frames (93 to 94 B,
+about 620 ms). C2 needs C1, or something like it, to fit both.</li>
+  <li><strong>Test:</strong> the administrator; or a sweep in one-byte steps between 83 and 89
+B on <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, to see whether my edge is as sharp as the <code class="language-plaintext highlighter-rouge">WIDE2-1</code>
+one.</li>
+</ul>
+
+<p><strong>C3. A per-transmitter property W3YA-1’s receiver is sensitive to and my
+receiver is not, such as carrier frequency offset.</strong> An offset does not
+change with power or distance, so it would produce station-dependent edges
+that do not track signal strength.</p>
+
+<ul>
+  <li><strong>Explains:</strong> stations with different edges at similar signal levels, and
+the FT5DR doing better than the FT-2900R.</li>
+  <li><strong>Leaves out, and conflicts with:</strong> the FTX-1 doing better through its
+internal TNC (5 of 45) than through Dire Wolf (0 of 36) at the same
+carrier frequency. That comparison has p = 0.048 and could be chance, but
+it argues against an offset.</li>
+  <li><strong>Test:</strong> measure the carrier offset of each of my transmitters against a
+reference, and repeat the FT5DR at 89 and 95 B.</li>
+</ul>
+
+<p><strong>C4. W3YA-1 starts its relay sooner after a frame than the other
+digipeaters do</strong>, so it is transmitting, and deaf, when the second frame of a
+burst arrives.</p>
+
+<ul>
+  <li><strong>Weakened:</strong> the burst penalty it was meant to explain turned out to be
+mostly my receiver missing W3YA-1’s copy (Robustness checks).</li>
+  <li><strong>Explains:</strong> whatever part of the burst penalty is real, and some of the
+telemetry-definition refusals, which mostly go out in bursts.</li>
+  <li><strong>Leaves out:</strong> isolated telemetry definitions, 2 of 43.</li>
+  <li><strong>Test:</strong> compare each digipeater’s delay before relaying. The log’s
+timestamps are whole seconds, which is too coarse; a sub-second timestamp
+format in Dire Wolf, if 1.7 supports one, would show it.</li>
+</ul>
+
+<p><strong>C5. W3YA-1 drops a queued relay when the channel stays busy behind the
+frame</strong>, which is what a burst does even when nothing came before it.</p>
+
+<ul>
+  <li><strong>Explains:</strong> telemetry definitions refused when nothing preceded them,
+since they are usually followed within a second or two by the rest of the
+set.</li>
+  <li><strong>Leaves out:</strong> nothing yet tested contradicts it, which mostly reflects
+how little has been tested.</li>
+  <li><strong>Test, from the archive:</strong> split isolated frames by whether the same
+station transmitted again within 3 s afterward, and compare relay rates.
+The same following frame can hide W3YA-1’s relay from my receiver, so this
+needs a receiver that hears W3YA-1 well to mean anything.</li>
+</ul>
+
+<p><strong>C6. Conditions between the stations and the ridge improved after
+2026-11-23.</strong> Tropospheric conditions change radio paths of 50 to 150 km
+from day to day.</p>
+
+<ul>
+  <li><strong>Explains:</strong> a rise within each station that is largest below the edge,
+where the rate is set by how well W3YA-1 hears the station, and no change
+at my receiver’s end.</li>
+  <li><strong>Leaves out:</strong> whether anything changed at W3YA-1 itself, which would
+produce the same pattern.</li>
+  <li><strong>Test, from the archive:</strong> whether other digipeaters’ relay rates for the
+same transmitters rose on the same dates. If they did, the cause is on the
+paths; if only W3YA-1’s rose, it is at W3YA-1.</li>
+</ul>
+
+<h3 id="conjectures-about-the-kpc-3-and-the-sites-rf-environment">Conjectures about the KPC-3 and the site’s RF environment</h3>
+
+<p>Three results constrain anything proposed about W3YA-1’s hardware or its
+site. K3DNA runs the same <code class="language-plaintext highlighter-rouge">APN391</code> Kantronics firmware and relays 224-byte
+frames, so the firmware alone does not set the limit. The edge does not move
+with how well W3YA-1 hears a station, so a plain loss of sensitivity does not
+set it either. And the edge is about 10 ms wide and ignores the preamble.</p>
+
+<p><strong>C7. Something particular to W3YA-1’s KPC-3 unit or its configuration.</strong>
+Firmware is ruled out by K3DNA; the individual unit is not. A modem component
+out of tolerance, an aging timing crystal, or a configured limit on frame
+size would all be specific to this installation.</p>
+
+<ul>
+  <li><strong>Explains:</strong> the 102-byte emission cap that no other digipeater on the
+channel shares, and a limit that does not track signal strength.</li>
+  <li><strong>Leaves out:</strong> why the edge falls at different lengths for different
+stations and paths, unless it combines with C1 or C8.</li>
+  <li><strong>Test:</strong> the administrator reading the configuration, or swapping the TNC
+for another unit and seeing whether the cap moves.</li>
+</ul>
+
+<p><strong>C8. A bit-clock mismatch between the transmitter and W3YA-1’s TNC.</strong> A
+receiver recovers the sender’s bit timing from the tone changes. If the
+TNC’s own clock is off and a transmitter’s bit rate is off in the other
+direction, the timing error grows through the frame until a bit is misread,
+which would happen at a fixed time after the frame starts and differ from
+station to station.</p>
+
+<ul>
+  <li><strong>Explains:</strong> a sharp edge measured from the start of the frame, as E1
+found; station-dependent edges that do not track signal strength; and K3DNA
+decoding my station at 91 B while W3YA-1 does not, if K3DNA’s clock is
+closer to mine.</li>
+  <li><strong>Conflicts with:</strong> transition density and the sparsest 64-bit stretch
+having no effect in method 2. More tone changes give a receiver more chances
+to correct its timing, so a clock problem should show there, and it does
+not.</li>
+  <li><strong>Test:</strong> measure the actual bit rate of each of my transmitters from a
+recording; if Dire Wolf accepts a slightly non-standard rate, shift it by a
+fraction of a percent each way and see whether the edge moves.</li>
+</ul>
+
+<p><strong>C9. RF from W3YA-1’s own transmitter getting into its TNC or cabling,
+through common-mode current on a coax shield, audio lead or power lead.</strong> RF
+on the outside of a cable can upset a TNC’s audio, keying or timing while it
+transmits, and the longer the transmission the more likely it is to be
+upset.</p>
+
+<ul>
+  <li><strong>Explains:</strong> the wall. If W3YA-1’s longer transmissions come out
+corrupted or cut short, nobody decodes them, and they look exactly like
+refusals. Nothing longer than 102 B has ever been heard from it. Coupling
+of this kind also varies with moisture in connectors and changes to
+grounding, which would fit a shift in relay rates such as the one after
+2026-11-23.</li>
+  <li><strong>Leaves out:</strong> my edge between 83 and 89 B. On <code class="language-plaintext highlighter-rouge">W3YA-1</code> by name, W3YA-1
+would emit an 89-byte relay, shorter than the 100-byte <code class="language-plaintext highlighter-rouge">WIDE2-1</code> relays it
+does put on the air.</li>
+  <li><strong>Test:</strong> record the 144.390 audio at my station during a sweep. If W3YA-1
+keys up after my long frames and sends something undecodable, the failure
+is on its transmit side; if it stays silent, it is on its receive side. My
+receiver hears W3YA-1 at a decodable level, so this needs no new hardware
+beyond a second receiver or a recording of the existing one.</li>
+</ul>
+
+<p><strong>C10. Noise at the receiver: desense from co-located transmitters,
+interference at the ridge, or noise conducted in on cables.</strong> A receiver on a
+shared site sees transmitters and electronics a valley station does not.</p>
+
+<ul>
+  <li><strong>Explains:</strong> relay rates well below 100% even for short frames, the
+2.6-fold spread in short-frame rates between stations, and changes from
+day to day if the noise sources change. Collisions costing relays at
+W3YA-1 (method 2, H3) are the same mechanism with a known source.</li>
+  <li><strong>Leaves out:</strong> the edge. Noise arriving at random times costs long frames
+more than short ones, but gradually, and does not produce a 10 ms step.
+Noise arriving on a regular cycle of about 0.6 s would act as a duration
+limit, but it would also lower the rate steadily as frames lengthen from 40
+to 90 bytes, and the census does not show that decline.</li>
+  <li><strong>Remains consistent alongside C1, C7 or C8:</strong> noise can set the plateau
+while something else sets the edge.</li>
+  <li><strong>Test:</strong> a noise-floor measurement at the site, which only the
+administrator can make; or comparing W3YA-1’s relay rate for strong nearby
+stations against the hours other transmitters at the site are known to be
+active.</li>
+</ul>
+
+<h2 id="reproducing-this">Reproducing this</h2>
+
+<p>All scripts are in the
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist">aprs_igate_bidirectional_whitelist</a>
+repository, read logs only, and transmit nothing.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python w3ya_variables.py LOGDIR <span class="nt">--tocalls</span> tocalls.yaml <span class="nt">--out</span> variables/
+python w3ya_models.py variables/trials.csv.gz <span class="nt">--out</span> models/
+python w3ya_arm2.py LOGDIR <span class="nt">--trials-dir</span> arm2/ <span class="nt">--out</span> arm2/
+</code></pre></div></div>
+
+<p><code class="language-plaintext highlighter-rouge">w3ya_variables.py</code> builds the 25 variables and runs methods 1 and 2
+(<code class="language-plaintext highlighter-rouge">--digi</code> builds the same table for another digipeater); <code class="language-plaintext highlighter-rouge">w3ya_models.py</code>
+runs methods 3 through 9; <code class="language-plaintext highlighter-rouge">w3ya_arm2.py</code> runs the archive tests of H3 to H6;
+<code class="language-plaintext highlighter-rouge">w3ya_matrix.py</code> ran E1 and E2. <code class="language-plaintext highlighter-rouge">environment-analysis.yml</code> defines
+the conda environment (statsmodels, scikit-learn, PyMC, Bambi). Device names
+come from the aprs.fi tocall registry, maintained by OH7LZB and licensed CC
+BY-SA 2.0, as shipped in Dire Wolf’s <code class="language-plaintext highlighter-rouge">tocalls.yaml</code>. The analysis was put
+together with Claude Code.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

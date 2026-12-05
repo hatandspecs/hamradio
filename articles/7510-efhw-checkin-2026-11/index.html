@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>75-10 EFHW Check-In: The First Full Sweep, Five Months In | Natale's Tech Notes</title>
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>75-10 EFHW Check-In: The First Full Sweep, Five Months In</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: November 28, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <p>My 75-10 m end-fed half wave has two faults, and I think they are the same fault. Its fundamental SWR minimum sits at 3.610 MHz, where the design called for 3.85 MHz, and the match there is roughly twenty times broader than at any of its harmonics. Both symptoms point at the series capacitor at the midpoint of the wire.</p>
+
+<p>The harmonic structure is intact. Eight SWR minima fall on an almost exact integer series, every one within 1.8% of a multiple of the fundamental. Nothing has moved in the wire.</p>
+
+<p>This is the first full sweep of this antenna. It has been up since the WSPR measurements of early June with no adjustment of any kind: no retuning, no re-dressing of the wire, no change to the transformer or the coil. With no earlier sweep, I cannot say whether the fault developed outdoors or was there from the day I built it, and I suspect the latter. When I first put the antenna up I read the SWR trace on the NanoVNA’s screen for where the dips fell. This time I saved the sweep and plotted SWR, resistance and reactance from the file. Working from the numbers showed how wide each dip is, and the width is where both symptoms show. Resistance and reactance tell the rest: which resonances are series and which parallel, where the wire presents several hundred ohms, and whether each dip is a true resonance or only the closest approach to 50 ohms. Working through common mode choke designs and studying for the Extra exam taught me to read the rest of the sweep.</p>
+
+<h2 id="what-was-measured">What was measured</h2>
+
+<p>A NanoVNA-F V2, one port, S11 only, into the feedline at the shack end. 301 points from 1.000 to 30.000 MHz, 96.7 kHz step, 50 ohm reference, real and imaginary format. The file is <code class="language-plaintext highlighter-rouge">7510m_s11_sweep_2026-11-24.s2p</code> in the <a href="https://github.com/hatandspecs/wspr_7510_analysis">wspr_7510_analysis</a> repository, and every number here comes from it.</p>
+
+<p>Two limits of the measurement are worth stating up front. A 96.7 kHz step cannot resolve a band edge any finer than 96.7 kHz, and 30 m is 50 kHz wide, so no sweep point falls inside it. Figures for 30 m are interpolated between the bracketing points. And S11 at the shack end includes the feedline, so a low SWR here is not by itself evidence of a well matched antenna.</p>
+
+<p>Two terms are kept apart throughout. An SWR minimum, or dip, is where the load comes closest to 50 ohms. A resonance is where reactance crosses zero and the load is purely resistive. The two fall at the same frequency only when the resistance at the crossing is itself near 50 ohms. The harmonic and band tables below list dips, and the section on resistance and reactance compares them against the crossings.</p>
+
+<p><img src="/hamradio/assets/images/7510_efhw_checkin_2026-11/7510m_sweep_2026-11-24_swr.png" alt="SWR from 1 to 30 MHz, with the amateur bands shaded and the WSPR dial frequency on each marked" /></p>
+
+<h2 id="the-wire-is-fine">The wire is fine</h2>
+
+<p>Eight SWR minima, read as harmonics of the deepest low-frequency match at 3.610 MHz:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>n</th>
+      <th>SWR minimum (MHz)</th>
+      <th>Predicted (MHz)</th>
+      <th>Error</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>3.610</td>
+      <td>3.610</td>
+      <td>0.0%</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>7.090</td>
+      <td>7.220</td>
+      <td>-1.8%</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>10.763</td>
+      <td>10.830</td>
+      <td>-0.6%</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>14.340</td>
+      <td>14.440</td>
+      <td>-0.7%</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>17.820</td>
+      <td>18.050</td>
+      <td>-1.3%</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>21.397</td>
+      <td>21.660</td>
+      <td>-1.2%</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>25.070</td>
+      <td>25.270</td>
+      <td>-0.8%</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>28.743</td>
+      <td>28.880</td>
+      <td>-0.5%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Mean error -1.0%, range -1.8% to -0.5%. A uniform percentage offset below the integer series is the signature of velocity factor and end effect, both of which act proportionally. It is not the signature of the loading coil, whose leverage goes as sin squared of n pi d over L and therefore rises with harmonic number. The measured errors show no trend with n, which says the coil at roughly 8 ft from the feedpoint is contributing almost nothing in its present position.</p>
+
+<p>Two further SWR minima appear, at 1.193 MHz and 2.837 MHz, that are not part of the series. The analysis code flags any minimum more than 5% from an integer multiple and excludes it rather than forcing a harmonic number onto it.</p>
+
+<h2 id="resistance-and-reactance-across-the-sweep">Resistance and reactance across the sweep</h2>
+
+<p><img src="/hamradio/assets/images/7510_efhw_checkin_2026-11/7510m_sweep_2026-11-24_swr_reactance.png" alt="SWR above, resistance and reactance below, from 1 to 30 MHz, with series and parallel resonances marked where reactance crosses zero" /></p>
+
+<p>The reactance crosses zero 15 times against 8 SWR minima, alternating rising and falling, 8 and 7. That is the expected count for an end-fed wire, not a feedline artifact. A half-wave wire alternates series resonances, where reactance rises through zero and resistance is low, with parallel resonances between them, where reactance falls through zero and resistance runs high. The parallel crossings at 13.834, 16.464 and 18.827 MHz sit at 191, 430 and 234 ohms. The SWR plot shows all three as one undifferentiated mismatch above 6:1.</p>
+
+<p>The harmonics are spaced 3.590 MHz, a round trip of 279 ns, which is consistent with the 132 ft of wire and nothing else in the system.</p>
+
+<p>Each SWR minimum against the nearest zero crossing of reactance:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>n</th>
+      <th>SWR minimum (MHz)</th>
+      <th>SWR</th>
+      <th>Zero crossing (MHz)</th>
+      <th>Offset (kHz)</th>
+      <th>R at crossing (ohms)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>3.610</td>
+      <td>1.09</td>
+      <td>none within 200 kHz</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>7.090</td>
+      <td>1.26</td>
+      <td>7.128</td>
+      <td>+38</td>
+      <td>36.4</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>10.763</td>
+      <td>1.24</td>
+      <td>none within 200 kHz</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>14.340</td>
+      <td>1.15</td>
+      <td>14.306</td>
+      <td>-34</td>
+      <td>47.7</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>17.820</td>
+      <td>1.05</td>
+      <td>17.838</td>
+      <td>+18</td>
+      <td>50.2</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>21.397</td>
+      <td>1.15</td>
+      <td>none within 200 kHz</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>25.070</td>
+      <td>1.20</td>
+      <td>25.152</td>
+      <td>+82</td>
+      <td>61.1</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>28.743</td>
+      <td>1.29</td>
+      <td>28.878</td>
+      <td>+135</td>
+      <td>32.8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>On 20 m and 17 m the dip and the resonance agree, with the crossing at 47.7 and 50.2 ohms. Purely resistive and near 50 ohms at the same point is the textbook case. On 40 m and 12 m they sit 38 and 82 kHz apart, both inside one 96.7 kHz sweep step, so this sweep cannot say whether they separate. On 10 m they do separate. The best match is at 28.743 MHz, 1.29:1, with a few ohms of reactance. The purely resistive point is 135 kHz higher at 28.878 MHz, where 32.8 ohms of resistance alone gives 1.52:1. On 10 m the resonance is the worse match of the two.</p>
+
+<p>Three dips, at 3.610, 10.763 and 21.397 MHz, show no zero crossing within 200 kHz. That looks like a damped resonance and is not one. A low SWR confines the impedance to a small circle around 50 ohms, and the most reactance the SWR allows is 4.3 ohms at 3.610 MHz, 10.8 at 10.763 and 7.0 at 21.397. “Reactance never reached zero” is a statement about a few ohms, which the sweep step and the feedline each move by more than that. The loss evidence is the Q table further down, which uses SWR alone.</p>
+
+<p>All of this is measured at the shack end. SWR is the same at either end of a feedline, but resistance and reactance are not: a line rotates the impedance a full turn every half wavelength, so these crossings belong to the antenna and its feedline together. The sign of the reactance would be the antenna’s own only with the analyzer at the feedpoint.</p>
+
+<h2 id="where-each-band-sits">Where each band sits</h2>
+
+<p><img src="/hamradio/assets/images/7510_efhw_checkin_2026-11/7510m_sweep_2026-11-24_bands.png" alt="One panel per band showing SWR across that band, with the WSPR dial frequency marked on each" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>Best SWR in band</th>
+      <th>At (MHz)</th>
+      <th>Worst in band</th>
+      <th>R and X at best (ohms)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>80 m</td>
+      <td>1.09</td>
+      <td>3.610</td>
+      <td>2.91</td>
+      <td>53.4, -2.8</td>
+    </tr>
+    <tr>
+      <td>40 m</td>
+      <td>1.26</td>
+      <td>7.090</td>
+      <td>2.42</td>
+      <td>40.3, +3.2</td>
+    </tr>
+    <tr>
+      <td>30 m</td>
+      <td>interpolated, see below</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>20 m</td>
+      <td>1.15</td>
+      <td>14.340</td>
+      <td>2.21</td>
+      <td>44.6, +3.9</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>1.88</td>
+      <td>18.110</td>
+      <td>1.88</td>
+      <td>65.9, +33.3</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>1.15</td>
+      <td>21.397</td>
+      <td>2.08</td>
+      <td>50.9, -6.8</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>1.41</td>
+      <td>24.973</td>
+      <td>1.41</td>
+      <td>41.7, +13.2</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>1.29</td>
+      <td>28.743</td>
+      <td>4.48</td>
+      <td>40.3, +6.0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Spans held under 2:1, in MHz: 2.26 to 3.80, 6.99 to 7.28, 10.67 to 11.05, 14.15 to 14.53, 17.63 to 18.21, 21.11 to 21.78, 24.88 to 25.46, 28.55 to 29.03.</p>
+
+<p>The best-in-band figure flatters the antenna on three bands, because on 20 m and 15 m the dip sits at the top edge of the band and on 17 m it sits below the band. The number that matters for a WSPR result is the one at the dial.</p>
+
+<h2 id="swr-at-the-wspr-dial">SWR at the WSPR dial</h2>
+
+<p><img src="/hamradio/assets/images/7510_efhw_checkin_2026-11/7510m_sweep_2026-11-24_wspr_dial.png" alt="Bar chart of SWR at each WSPR dial frequency, with 2:1 and 3:1 thresholds marked" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>Dial (MHz)</th>
+      <th>SWR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>80 m</td>
+      <td>3.568600</td>
+      <td>1.13</td>
+    </tr>
+    <tr>
+      <td>40 m</td>
+      <td>7.038600</td>
+      <td>1.40</td>
+    </tr>
+    <tr>
+      <td>30 m</td>
+      <td>10.138700</td>
+      <td>5.90</td>
+    </tr>
+    <tr>
+      <td>20 m</td>
+      <td>14.095600</td>
+      <td>1.92</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>18.104600</td>
+      <td>1.86</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>21.094600</td>
+      <td>1.83</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>24.924600</td>
+      <td>1.57</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>28.124600</td>
+      <td>3.71</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>160 m and 60 m are omitted throughout. They are not design bands of this antenna and are not operated here.</p>
+
+<p>Two bands are poorly matched at the dial, and in both cases the reason is that the WSPR sub-band sits near the bottom edge of the band while the dip sits higher. On 10 m the dip at 28.743 MHz is 619 kHz above the WSPR dial, and the zero crossing of reactance is higher still at 28.878 MHz, so 10 m phone is well matched and 10 m WSPR is not. On 30 m the third harmonic is 625 kHz above the top of the band.</p>
+
+<p>Both are matched at the radio by the antenna tuner, so the transmitter sees 50 ohms either way. What the tuner cannot remove is the extra loss in the feedline, which for 100 ft of RG-8X is 0.63 dB on 30 m and 0.49 dB on 10 m, against 0.38 dB and 0.30 dB for RG-213. Those are small numbers and they are the whole operational cost of the two mismatches.</p>
+
+<h2 id="the-fundamental-is-broad-and-that-is-the-finding">The fundamental is broad, and that is the finding</h2>
+
+<p><img src="/hamradio/assets/images/7510_efhw_checkin_2026-11/7510m_sweep_2026-11-24_q.png" alt="Loaded Q by harmonic number, showing the fundamental at Q of 2 against 24 to 59 for the harmonics" /></p>
+
+<p>Loaded Q here is the frequency of each SWR minimum divided by the width of the span it holds under 2:1. That is an SWR-bandwidth figure, not Q in the strict sense, and it needs no reactance, so the feedline cannot move it. It is comparable between rows of one sweep, which is what it is used for here, and not with a figure from another measurement.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>n</th>
+      <th>Frequency (MHz)</th>
+      <th>2:1 span (MHz)</th>
+      <th>Span as % of f</th>
+      <th>Q</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>3.610</td>
+      <td>1.547</td>
+      <td>42.8%</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>7.090</td>
+      <td>0.290</td>
+      <td>4.1%</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>10.763</td>
+      <td>0.387</td>
+      <td>3.6%</td>
+      <td>28</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>14.340</td>
+      <td>0.387</td>
+      <td>2.7%</td>
+      <td>37</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>17.820</td>
+      <td>0.580</td>
+      <td>3.3%</td>
+      <td>31</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>21.397</td>
+      <td>0.677</td>
+      <td>3.2%</td>
+      <td>32</td>
+    </tr>
+    <tr>
+      <td>7</td>
+      <td>25.070</td>
+      <td>0.580</td>
+      <td>2.3%</td>
+      <td>43</td>
+    </tr>
+    <tr>
+      <td>8</td>
+      <td>28.743</td>
+      <td>0.483</td>
+      <td>1.7%</td>
+      <td>59</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A resonance is narrow because energy leaves it slowly, and the only routes out of an antenna are radiation and loss. Comparing the width of one resonance against the others on the same wire cancels most of what is hard to know about an installation, because it is the same wire at the same height over the same ground through the same feedline in the same sweep. A fundamental an order of magnitude broader than every one of its harmonics is therefore not a tuning result.</p>
+
+<p>It also means the 1.13 at the 80 m WSPR dial is not the good news it looks like. A low SWR produced partly by dissipation is a low SWR.</p>
+
+<h2 id="one-mechanism-explains-both-anomalies">One mechanism explains both anomalies</h2>
+
+<p>The <a href="/hamradio/articles/75-10-antenna-design-analysis/">theory of operation article</a> puts a 300 pF capacitor in series with the wire at its midpoint, to electrically shorten the antenna at the fundamental and move it from about 3.5 MHz into the 75 m phone segment near 3.85 MHz. Measured, the fundamental is at 3.610 MHz. The capacitor is delivering roughly a third of its design shift.</p>
+
+<p>A series element at the midpoint sits at a current antinode for every odd mode and a current node for every even mode, since sin squared of n pi over 2 is 1 for odd n and 0 for even n. Losses in that element therefore cannot reach 40 m, 20 m, 15 m or 10 m. For a given dissipation factor the equivalent series resistance of a capacitor is the dissipation factor times its reactance, which is 147 ohms at 3.6 MHz and 21 ohms at 25 MHz. Loss weighted that way is concentrated overwhelmingly at the fundamental, which is the measured footprint.</p>
+
+<p>A capacitance that has drifted upward accounts for both at once. More capacitance means less reactance, which means less electrical shortening, which puts the fundamental low. A capacitor that measured high and lossy from the start would leave the same footprint. If it has changed since it was built, moisture ingress after five months outdoors raises capacitance and dissipation together.</p>
+
+<p>The 150k static bleed resistor across the capacitor is not a candidate. At 150k against 147 ohms of reactance it is irrelevant at RF, as the design article says.</p>
+
+<p>The sharpness of all eight harmonics argues against the 56:1 transformer. A lossy transformer sits at the feedpoint, which is a current node on every mode, but its loss would appear in every band rather than in one. Only the fundamental is affected.</p>
+
+<h2 id="what-to-check-first">What to check first</h2>
+
+<p>Measure the capacitor before cutting anything. Taken out of circuit, it should read close to 300 pF with a low dissipation factor. If it has drifted, every number in the tuning plan below moves, and 19 inches off the far end of the wire is not reversible.</p>
+
+<h2 id="the-tuning-plan-if-the-capacitor-is-sound">The tuning plan, if the capacitor is sound</h2>
+
+<p>The target is to raise 80 m, 40 m and 17 m, lower 20 m and 15 m, and leave 12 m and 10 m where they are. Three levers are available, and they do different jobs. Trimming the wire raises every resonance by the same percentage. Reducing the midpoint capacitance raises the fundamental strongly and the higher odd harmonics as one over f squared. A series coil lowers mode n in proportion to sin squared of n pi d over L, so its position decides which bands it reaches.</p>
+
+<p>Fitting those three against the target, with 30 m excluded, gives a single-coil solution with an rms error of 0.32%:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Lever</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Wire trim</td>
+      <td>19 inches off the far end, +1.21%</td>
+    </tr>
+    <tr>
+      <td>Coil position</td>
+      <td>52.8 ft from the feedpoint, moved from about 8 ft</td>
+    </tr>
+    <tr>
+      <td>Coil inductance</td>
+      <td>about 2.0 uH</td>
+    </tr>
+    <tr>
+      <td>Capacitor</td>
+      <td>reduced, to raise the fundamental by a further 6.3%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The coil position is not an artifact of the fit. It falls out of the antinode table in the theory article. For a 132 ft wire, 17 m current nodes lie at 26.4, 52.8, 79.2 and 105.6 ft, so a coil at 52.8 ft cannot touch 17 m and the trim is free to raise it. The nearest 20 m antinode is at 49.5 ft and the nearest 15 m antinode at 55 ft, both within about 3 ft, so the same coil has near maximum leverage on the two bands that need lowering.</p>
+
+<p>Leverage at that position, as sin squared of n pi d over L:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>n</th>
+      <th>Leverage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>80 m</td>
+      <td>1</td>
+      <td>0.905</td>
+    </tr>
+    <tr>
+      <td>40 m</td>
+      <td>2</td>
+      <td>0.345</td>
+    </tr>
+    <tr>
+      <td>30 m</td>
+      <td>3</td>
+      <td>0.345</td>
+    </tr>
+    <tr>
+      <td>20 m</td>
+      <td>4</td>
+      <td>0.905</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>5</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>6</td>
+      <td>0.905</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>7</td>
+      <td>0.345</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>8</td>
+      <td>0.345</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Predicted resonances after all three changes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>Now (MHz)</th>
+      <th>Target (MHz)</th>
+      <th>Predicted (MHz)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>80 m</td>
+      <td>3.610</td>
+      <td>3.800</td>
+      <td>3.800</td>
+    </tr>
+    <tr>
+      <td>40 m</td>
+      <td>7.090</td>
+      <td>7.150</td>
+      <td>7.114</td>
+    </tr>
+    <tr>
+      <td>30 m</td>
+      <td>10.763</td>
+      <td>out of reach</td>
+      <td>10.878</td>
+    </tr>
+    <tr>
+      <td>20 m</td>
+      <td>14.340</td>
+      <td>14.175</td>
+      <td>14.188</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>17.820</td>
+      <td>18.118</td>
+      <td>18.080</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>21.397</td>
+      <td>21.225</td>
+      <td>21.179</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>25.070</td>
+      <td>25.070</td>
+      <td>25.179</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>28.743</td>
+      <td>28.743</td>
+      <td>28.857</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The fit treats the measured SWR minima as the resonances it moves. On every band but 10 m the two sit within one sweep step of each other. On 10 m the zero crossing is 135 kHz above the dip, so the 10 m prediction carries about that much slack.</p>
+
+<p>A second coil improves the rms error from 0.32% to 0.10% and is not worth the hardware.</p>
+
+<p>The theory article holds its corrections to a few percent because the perturbation model fails beyond that, and the coil term here is 2.49%, inside that bound. The capacitor change is not a perturbation and the design article treats it separately, so it rests on firmer ground than its size suggests.</p>
+
+<h2 id="30-m-is-out-of-reach">30 m is out of reach</h2>
+
+<p>A loading coil at a current antinode is the right tool for pulling a resonance down, and for the third harmonic the antinodes are at one sixth, one half and five sixths of the wire. Only the midpoint spares the even harmonics. Sized to put 30 m at 10.125 MHz, a coil there costs three other bands:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>Coil at 22 ft</th>
+      <th>Coil at the midpoint</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>80 m</td>
+      <td>3.557</td>
+      <td>3.396, out of band</td>
+    </tr>
+    <tr>
+      <td>40 m</td>
+      <td>6.775, out of band</td>
+      <td>7.090</td>
+    </tr>
+    <tr>
+      <td>30 m</td>
+      <td>10.125</td>
+      <td>10.125</td>
+    </tr>
+    <tr>
+      <td>20 m</td>
+      <td>13.702, out of band</td>
+      <td>14.340</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>17.556, out of band</td>
+      <td>16.764, out of band</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>21.397</td>
+      <td>21.397</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>24.698, out of band</td>
+      <td>23.584, out of band</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>27.465, out of band</td>
+      <td>28.743</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A plain inductor shifts every mode by the same percentage where the leverage is equal, so 5.9% on the third harmonic is 5.9% on the first, fifth and seventh as well. A series LC at the midpoint has the right shape, capacitive below its own resonance and inductive above, but its inductive reactance keeps growing with frequency and so pulls 17 m and 12 m harder than it pulls 30 m. The bands lost are the same.</p>
+
+<p>This is structural rather than a tuning error. The third harmonic of an 80 m half wave falls near 10.5 to 10.8 MHz and 30 m is 10.100 to 10.150 MHz. The theory article lists 30 m among the bands the full wire covers without correction, and this measurement does not support that. Set against 0.63 dB of extra feedline loss on RG-8X, three bands is not a trade worth making.</p>
+
+<h2 id="what-the-wspr-capture-says">What the WSPR capture says</h2>
+
+<p>A WSPR capture ran on this antenna from 13:16 to 22:00 UTC on the day of the sweep, at 5 W through the antenna tuner and before any of the adjustments above. It produced 3,723 spots across all eight bands, 3,161 of them transmit side, from 573 distinct receiving stations.</p>
+
+<p><strong>It does not test the diagnosis.</strong> The tuner presents the radio a match on every band, so nothing here responds to the SWR at the dial. A tuner does not hide loss, but WSPR cannot resolve a few dB of it without a reference antenna working the same paths at the same time, and there was none. This capture is the before half of a comparison, not evidence about the capacitor.</p>
+
+<h3 id="spots-per-transmit-slot-not-spots">Spots per transmit slot, not spots</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>Slots</th>
+      <th>Spots</th>
+      <th>Per slot</th>
+      <th>Distinct RX per slot</th>
+      <th>Mean km</th>
+      <th>Max km</th>
+      <th>Mean SNR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>80 m</td>
+      <td>6</td>
+      <td>435</td>
+      <td>72.5</td>
+      <td>23.3</td>
+      <td>1,084</td>
+      <td>7,042</td>
+      <td>-6.7</td>
+    </tr>
+    <tr>
+      <td>40 m</td>
+      <td>5</td>
+      <td>706</td>
+      <td>141.2</td>
+      <td>67.8</td>
+      <td>2,819</td>
+      <td>18,453</td>
+      <td>-6.8</td>
+    </tr>
+    <tr>
+      <td>30 m</td>
+      <td>6</td>
+      <td>628</td>
+      <td>104.7</td>
+      <td>37.8</td>
+      <td>3,406</td>
+      <td>18,453</td>
+      <td>-11.0</td>
+    </tr>
+    <tr>
+      <td>20 m</td>
+      <td>5</td>
+      <td>545</td>
+      <td>109.0</td>
+      <td>45.4</td>
+      <td>3,515</td>
+      <td>18,429</td>
+      <td>-12.6</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>7</td>
+      <td>436</td>
+      <td>62.3</td>
+      <td>20.0</td>
+      <td>2,680</td>
+      <td>16,744</td>
+      <td>-13.7</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>5</td>
+      <td>301</td>
+      <td>60.2</td>
+      <td>25.4</td>
+      <td>3,031</td>
+      <td>18,429</td>
+      <td>-14.7</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>3</td>
+      <td>41</td>
+      <td>13.7</td>
+      <td>9.0</td>
+      <td>2,837</td>
+      <td>7,003</td>
+      <td>-14.1</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>7</td>
+      <td>69</td>
+      <td>9.9</td>
+      <td>4.6</td>
+      <td>3,471</td>
+      <td>12,037</td>
+      <td>-14.0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The deck hopped on a rotation that gave each band a different number of two-minute transmit slots, three on 12 m against seven on 17 m and 10 m. Total spots therefore rank time on air as much as propagation, and 30 m outscores 20 m on the total while losing to it per slot. The per-slot column still carries time of day, because each band’s slots fall at its own hours, so it ranks this rotation rather than the bands.</p>
+
+<p>One station is discarded outright. AA1QR contributed three spots and all three are cross-band impossibilities: in each of its minutes, between 133 and 193 other stations reported the deck on 40 m while AA1QR alone reported it on 80 m or 30 m. Left in, those three rows invent two 80 m slots and one 30 m slot carrying one spot each, and drag the 80 m per-slot figure from 72.5 down to 54.6.</p>
+
+<h3 id="80-m-opened-at-sunset">80 m opened at sunset</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Slot (UTC)</th>
+      <th>Spots</th>
+      <th>Distinct RX</th>
+      <th>Mean SNR</th>
+      <th>Mean km</th>
+      <th>Max km</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>15:00</td>
+      <td>47</td>
+      <td>47</td>
+      <td>-8.5</td>
+      <td>432</td>
+      <td>1,257</td>
+    </tr>
+    <tr>
+      <td>15:16</td>
+      <td>48</td>
+      <td>48</td>
+      <td>-6.9</td>
+      <td>442</td>
+      <td>1,257</td>
+    </tr>
+    <tr>
+      <td>15:32</td>
+      <td>48</td>
+      <td>48</td>
+      <td>-6.3</td>
+      <td>469</td>
+      <td>1,358</td>
+    </tr>
+    <tr>
+      <td>18:28</td>
+      <td>87</td>
+      <td>87</td>
+      <td>-5.1</td>
+      <td>891</td>
+      <td>5,866</td>
+    </tr>
+    <tr>
+      <td>18:44</td>
+      <td>95</td>
+      <td>95</td>
+      <td>-5.3</td>
+      <td>992</td>
+      <td>5,866</td>
+    </tr>
+    <tr>
+      <td>21:56</td>
+      <td>110</td>
+      <td>110</td>
+      <td>-8.6</td>
+      <td>2,143</td>
+      <td>7,042</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The fundamental is the band the Q table flags. At 5 W it reached 110 distinct receivers in the 21:56 slot, mean path 2,143 km, out to OE3GBB in JN87 at 7,042 km. The three midday slots averaged 432 to 469 km, which is the D layer doing what it does in November. The band opened across the Atlantic at local sunset and the capture ended while it was still rising.</p>
+
+<p>That is not a refutation of the loss finding. WSPR decodes some 30 dB below the noise, so a band can be several dB down and still fill a map. What it establishes is that 80 m radiates well enough to be worth measuring again after the adjustment.</p>
+
+<h3 id="the-slope-held-measured-over-the-hours-it-was-measured">The slope held, measured over the hours it was measured</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Capture</th>
+      <th>n</th>
+      <th>Slope (dB/decade)</th>
+      <th>95% CI</th>
+      <th>r</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>This capture, 13:16 to 22:00 UTC</td>
+      <td>3,161</td>
+      <td>-6.34</td>
+      <td>[-7.09, -5.59]</td>
+      <td>-0.282</td>
+    </tr>
+    <tr>
+      <td>October three-day, all hours</td>
+      <td>13,132</td>
+      <td>-7.02</td>
+      <td>[-7.35, -6.69]</td>
+      <td>-0.343</td>
+    </tr>
+    <tr>
+      <td>October, 13:16 to 22:00 UTC only</td>
+      <td>8,348</td>
+      <td>-6.14</td>
+      <td>[-6.55, -5.72]</td>
+      <td>-0.301</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Against the published -7.0 this capture’s -6.34 looks like a change, and it is not one. The -7.0 is a three-day average that includes the overnight hours, and overnight paths are steeper. October restricted to the same hours of day gives -6.14, which brackets -6.34. This is the fourth time the relationship has come back from this station at the same value once the window is matched, and matching the window is the part that was missing.</p>
+
+<h3 id="asymmetry-is-not-measurable-here">Asymmetry is not measurable here</h3>
+
+<p>Seven matched pairs survived the same-band twenty-minute window, three of them at equal power. That is not enough to measure anything, and the capture should not be quoted for a TX/RX asymmetry figure in either direction.</p>
+
+<p>The reason is in the power column. The remote stations ran a median of 0.2 W against the deck’s 5 W, and the deck was hopping bands, so a reciprocal same-band pair inside twenty minutes rarely closed. The October capture measured +11.0 dB over 66 equal-power pairs; nothing here bears on it.</p>
+
+<h2 id="not-yet-measured">Not yet measured</h2>
+
+<p>A second sweep after the capacitor is checked and the adjustments are made is the comparison that will decide whether the diagnosis above is right. The series of SWR minima and the Q table are the two things to compare against, in that order, with the reactance crossings alongside.</p>
+
+<h2 id="reproducing-this">Reproducing this</h2>
+
+<p><code class="language-plaintext highlighter-rouge">antenna_sweep.py</code> in the <a href="https://github.com/hatandspecs/wspr_7510_analysis">wspr_7510_analysis</a> repository reads a Touchstone file and produces every table and figure here. It reads the band edges from the same <code class="language-plaintext highlighter-rouge">BAND_RANGES</code> the WSPR analysis uses, so a band means the same thing across both. <code class="language-plaintext highlighter-rouge">run_7510m_sweep_2026-11-24.py</code> is the entry point for this data set.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>
