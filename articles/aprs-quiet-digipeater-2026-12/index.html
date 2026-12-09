@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Where Half My APRS Traffic Went on December 7 | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Where Half My APRS Traffic Went on December 7" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="My iGate lost half its traffic at 16:36 UTC on December 7, late Monday morning local time, and my antenna had nothing to do with it. The fill-in digipeater KE4MHE-10 stopped reaching me at that moment. Its own telemetry shows it restarting a few minutes later and coming back hearing about half as many packets and relaying about 40% as many as before. It is still on the air: aprs.fi had it at 01:48 UTC on December 9, heard by another iGate and reporting 13.6 V." />
+<meta property="og:description" content="My iGate lost half its traffic at 16:36 UTC on December 7, late Monday morning local time, and my antenna had nothing to do with it. The fill-in digipeater KE4MHE-10 stopped reaching me at that moment. Its own telemetry shows it restarting a few minutes later and coming back hearing about half as many packets and relaying about 40% as many as before. It is still on the air: aprs.fi had it at 01:48 UTC on December 9, heard by another iGate and reporting 13.6 V." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/aprs-quiet-digipeater-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/aprs-quiet-digipeater-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-08T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Where Half My APRS Traffic Went on December 7" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-08T00:00:00+00:00","datePublished":"2026-12-08T00:00:00+00:00","description":"My iGate lost half its traffic at 16:36 UTC on December 7, late Monday morning local time, and my antenna had nothing to do with it. The fill-in digipeater KE4MHE-10 stopped reaching me at that moment. Its own telemetry shows it restarting a few minutes later and coming back hearing about half as many packets and relaying about 40% as many as before. It is still on the air: aprs.fi had it at 01:48 UTC on December 9, heard by another iGate and reporting 13.6 V.","headline":"Where Half My APRS Traffic Went on December 7","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/aprs-quiet-digipeater-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/aprs-quiet-digipeater-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Where Half My APRS Traffic Went on December 7</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 08, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>My iGate lost half its traffic at 16:36 UTC on December 7, late Monday morning
+local time, and my antenna had
+nothing to do with it. The fill-in digipeater KE4MHE-10 stopped reaching me at
+that moment. Its own telemetry shows it restarting a few minutes later and
+coming back hearing about half as many packets and relaying about 40% as many
+as before. It is still on the air: aprs.fi had it at 01:48 UTC on
+December 9, heard by another iGate and reporting 13.6 V.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>UTC day</th>
+      <th>Packets heard</th>
+      <th>Through KE4MHE-10</th>
+      <th>Through WO3T-1</th>
+      <th>Through W3YA-1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dec 5</td>
+      <td>7,663</td>
+      <td>4,007</td>
+      <td>2,397</td>
+      <td>1,015</td>
+    </tr>
+    <tr>
+      <td>Dec 6</td>
+      <td>7,778</td>
+      <td>4,100</td>
+      <td>2,441</td>
+      <td>1,025</td>
+    </tr>
+    <tr>
+      <td>Dec 7</td>
+      <td>5,876</td>
+      <td>2,409</td>
+      <td>2,249</td>
+      <td>1,120</td>
+    </tr>
+    <tr>
+      <td>Dec 8</td>
+      <td>3,078</td>
+      <td>0</td>
+      <td>2,115</td>
+      <td>913</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The other two digipeaters my station hears most did not change. A problem at
+my end would have taken all three down together, the way the mast falling did
+in November.</p>
+
+<h2 id="my-first-suspect-was-the-wind">My first suspect was the wind</h2>
+
+<p>A few days after some strong wind, I noticed the heard count on my iGate’s web
+monitor was down by about half. My first thought was the antenna: it is a slim jim up a
+27 ft telescoping fiberglass mast, and that mast has come down twice this
+autumn, once in gusts to 24 mph
+(<a href="/hamradio/articles/aprs-igate-mast-down-2026-11/">the write-up of the fall</a>).</p>
+
+<p>So I went out and looked. The mast was standing, the guys were tight, and the
+SWR was still good. With the antenna checked, I went to
+the station’s log history to see which stations had gone missing.</p>
+
+<p>The station is a Raspberry Pi 3B+ running Dire Wolf with a mobile radio on
+144.390. It writes one CSV per UTC day with every packet it decodes, the
+station it was heard through, and an audio level. It keeps forty days of those
+on the card, from October 30 to now, and that is the data set for everything
+below. The analysis was done with Claude Code.</p>
+
+<h2 id="method">Method</h2>
+
+<p>The question was whether my receive side had changed or something out on the
+network had.</p>
+
+<ul>
+  <li><strong>Hypothesis:</strong> my antenna or feedline was damaged.</li>
+  <li><strong>What would falsify it:</strong> traffic through the other digipeaters holding
+steady while one path disappears.</li>
+  <li><strong>Control:</strong> WO3T-1 and W3YA-1, the two other digipeaters my station hears
+most. They share my antenna, feedline and radio with KE4MHE-10, so a fault in
+any of those shows up on all three.</li>
+</ul>
+
+<p>“Through” a digipeater means the log’s <code class="language-plaintext highlighter-rouge">heard</code> column names it. That column
+covers both the digipeater’s own beacons and everything it relays for other
+stations. A packet relayed by two digipeaters appears twice, once per copy
+decoded, so the columns in the table above do not add up to the total.</p>
+
+<h2 id="packets-per-day-by-digipeater">Packets per day, by digipeater</h2>
+
+<p><img src="/hamradio/assets/images/aprs_quiet_digipeater_2026-12/daily_by_digipeater.png" alt="Line chart of packets heard per UTC day through three digipeaters, October 31 to December 8 2026. KE4MHE-10 runs near 4,000 a day from November 2 and drops to zero on December 8. WO3T-1 runs near 2,000 to 3,000 and W3YA-1 near 1,000, both steady through December 8. All three dip together on November 5 and 6, shaded as my mast down." /></p>
+
+<p>KE4MHE-10 carried more of my traffic than anything else, about 4,000 packets a
+day against 2,000 to 2,500 through WO3T-1 and about 1,000 through W3YA-1. On
+December 8 it carried none, and the other two carried their usual amounts.</p>
+
+<p>The dip on November 5 and 6 shows what a fault at my end looks like. My mast was
+lying in the grass for 22 hours, and all three lines fell together.</p>
+
+<h2 id="audio-level-by-digipeater">Audio level, by digipeater</h2>
+
+<p>The audio levels turned up something unrelated to KE4MHE-10. On November 6,
+after putting the mast back up, I picked up the radio and turned it around to
+unscrew the feedline and plug it into my NanoVNA. I most likely bumped the
+volume knob doing that. Every digipeater’s level dropped to about 81% of its
+old value that day: WO3T-1 from 47 to 38, KE4MHE-10 from 43 to 35, and W3YA-1
+from 24 to 20.</p>
+
+<p><img src="/hamradio/assets/images/aprs_quiet_digipeater_2026-12/level_by_digipeater.png" alt="Line chart of the median Dire Wolf audio level, which reflects transmitter deviation and receive gain rather than signal strength, of direct copies from three digipeaters, per UTC day. WO3T-1 sits at 47 and W3YA-1 at 24 until November 5, then 38 to 39 and 19 to 20 afterward. KE4MHE-10 steps from 24 to 43 on November 2, falls to 35 on November 6, holds at 35 through December 7, and has no points after that." /></p>
+
+<p>Dire Wolf’s audio level is not a signal strength. On FM, once a signal is
+noise-free, the level depends on the transmitter’s deviation and my receive
+volume, so a drop by the same proportion on every path is a volume change at my
+end. Each point is the day’s median over a digipeater’s direct copies. After
+November 6 every digipeater stayed at its new level, KE4MHE-10 included, at 35
+through its last packet on December 7. The knob had nothing to do with what
+happened that day.</p>
+
+<p>At 02:24 UTC on December 9, Tuesday evening local time, I turned the knob back
+up. WO3T-1 went from 38 to
+51 (8 frames since) and W3YA-1 from 20 to 26 (3 frames), with no clipping.
+WO3T-1 read 47 before November 6, so the knob is about where it was.</p>
+
+<h2 id="the-cutoff-hour-by-hour">The cutoff, hour by hour</h2>
+
+<p><img src="/hamradio/assets/images/aprs_quiet_digipeater_2026-12/hourly_dec6_8.png" alt="Step chart of packets per hour through KE4MHE-10 and WO3T-1 from December 6 00:00 to December 9 00:00 UTC. KE4MHE-10 runs 125 to 220 an hour and falls to zero after a dashed line marking its last packet at 16:36:29 UTC on December 7. WO3T-1 runs 70 to 140 an hour throughout with no change at the line." /></p>
+
+<p>KE4MHE-10 ran 126 to 223 packets an hour through December 6 and December 7 up
+to 16:00 UTC. The 16:00 UTC hour had 102. The last frames were:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>UTC, Dec 7</th>
+      <th>Packet</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>16:24:59</td>
+      <td>KE4MHE-10’s own beacon, 13.6 V</td>
+    </tr>
+    <tr>
+      <td>16:32:53</td>
+      <td>KB3EWY-9, relayed by KE4MHE-10</td>
+    </tr>
+    <tr>
+      <td>16:36:29</td>
+      <td>N3DXC, relayed by KE4MHE-10</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>After that, nothing, then or since. WO3T-1 shows no change at the line.</p>
+
+<h2 id="ke4mhe-10-is-still-transmitting">KE4MHE-10 is still transmitting</h2>
+
+<p>At 01:48 UTC on December 9, KE4MHE-10’s latest
+beacon had been heard directly by the iGate KB3AWQ-10, reporting 13.6 V and
+44.9 °F. Its position had not changed since October 23.</p>
+
+<p>Its power was not the problem before the cutoff either. The beacons carry a
+voltage, and every one my station decoded from November 1 to December 7 read
+between 13.3 and 13.6 V. The last one, eleven minutes before the cutoff, read
+13.6.</p>
+
+<h2 id="what-ke4mhe-10s-own-packets-show">What KE4MHE-10’s own packets show</h2>
+
+<p>aprs.fi keeps raw APRS-IS packets for a few days, and I saved KE4MHE-10’s
+page: 773 packets from 03:38 UTC December 5 to 02:20 UTC December 9, gated by
+ten iGates. KE4MHE-10 is a WX3in1 Plus 2.0, and every half hour its telemetry
+reports how many packets it heard and how many it digipeated in the past hour.</p>
+
+<p><strong>It went off the air for about eight minutes and came back changed.</strong> Its last
+packet on APRS-IS before the gap was the 16:24:59 beacon, gated by my station,
+and my station decoded it relaying until 16:36:29. Nothing from it reached
+APRS-IS again until 16:44:42. Within the next minute came a beacon, the four
+telemetry definition messages (PARM, UNIT, EQNS, BITS) that a WX3in1 sends at
+startup, and at 16:46:31 a telemetry report with every hourly counter at zero.
+That is a restart.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>KE4MHE-10 telemetry</th>
+      <th>Dec 5 to 16:36 Dec 7 (123 reports)</th>
+      <th>From 18:15 Dec 7 (65 reports)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Packets heard per hour, median</td>
+      <td>880 (670 to 1,080)</td>
+      <td>500 (280 to 640)</td>
+    </tr>
+    <tr>
+      <td>Packets digipeated per hour, median</td>
+      <td>150 (110 to 210)</td>
+      <td>60 (40 to 80)</td>
+    </tr>
+    <tr>
+      <td>Supply voltage</td>
+      <td>13.6 V</td>
+      <td>13.6 V</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The “after” column starts at 18:15 to skip the first hour, while the hourly
+counters were refilling from zero.</p>
+
+<p>The iGates that heard it changed at the same moment. The window before the
+restart is about 61 hours long and the one after about 34, so the counts are
+not rates, but the pattern does not need them to be:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>iGate</th>
+      <th>Packets gated before 16:36 Dec 7</th>
+      <th>After</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>N3TJJ-13</td>
+      <td>243</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>KD3CCO-10 (mine)</td>
+      <td>136</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>KB3AWQ-10</td>
+      <td>101</td>
+      <td>109</td>
+    </tr>
+    <tr>
+      <td>K3WHO-10</td>
+      <td>0</td>
+      <td>139</td>
+    </tr>
+    <tr>
+      <td>KB2LUV-1</td>
+      <td>19</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>aprs.fi also lists the stations a digipeater heard directly, meaning packets
+where KE4MHE-10 was the first hop, with first and last heard times and each
+station’s distance and bearing from KE4MHE-10. Sorted by the restart, for
+November 1 to 02:40 UTC December 9:</p>
+
+<p><img src="/hamradio/assets/images/aprs_quiet_digipeater_2026-12/heard_by_ke4mhe10_azimuthal.png" alt="Map centered on KE4MHE-10 with compass bearings and a square-root distance scale, rings at 10, 25, 50, 100 and 200 miles. Filled blue circles mark 19 stations heard only before the restart and within the 34 hours before it, spread from 5 to 190 miles in most directions. Open blue circles mark 72 stations last heard earlier in November or December, out to 253 miles, among them my iGate KD3CCO-10 and the digipeater W3YA-1, both ringed and labeled, side by side to the southwest. Three orange diamonds, heard both before and after, sit within 40 miles, to the southwest, west-northwest and southeast. There are no after-only stations." /></p>
+
+<ul>
+  <li><strong>In the 34 hours before the restart, 19 stations heard only before it were
+credited to KE4MHE-10</strong>, from 5 to 190 miles away.</li>
+  <li><strong>In the 34 hours after, aprs.fi credits it with three</strong>, all within 40
+miles: N0HIO-7, N3SNN-3 and KE4MHE-14. No station appears only after the
+restart.</li>
+  <li><strong>The 72 open circles</strong> are stations last heard between November 1 and
+December 6, before that matched window. Their absence afterward says less,
+since many had not been heard for days or weeks before the restart either.</li>
+</ul>
+
+<p>aprs.fi sees only the first copy of each packet to reach APRS-IS, so a station
+near another iGate is credited to KE4MHE-10 only when the relayed copy gets
+there first. The counts are floors, with the same bias before and after. Each
+point is the station’s farthest packet of the month, which moves for mobile
+stations. Distance is on a square-root scale so the stations within 50 miles do
+not pile on top of each other; the rings give the true distances. My own
+iGate, KD3CCO-10, is ringed: KE4MHE-10 last heard it directly on December 4.
+So is W3YA-1, six miles beyond it on almost the same bearing, last heard
+December 6.</p>
+
+<p>KE4MHE-10 now hears fewer stations, and only nearby ones. Two iGates that used
+to hear it most (mine and N3TJJ-13) mostly or entirely do not, and K3WHO-10,
+which never gated it before, now gates more of it than anyone. A change in both directions at
+once points at the antenna, its feedline, or where the antenna is, rather than
+transmit power alone, which would not change how much it hears. That is an
+inference. I do not know which of those it was.</p>
+
+<p>Two other KE4MHE stations appeared around the same time:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Station</th>
+      <th>What aprs.fi shows</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>KE4MHE-9</td>
+      <td>One report, at 16:38:12 UTC December 7, comment “Mobile Fill in Digi”, heard by K3WHO-10</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-1</td>
+      <td>Reporting over the internet from a new position since 21:18 UTC December 8, comment “Fill in DigiGate Avis PA”</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>KE4MHE-9’s report falls inside the eight minutes KE4MHE-10 was off the air.
+KE4MHE-1 is not new: my station heard it on the air in October, relayed by
+KE4MHE-10, as a digipeater on 144.390. Together with the restart, that looks
+like an operator working on the station at about 16:40 UTC on December 7, late on a Monday
+morning local time.</p>
+
+<p>KE4MHE-10 has changed once before in this data set, in the other direction.
+Between 23:10 and 23:30 UTC on November 1, early Sunday evening local time,
+its audio level at my station went
+from 25 to 44, and its daily packet count doubled from about 2,000 to about
+4,000. WO3T-1 and W3YA-1 did not change on November 1. A jump in audio level
+from one station alone is most likely its deviation being adjusted at its end,
+and better-set deviation would also explain the extra decodes. I had re-extended a collapsed
+mast section that day at 14:30 UTC, nine hours earlier, and neither of the
+other two paths moved then either.</p>
+
+<h2 id="stations-heard-only-through-ke4mhe-10">Stations heard only through KE4MHE-10</h2>
+
+<p>Over the 30 days from November 7 to December 6, my station heard 935 distinct
+stations on the air. Of those, 162 were heard only through KE4MHE-10, and 29 of
+those 162 sent five or more packets. The biggest was the mobile KB3AWQ-9, with
+646 packets, all of them relayed by KE4MHE-10. One of the 162, W4DFD-3, has
+been heard again since December 8.</p>
+
+<p>Frames KE4MHE-10 relayed from the internet are excluded from that count. Those
+are third-party packets other iGates put on the air, logged under the original
+sender’s call, and including them would have counted a station in Brazil as one
+of my neighbors.</p>
+
+<h2 id="wind-gusts-in-my-own-log">Wind gusts in my own log</h2>
+
+<p>Weather stations report wind in their packets, so the windy days are in my own
+log. N3DXC, the weather station my station hears most,
+gives these daily peak gusts for the last two weeks:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>UTC day</th>
+      <th>Peak gust at N3DXC</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nov 26</td>
+      <td>46 mph</td>
+    </tr>
+    <tr>
+      <td>Nov 27</td>
+      <td>31 mph</td>
+    </tr>
+    <tr>
+      <td>Nov 30</td>
+      <td>32 mph</td>
+    </tr>
+    <tr>
+      <td>Dec 6</td>
+      <td>30 mph</td>
+    </tr>
+    <tr>
+      <td>Dec 7</td>
+      <td>40 mph</td>
+    </tr>
+    <tr>
+      <td>Every other day from Nov 25 to Dec 9</td>
+      <td>14 to 27 mph</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>December 7 gusted 24 to 37 mph in 16 of its 24 hours, with its 40 mph peak at
+09:00 UTC (4 a.m. local), seven hours before the cutoff. November 26 had a higher gust and
+KE4MHE-10 carried 4,205 packets that day at its usual level of 35.</p>
+
+<p>N3DXC is not at KE4MHE-10’s site, so this gives the wind somewhere in the
+region, not at that antenna. Wind at KE4MHE-10 is possible and I cannot rule it
+in or out.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>What was done to KE4MHE-10.</strong> A restart and a change in coverage in both
+directions fit a new or moved antenna or a feedline change. They fit several
+other things too, and nothing visible from here tells them apart.</li>
+  <li><strong>Whether KE4MHE-10 still hears me.</strong> aprs.fi credits KE4MHE-10 with
+hearing my iGate directly 115 times in November, the last on November 24,
+and once in December, on December 4. WO3T-1, W3YA-1, N3SNN-3 and K3DNA
+all go quiet within the same 28 hours. That was my beacon rate. From
+November 14 a setting Direwolf reads as minutes and seconds had my iGate
+beaconing every 2 minutes instead of every 2 hours, until I fixed it at
+00:15 UTC on November 21 (Friday evening local time). It has sent 12
+beacons a day since, a sixtieth of the rate, so the last credits two and
+three days later are the thin end of a falling rate, not a cutoff.
+APRS-IS keeps only the first copy of a packet, and W3SWL-2, which hears me directly, usually gets there
+first. W3SWL-2 heard me 4,551 times in November and 86 in the first week of
+December. Against that yardstick KE4MHE-10 went from 115 to 1, about 2.5
+percent of W3SWL-2’s count in November and 1.2 percent in December. At
+November’s share, December would have produced about 2. One is consistent
+with that. Whether KE4MHE-10 hears me after December 7 needs more than a
+few days of 12 beacons.</li>
+  <li><strong>That the path is gone for good.</strong> The data covers about 33 hours after
+the cutoff.</li>
+</ul>
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>I may not ask what changed. Asking would likely answer it quickly, but
+the fun here is seeing how far my remote sensing and some public
+pages can get on their own. The next few weeks should say more without any help:</p>
+
+<ul>
+  <li><strong>My station keeps logging</strong>, so a return shows up as the KE4MHE-10 line
+coming back up.</li>
+  <li><strong>KE4MHE-10’s own telemetry</strong> reports how many packets it hears and repeats
+each hour. If that climbs back toward a median of 880, it is hearing as
+much as before, whether or not my station hears it.</li>
+  <li><strong>aprs.fi’s monthly “heard directly” tables</strong> for January will show whether
+N3TJJ-13 and the other distant stations come back, and whether my iGate
+turns up in KE4MHE-10’s list at its usual one-in-forty share of W3SWL-2’s
+count.</li>
+</ul>
+
+<p>The slim jim was the first thing I suspected, and it was not involved.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

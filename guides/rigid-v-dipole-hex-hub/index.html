@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Rigid V Dipole on a 3D-Printed Hex Hub | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Rigid V Dipole on a 3D-Printed Hex Hub" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A portable dipole for 20 m and up: two telescoping whips screwed into a 3D-printed hexagonal hub at a 120° included angle, on a camera tripod, fed through a 1:1 common-mode choke. No tuner and no matching network. The whips are set either by measuring on a metric tape measure or by eye and then tuned using the SWR trace on a nanoVNA for the band in use. Setup and teardown take about five minutes." />
+<meta property="og:description" content="A portable dipole for 20 m and up: two telescoping whips screwed into a 3D-printed hexagonal hub at a 120° included angle, on a camera tripod, fed through a 1:1 common-mode choke. No tuner and no matching network. The whips are set either by measuring on a metric tape measure or by eye and then tuned using the SWR trace on a nanoVNA for the band in use. Setup and teardown take about five minutes." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/guides/rigid-v-dipole-hex-hub/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/guides/rigid-v-dipole-hex-hub/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-09T04:11:15+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Rigid V Dipole on a 3D-Printed Hex Hub" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-09T04:11:15+00:00","datePublished":"2026-12-09T04:11:15+00:00","description":"A portable dipole for 20 m and up: two telescoping whips screwed into a 3D-printed hexagonal hub at a 120° included angle, on a camera tripod, fed through a 1:1 common-mode choke. No tuner and no matching network. The whips are set either by measuring on a metric tape measure or by eye and then tuned using the SWR trace on a nanoVNA for the band in use. Setup and teardown take about five minutes.","headline":"Rigid V Dipole on a 3D-Printed Hex Hub","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/guides/rigid-v-dipole-hex-hub/"},"url":"https://hatandspecs.github.io/hamradio/guides/rigid-v-dipole-hex-hub/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Rigid V Dipole on a 3D-Printed Hex Hub</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 09, 2026
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide.</strong>
+  Status: built and measured, last checked against its articles December 06, 2026.
+  Source articles: <a href="/hamradio/articles/rigid-v-dipole/">Building a DIY Rigid V Dipole for Portable Ops</a>.
+</div>
+    <p>A portable dipole for 20 m and up: two telescoping whips screwed into a
+3D-printed hexagonal hub at a 120° included angle, on a camera tripod, fed
+through a 1:1 common-mode choke. No tuner and no matching network. The whips
+are set either by measuring on a metric tape measure or by eye and then tuned using the SWR trace on a nanoVNA for the band in use. Setup and teardown
+take about five minutes.</p>
+
+<p>If you don’t have access to a 3D printer, you can make approximately the same thing inside a suitably sized PVC pipe cap and a hand drill. My first prototype was built this way.</p>
+
+<p>The same hub becomes a quarter-wave vertical with no new parts except radials:
+<a href="/hamradio/guides/quarter-wave-vertical-hex-hub/">Quarter-Wave Vertical on the Hex Hub</a>.</p>
+
+<p><strong>Hub design: KD3CCP</strong>, who designed and printed the hex box.</p>
+
+<p><img src="/hamradio/assets/images/rigid_v_dipole/5.jpeg" alt="The rigid V dipole on a camera tripod: a white hexagonal hub with two stainless telescoping whips angled up and out, and a black inline choke on the coax." width="70%" /></p>
+
+<h2 id="design-summary">Design summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Elements</td>
+      <td>Two 18 ft (5.5 m) stainless telescoping whips, M10 male thread</td>
+    </tr>
+    <tr>
+      <td>Geometry</td>
+      <td>120° included angle, set by the hub</td>
+    </tr>
+    <tr>
+      <td>Hub</td>
+      <td>3D-printed hex box, 78 mm across flats, 37 mm body, 8 mm lid, 8 mm walls</td>
+    </tr>
+    <tr>
+      <td>Feed</td>
+      <td>BNC panel mount on the hub, purchased 1:1 common-mode choke, coax to the radio</td>
+    </tr>
+    <tr>
+      <td>Mount</td>
+      <td>Arca-Swiss plate bolted to the bottom face, on a tripod ball head</td>
+    </tr>
+    <tr>
+      <td>Bands</td>
+      <td>20 m and higher, one band at a time, by whip length</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="materials">Materials</h2>
+
+<p><strong>Hub</strong></p>
+
+<ul>
+  <li>Hex box body and lid, printed:
+<a href="/hamradio/assets/data/rigid-v-dipole-hex-hub/hexbox-body.stl">hexbox-body.stl</a>,
+<a href="/hamradio/assets/data/rigid-v-dipole-hex-hub/hexbox-lid.stl">hexbox-lid.stl</a>
+(design: KD3CCP; print settings not recorded)</li>
+  <li>Six M2.5 screws for the lid</li>
+  <li>Two M10 coupling nuts, about 1 in long (the whip sockets)</li>
+  <li>Two M10 bolts, short enough to reach only partway into the coupling nut,
+leaving the outer half free for the whip thread</li>
+  <li>Two M10 fender washers</li>
+  <li>BNC female panel-mount connector, four-hole flange, with four M2.5 screws
+and nuts</li>
+  <li>Arca-Swiss plate, one 1/4-20 bolt, nut and washer</li>
+  <li>About 8 in of #18 wire, three ring terminals (two for M10, one for M2.5)</li>
+</ul>
+
+<p><strong>Antenna and feed</strong></p>
+
+<ul>
+  <li>Two 18 ft (5.5 m) stainless telescoping whips with M10 male thread</li>
+  <li>1:1 common-mode choke with BNC connections (this build: purchased from
+Reliance Antennas)</li>
+  <li>Coax to the radio</li>
+  <li>Tripod with an Arca-Swiss ball head</li>
+</ul>
+
+<p><strong>Tools:</strong> wrenches for M10, screwdriver, crimper, soldering iron, metric
+tape measure, NanoVNA.</p>
+
+<h2 id="hub-layout">Hub layout</h2>
+
+<p>The body has holes in four of its six side faces. Going around the hex:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Face</th>
+      <th>Hole</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>6.4 mm</td>
+      <td>Arca-Swiss plate, 1/4-20; the bottom face in use</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>9.5 mm, with four 2.9 mm holes on a 12 mm square</td>
+      <td>BNC panel mount</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>11 mm</td>
+      <td>Whip socket</td>
+    </tr>
+    <tr>
+      <td>4, opposite face 1</td>
+      <td>none</td>
+      <td>The top face in use</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>11 mm</td>
+      <td>Whip socket</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>none</td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The two whip faces sit either side of face 4, so their normals are 120°
+apart. With face 1 down on the tripod, both whips point up and out at 30°
+above horizontal and the BNC points down and to one side.</p>
+
+<p><img src="/hamradio/assets/images/rigid_v_dipole/4.jpeg" alt="The printed hub seen from the open top: two whip sockets with bolt heads and ring terminals inside, the BNC panel mount on a lower face, the nut and washer of the plate bolt on the bottom face, and coupling nuts protruding outside." width="70%" /></p>
+
+<h2 id="steps">Steps</h2>
+
+<ol>
+  <li><strong>Print the body and lid.</strong></li>
+  <li><strong>Fit the whip sockets.</strong> For each of faces 3 and 5: put an M10 ring
+terminal on an M10 bolt, push the bolt out through the 11 mm hole from
+inside, add a fender washer outside, and thread a coupling nut onto it.
+Tighten until the coupling nut and washer clamp the wall firmly. The bolt
+must stop partway into the coupling nut.</li>
+  <li><strong>Fit the BNC</strong> in face 2 with four M2.5 screws and nuts. Put the M2.5
+ring terminal under one of the nuts.</li>
+  <li><strong>Fit the Arca-Swiss plate</strong> to face 1 with the 1/4-20 bolt from outside
+and the washer and nut inside.</li>
+  <li><strong>Wire the feed</strong> with #18 wire: solder one wire to the BNC center pin
+and crimp it to one whip socket’s ring terminal. Run a second wire from
+the M2.5 ring terminal on the BNC ground screw to the other socket’s ring
+terminal. Keep both short.</li>
+  <li><strong>Check continuity.</strong> BNC center to one coupling nut and BNC shell to
+the other read about 0 ohm. The two coupling nuts read open to each other.</li>
+  <li><strong>Close the lid</strong> with six M2.5 screws threaded directly into the
+plastic. Heat-set inserts would hold better.</li>
+  <li><strong>Mount on the tripod</strong> with both whip sockets pointing up.</li>
+  <li><strong>Install the whips.</strong> Screw one whip into each coupling nut. Measure
+out about a quarter wave with the metric tape (table below) and extend
+both whips equally to roughly that length.</li>
+  <li><strong>Connect the feed.</strong> BNC to the choke, choke to the coax, coax to the
+NanoVNA.</li>
+  <li><strong>Tune by the SWR trace.</strong> Start the whips slightly long, then shorten
+both evenly while watching the SWR dip move up into the band. Stop when
+the dip sits on the operating frequency. This is faster than measuring
+the whips precisely.</li>
+  <li><strong>Mark lengths that work</strong> with a scratch or marker on each whip
+section, for the next setup.</li>
+  <li><strong>Operate.</strong> To change band, reset both whips and re-tune.</li>
+</ol>
+
+<h2 id="starting-whip-lengths">Starting whip lengths</h2>
+
+<p>Each whip is roughly a quarter wave, <code class="language-plaintext highlighter-rouge">71.3 / f</code> meters (f in MHz). Measure
+these with the metric tape to start close; the SWR trace does the rest.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Band</th>
+      <th>Frequency (MHz)</th>
+      <th>Per whip (m)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>20 m</td>
+      <td>14.2</td>
+      <td>5.0</td>
+    </tr>
+    <tr>
+      <td>17 m</td>
+      <td>18.13</td>
+      <td>3.9</td>
+    </tr>
+    <tr>
+      <td>15 m</td>
+      <td>21.3</td>
+      <td>3.4</td>
+    </tr>
+    <tr>
+      <td>12 m</td>
+      <td>24.94</td>
+      <td>2.9</td>
+    </tr>
+    <tr>
+      <td>10 m</td>
+      <td>28.4</td>
+      <td>2.5</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="notes">Notes</h2>
+
+<ul>
+  <li><strong>BNC or UHF.</strong> The BNC is small and quick to connect, and holds well on
+a tripod. On a 30 ft steerable mast it has come unseated. An SO-239 holds
+better but needs a larger hole and mounting pattern than this print has.</li>
+  <li><strong>Keep the choke in the line.</strong> Without it the coax becomes part of the
+antenna and the SWR shifts as the coax moves. A home-wound 1:1 choke works
+as well as the purchased one.</li>
+  <li><strong>Height and ground move the match.</strong> The 120° V lands near 50 ohms when
+mounted low. A different height or ground needs a re-tune, not a different
+design.</li>
+  <li><strong>40 m is not covered here.</strong> Base-loading coils at the hub give a very
+narrow match; see
+the 40 m coil-loading article.</li>
+</ul>
+
+<p>On-air results and measurements are in
+<a href="/hamradio/articles/rigid-v-dipole/">the build article</a>.</p>
+
+  </main>
+
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+</body>
+</html>

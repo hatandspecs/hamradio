@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Restoring Scanned Lead Sheets for Print, Tested on Calibrated Synthetic Scans | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Restoring Scanned Lead Sheets for Print, Tested on Calibrated Synthetic Scans" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="This is a non-ham radio related project." />
+<meta property="og:description" content="This is a non-ham radio related project." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/page-optimizer-lead-sheets/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/page-optimizer-lead-sheets/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-05T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Restoring Scanned Lead Sheets for Print, Tested on Calibrated Synthetic Scans" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-05T00:00:00+00:00","datePublished":"2026-12-05T00:00:00+00:00","description":"This is a non-ham radio related project.","headline":"Restoring Scanned Lead Sheets for Print, Tested on Calibrated Synthetic Scans","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/page-optimizer-lead-sheets/"},"url":"https://hatandspecs.github.io/hamradio/articles/page-optimizer-lead-sheets/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Restoring Scanned Lead Sheets for Print, Tested on Calibrated Synthetic Scans</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 05, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>This is a non-ham radio related project.</p>
+
+<p>I wrote a tool that enlarges a scanned lead sheet to fill a printed page and
+rebuilds what the scan blurred: staff lines, repeated note shapes, and typed
+lyrics, which it sets in clean type where it can confirm every letter. On two
+public-domain songs degraded to match a scanned fake book, it set 66 of 95
+lyric words in clean type on Jingle Bells and 98 of 110 on Alexander’s
+Ragtime Band, and reading every line found one wrong word on each page.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Jingle Bells</th>
+      <th>Alexander’s Ragtime Band</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Lyric words read</td>
+      <td>95</td>
+      <td>110</td>
+    </tr>
+    <tr>
+      <td>Set in clean type</td>
+      <td>66</td>
+      <td>98</td>
+    </tr>
+    <tr>
+      <td>Wrong, found by eye</td>
+      <td>1 (“fan” for “fun”)</td>
+      <td>1 (“Ban” for “man”)</td>
+    </tr>
+    <tr>
+      <td>Repeated symbols replaced by their group’s average</td>
+      <td>330 of 637</td>
+      <td>338 of 757</td>
+    </tr>
+    <tr>
+      <td>Staves redrawn</td>
+      <td>8 of 8</td>
+      <td>8 of 8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The words left as scanned are the ones the tool could not confirm, and they
+keep the scanned marks. Both wrong words were set in clean type, which
+is the failure that matters, because a reader has no reason to doubt clean
+type.</p>
+
+<p>The test pages are synthetic. A second pipeline rewrites public-domain songs
+as typed lead sheets and simulates a scan of them, with the blur, tone,
+noise, layout and compression fitted to measurements of the real scans. That
+pipeline is described last, and I think it is the more interesting half.</p>
+
+<p>The code, the scan model and the calibration tools are in the
+<a href="https://github.com/hatandspecs/page-optimizer">page-optimizer repository</a>,
+under the AGPL. Its README covers installation and every option.</p>
+
+<h2 id="the-problem">The problem</h2>
+
+<p>My Christmas fake book is a self-made PDF of scanned pages: one 1275 by 1651 pixel
+JPEG per page, about 150 pixels per inch, shown inside one-inch margins on a
+letter page. My original hardcopy was lost or discarded and both the scanner and my use of it were poor.  The music fills about 5.3 inches of the 8.5 inch width. Printed
+as is, the staff space is 3.9 to 4.2 points, which is small to read from a
+music stand.</p>
+
+<p>Enlarging the page enlarges the blur. Staff lines are about 1.3 pixels of
+ink spread over 3 pixels, and their darkest point is gray 158 on a 0 to 255
+scale, so a plain threshold breaks them into dashes. Typed lyrics are soft
+enough that counters in “e” and “a” fill in.</p>
+
+<p>The book is copyrighted, so this article shows none of its pages. Its
+measurements appear below as numbers.  To show visual demos of what the restoration pipeline does, I’ve statistically characterized the imaging defects of the original scans and synthetically applied these imaging defects to public domain non-copyrighted lead sheets.  This worked really well, the synthetically degraded public domain lead sheets are statistically and visually close equivalents to the poor quality scans of my original fake book and the restoration pipeline works as well.  It is an accurate demonstration.</p>
+
+<h2 id="what-the-tool-does">What the tool does</h2>
+
+<p><code class="language-plaintext highlighter-rouge">page_optimizer.py</code> crops each page to its content, scales it to fill the
+chosen sheet inside printer-safe margins, and resamples it at 600 dpi.
+Processing steps run in a fixed order, and three presets select them:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>Does</th>
+      <th>In preset</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>cleanup, thin, bw</td>
+      <td>Background flattening, thin-stroke restoration (unsharp mask), 1-bit output</td>
+      <td>all</td>
+    </tr>
+    <tr>
+      <td>staff</td>
+      <td>Detects staff lines and barlines and redraws them as clean vectors</td>
+      <td>all</td>
+    </tr>
+    <tr>
+      <td>symbols</td>
+      <td>Groups repeated shapes (noteheads, letters, rests) and replaces each with the group’s average</td>
+      <td>all</td>
+    </tr>
+    <tr>
+      <td>lexicon</td>
+      <td>OCR of the lyrics (Tesseract), checked against word frequencies and a Christmas word list</td>
+      <td><code class="language-plaintext highlighter-rouge">lyrics</code>, <code class="language-plaintext highlighter-rouge">lyrics-retype</code></td>
+    </tr>
+    <tr>
+      <td>retype</td>
+      <td>Sets a lyric word in clean monospace type when every letter is confirmed</td>
+      <td><code class="language-plaintext highlighter-rouge">lyrics-retype</code></td>
+    </tr>
+    <tr>
+      <td>vectorize</td>
+      <td>Traces the final page to outlines</td>
+      <td>all, by default</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The default preset, <code class="language-plaintext highlighter-rouge">lead-sheet</code>, stops after <code class="language-plaintext highlighter-rouge">symbols</code>. <code class="language-plaintext highlighter-rouge">lyrics</code> adds the
+OCR check, so letters are only averaged with letters OCR agrees on, and
+<code class="language-plaintext highlighter-rouge">lyrics-retype</code> adds retyping. A custom list can be given with <code class="language-plaintext highlighter-rouge">--steps</code>.</p>
+
+<p>Retype is the step most likely to print something wrong, so it carries most
+of the safeguards. A word is set in type only if it sits in a lyric band
+under a staff, every letter maps to one mark on the page, the word is a word
+in the frequency list or the Christmas list, and the new letters match the
+old ones in size, position, and descenders. Anything else is left as
+scanned.</p>
+
+<h2 id="results-on-two-public-domain-songs">Results on two public-domain songs</h2>
+
+<p><img src="/hamradio/assets/images/page-optimizer-lead-sheets/full_jingle_bells.png" alt="Synthetic scan of Jingle Bells beside the processed page" /></p>
+
+<p><img src="/hamradio/assets/images/page-optimizer-lead-sheets/full_alexanders_ragtime_band.png" alt="Synthetic scan of Alexander's Ragtime Band beside the processed page" /></p>
+
+<p>The first system of Jingle Bells after each step, from the stage sheets the
+tool writes with <code class="language-plaintext highlighter-rouge">--stages</code>:</p>
+
+<p><img src="/hamradio/assets/images/page-optimizer-lead-sheets/stages.png" alt="One system of Jingle Bells after each processing step" /></p>
+
+<p>The staff lines come out solid at the 1-bit step and straight at the redraw
+step. Symbol averaging shows mostly in the noteheads and lyric letters; the chord
+symbols are left out of it, because a misread extension changes the music.
+Retyping replaces the lyric words with clean Courier; “Dash-ing” keeps its
+scanned hyphen, because punctuation and hyphens are never retyped.</p>
+
+<p><strong>The two wrong words.</strong></p>
+
+<ul>
+  <li><strong>“fan” for “fun”</strong> in the last line of Jingle Bells. The same word came
+out right three lines earlier.</li>
+  <li><strong>“Ban” for “man”</strong> at the start of a staff in Alexander’s Ragtime Band.</li>
+</ul>
+
+<p>Both are real words one letter from the right one, which is the case a
+word-frequency check cannot catch. Earlier runs on less closely matched
+input made other mistakes worth recording, because both mechanisms remain:</p>
+
+<ul>
+  <li><strong>“sleight” for “sleigh!”</strong> followed by an extender line. OCR read the
+exclamation mark and the line as “t”, and retype printed the longer word
+and erased the line.</li>
+  <li><strong>“who’a” for “who’s”.</strong> At 7 point, the <code class="language-plaintext highlighter-rouge">symbols</code> step averaged the “s”
+into the group of “a” shapes and turned “the” into “tho” in the same pass.
+The <code class="language-plaintext highlighter-rouge">lexicon</code> step repaired “the” and missed “who’a”.</li>
+</ul>
+
+<p>On four pages of the fake book itself, which I cannot show, the current code
+set 100 of 119, 68 of 74, 96 of 114 and 57 of 65 lyric words in clean type.
+I have not read those pages word by word on this run.</p>
+
+<h2 id="test-pages-from-a-model-of-the-scanner">Test pages from a model of the scanner</h2>
+
+<p>Since I have no pristine vector digital content (none may even exist for these old books), it is not possible to evaluate the enhancement pipeline against a known answer. Alternatively, test pages built from a public-domain vector digital source can be, compared word for word with the page it came from, and damaged in new
+ways on purpose to see which step fails first.</p>
+
+<p>Building the degradation also turned out to be the more interesting
+image science and engineering. It a scanner’s blur from incidental
+features of the music. It finds where in an engraving can be respaced without
+cutting a symbol, and fits a forward model to real scans by simulation. The
+enhancement pipeline is mostly careful thresholds by comparison.</p>
+
+<h3 id="rewriting-the-songs-as-typed-lead-sheets">Rewriting the songs as typed lead sheets</h3>
+
+<p>The test songs come from <em>The Public Domain Song Anthology</em> (David Berger and
+Chuck Israels, Aperio Press, 2020), which dedicates its new material to the
+public domain under CC0 1.0 and states that its original songs are free of
+copyright in the United States. The book is a free download at
+<a href="https://doi.org/10.32881/book2">doi.org/10.32881/book2</a>. I used Jingle Bells
+(1857) and Alexander’s Ragtime Band (1911), PDF pages 189 and 28.</p>
+
+<p>The anthology is engraved, with lyrics in a proportional serif, and retype
+assumes a monospace face. My first run on it set 1 of 55 words in type on
+Jingle Bells and 24 of 110 on Alexander’s Ragtime Band, and printed “plea”
+for “play” and “waz” for “war”. Changing the pipeline to handle proportional
+lyrics would test something it was not built for. I rewrote the input
+instead, into the kind of page the fake book has:</p>
+
+<ul>
+  <li><strong>Lyrics retyped in Courier 10 Pitch</strong> at the fake book’s typewriter pitch,
+one key at a time, each syllable centered where the engraved syllable was.</li>
+  <li><strong>Chord symbols rewritten in MuseJazz Text</strong>, a handwriting-style chord
+font, with a little tilt and size variation.</li>
+  <li><strong>Everything else left as engraved</strong>, including staves, notes and title.</li>
+</ul>
+
+<p>The old text is removed by deleting only the lyric and chord fonts’
+text-drawing operators from the PDF. Redaction, the usual tool, also removed
+19 to 27 noteheads per page, because the music font’s glyph boxes reach down
+into the lyric line.</p>
+
+<p><strong>Matching the type to the scans.</strong> The fake book’s lyrics advance 11.5
+pixels per character (median of 481 neighboring letters, interquartile range
+11.5 to 12.0). The scan model scales every page to the fake book’s staff
+length, so that pitch fixes the type size on the clean page, 9.22 point for
+both songs. Letter weight is matched by drawing each key with an outline
+stroke, black to thicken and white to thin, set to -0.055 point after
+comparing dark-run lengths inside lyric words in both scans. Each key gets a
+small sideways position error and none vertically. My first version also
+moved each key up or down by 0.05 point, and the rows came out visibly wavy
+once rasterized, because neighboring letters landed on different pixel rows.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Lyric measurement</th>
+      <th>Fake book</th>
+      <th>Synthetic</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pitch</td>
+      <td>11.5 px</td>
+      <td>11.48 px (by construction)</td>
+    </tr>
+    <tr>
+      <td>Mean dark run across x</td>
+      <td>4.21 px</td>
+      <td>4.14 px</td>
+    </tr>
+    <tr>
+      <td>Mean dark run across y</td>
+      <td>4.25 px</td>
+      <td>4.56 px</td>
+    </tr>
+    <tr>
+      <td>Ink per row per letter</td>
+      <td>3.70 px</td>
+      <td>3.70 px</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Courier’s horizontal strokes are heavier relative to its verticals than the
+typewriter’s, so no uniform stroke matches both directions. The setting
+splits the difference.</p>
+
+<h3 id="respacing-the-engraving">Respacing the engraving</h3>
+
+<p>At 9.22 point the typed lyrics do not fit the engraved spacing. Placed as
+close to their notes as the spacing allows, syllables on Alexander’s Ragtime
+Band would move up to 34 points. The fix is to spread the notes, as an
+arranger retyping the sheet would.</p>
+
+<p><img src="/hamradio/assets/images/page-optimizer-lead-sheets/respace.png" alt="Two staves of Alexander's Ragtime Band, engraved and respaced with typed lyrics" /></p>
+
+<p>It works like seam carving in reverse, on the vector page rather than on
+pixels.</p>
+
+<ol>
+  <li><strong>Seams.</strong> In each staff’s band, a seam is a vertical gap that no rigid
+mark crosses. Noteheads, stems, accidentals, rests, clefs, ties, slurs
+and barlines are rigid. Staff lines, extender lines and beams can
+stretch. The anthology draws beams as filled rectangles, and until those
+counted as stretchable they blocked nearly every seam.</li>
+  <li><strong>Constraints.</strong> Each pair of neighboring syllables needs its letters plus
+a space, or a short hyphen, between their centers. Each pair of chord
+symbols needs its width plus 1.5 points. A syllable’s new position is the
+sum of the seam widths to its left, so each pair is one linear inequality.</li>
+  <li><strong>Solve.</strong> For each staff, a quadratic program finds the smallest
+squared changes in seam width that satisfy every pair and keep the staff
+its length. A seam can shrink to 40% of its width, so spacing compresses
+in proportion rather than closing up.</li>
+  <li><strong>Reflow.</strong> A linear program gives the least width each staff needs. The
+third staff of Alexander’s Ragtime Band has a syllable under every note
+and needed 23.5 points more than it had, so its last measure moved to the
+start of the next staff, after the clef and key signature.</li>
+  <li><strong>Rebuild.</strong> The page is redrawn from vertical slices of the original,
+each shifted without being redrawn, with staff lines, beams and extender
+lines drawn across each widened seam.</li>
+</ol>
+
+<p>Growing the staves instead does not work. The scan model scales every page
+to the fake book’s staff length, so a longer staff gets smaller type and
+needs more room again. My first attempt ran away to an 18 point type size.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Jingle Bells</th>
+      <th>Alexander’s Ragtime Band</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Seams</td>
+      <td>132</td>
+      <td>168</td>
+    </tr>
+    <tr>
+      <td>Measures moved to the next staff</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Syllables under a notehead</td>
+      <td>82</td>
+      <td>113</td>
+    </tr>
+    <tr>
+      <td>Median offset from the notehead, engraved and typed</td>
+      <td>0.79 and 0.79 pt</td>
+      <td>0.81 and 0.81 pt</td>
+    </tr>
+    <tr>
+      <td>Largest offset, engraved and typed</td>
+      <td>0.99 and 0.99 pt</td>
+      <td>2.26 and 3.81 pt</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The 3.81 point offset is “Al-ex”, whose syllables have a sharp between them
+and so no seam.</p>
+
+<h3 id="the-scan-model">The scan model</h3>
+
+<p>The simulated scan runs a clean page through nine stages, each with
+parameters:</p>
+
+<ol>
+  <li><strong>Layout.</strong> The page is scaled so its staves are as long as the
+reference’s, then placed so they are centered where the reference’s are
+and the ink starts as far from the top.</li>
+  <li><strong>Rendering</strong> as ink coverage at 4 times the scan resolution.</li>
+  <li><strong>Dust</strong>, a few dark spots, added before the blur.</li>
+  <li><strong>Point spread.</strong> An elliptical Gaussian core with separate widths along
+y and x, plus a fraction of a wider round Gaussian halo for scanner flare.</li>
+  <li><strong>Sampling</strong> to the scan resolution by box averaging, which is the
+sensor’s pixel aperture.</li>
+  <li><strong>Sensor noise</strong>, before the tone curve, so it clips on white paper as it
+does in a real scan.</li>
+  <li><strong>Tone curve.</strong> Coverage below t0 becomes white paper, coverage above t1
+becomes full ink, with a straight line between.</li>
+  <li><strong>JPEG</strong>, with the reference’s own luminance quantization table.</li>
+  <li><strong>Display.</strong> The JPEG is placed in the reference’s display box on the PDF
+page.</li>
+</ol>
+
+<p><img src="/hamradio/assets/images/page-optimizer-lead-sheets/scan_model.png" alt="A clean page laid out on the sheet, and its simulated scan at 150 pixels per inch" /></p>
+
+<p>The display box matters to the tool, not only to the eye. The fake book
+shows each scan inside a 468 by 648 point box, which squeezes it 6.5%
+horizontally. page-optimizer detects that and works in the scan’s native
+pixels. The synthetic pages use the same box, so the tool meets them the way
+it meets the book.</p>
+
+<h3 id="measuring-blur-from-the-music">Measuring blur from the music</h3>
+
+<p><strong>Edges of solid strokes give the edge spread function.</strong> Beams and the
+horizontal strokes of lettering give edges across y. Vertical strokes give
+edges across x. An edge qualifies if its stroke is 4 to 8 pixels thick, the
+edge is straight and square to the axis over 5 pixels, and there is paper 3
+to 6 pixels beyond it. Each edge profile is aligned on its own 50% crossing
+and averaged onto a 0.1 pixel grid. Edges fall at every sub-pixel phase, so
+the average recovers shape finer than a pixel. The four reference pages gave
+6,772 edges across y and 5,630 across x.</p>
+
+<p><strong>Staff lines give a line spread function across y</strong>, from columns where
+nothing but the line crosses a window of half a staff space, aligned on
+their darkness centroid. The four pages gave 117,124 columns. A line profile
+also depends on how thick the line was printed, which the edge transition
+does not.</p>
+
+<p>The same code measures paper and solid-ink gray, noise on blank paper,
+isolated marks by size, staff geometry, the display box and the JPEG table.</p>
+
+<h3 id="fitting-the-model-to-the-scans">Fitting the model to the scans</h3>
+
+<p>Layout, resolution, display box, JPEG table and noise come straight from the
+measurements. Dust is set from isolated marks under 10 pixels. The fake book
+has almost none (0.5 per page), and its 11 isolated marks per page of 10 to
+30 pixels are punctuation and dots. My first synthetic pages had about 15
+tiny specks each and looked overdone beside the real ones.</p>
+
+<p>The point spread and tone curve are fitted by simulation: seven parameters
+(core widths along y and x, halo fraction and width, t0, t1, and ink gray).
+Each trial degrades two strips of each clean page, measures them with the
+same code, and scores the RMS gray difference from the reference’s profiles,
+with both edge profiles at full weight and the staff-line profile at half
+weight. Nelder-Mead searched 120 trials, which took 11 minutes. The fit gave
+core widths of 1.39 pixels along y and 1.56 along x, a halo carrying 4.1% of
+the ink with a width of 2.49 pixels, and solid ink at gray 23.</p>
+
+<p><img src="/hamradio/assets/images/page-optimizer-lead-sheets/calibration.png" alt="Edge and staff-line spread profiles from the fake book scans and the synthetic scans" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Fake book, 4 pages</th>
+      <th>Synthetic, 2 pages</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Edge, 10 to 90%, across y</td>
+      <td>2.53 px</td>
+      <td>2.60 px</td>
+    </tr>
+    <tr>
+      <td>Edge, 10 to 90%, across x</td>
+      <td>2.68 px</td>
+      <td>2.70 px</td>
+    </tr>
+    <tr>
+      <td>Staff line, darkest gray</td>
+      <td>158</td>
+      <td>155</td>
+    </tr>
+    <tr>
+      <td>Staff line, width at half depth</td>
+      <td>3.03 px</td>
+      <td>3.25 px</td>
+    </tr>
+    <tr>
+      <td>Solid ink gray</td>
+      <td>13</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <td>Noise on paper, gray</td>
+      <td>5.7</td>
+      <td>4.1</td>
+    </tr>
+    <tr>
+      <td>Isolated marks under 10 px, per page</td>
+      <td>0.5</td>
+      <td>2.0</td>
+    </tr>
+    <tr>
+      <td>Isolated marks of 10 to 30 px, per page</td>
+      <td>11.2</td>
+      <td>11.0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The edge transitions agree within 0.08 pixels. The profiles part more than
+1.5 pixels inside a stroke, where the result depends on how thick the
+strokes were drawn. That is content, not blur, so I did not refit to close
+it.</p>
+
+<p>A test in the repository checks that the fit can recover parameters it did
+not start from. It makes a reference with core widths of 1.3 and 0.9 pixels,
+starts the fit at 1.0 and 1.0, and gets both back within 0.2 pixels.</p>
+
+<h3 id="calibrating-to-other-scans">Calibrating to other scans</h3>
+
+<p>The same commands fit the model to any scanned music. <code class="language-plaintext highlighter-rouge">measure</code> prints what
+the code reads from a set of scanned pages, <code class="language-plaintext highlighter-rouge">calibrate</code> fits a profile to
+them using clean pages to simulate on, <code class="language-plaintext highlighter-rouge">degrade</code> applies the profile, and
+<code class="language-plaintext highlighter-rouge">check</code> measures the result beside the reference’s numbers, which the
+profile stores:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python synthetic_scan.py retext anthology.pdf -p 189,28 --pitch-px 11.5 -o clean.pdf
+python synthetic_scan.py measure my_scans.pdf -p 3,7,12
+python synthetic_scan.py calibrate my_scans.pdf -p 3,7,12 --clean clean.pdf -o scan_profiles/my_scans.json
+python synthetic_scan.py degrade clean.pdf --profile scan_profiles/my_scans.json -o scan.pdf
+python synthetic_scan.py check scan.pdf --profile scan_profiles/my_scans.json --plot check.png
+</code></pre></div></div>
+
+<p>The reference pages need staves, beams and lettering for the measurements
+to find edges. A profile holds only numbers, so one made from a copyrighted
+book can be shared without any of its pages. Every figure in this article
+is rebuilt from the anthology by <code class="language-plaintext highlighter-rouge">docs/make_figures.py</code> in the repository,
+and both pipelines repeat exactly for a given seed.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>The test input was built to suit the tool.</strong> Typed lyrics and
+hand-lettered chords are what it is designed for, and I chose that over
+making it handle engraved pages. These results say nothing about engraved
+or handwritten lyrics.</li>
+  <li><strong>Two songs, one run.</strong> The counts are an existence proof that the
+pipeline works on this kind of page, not an error rate. Two wrong words in
+164 retyped is consistent with a wide range of true rates.</li>
+  <li><strong>Errors were found by reading</strong>, which can miss a plausible wrong word.
+Synthetic input makes an automatic word-by-word comparison possible, and I
+have not written it yet.</li>
+  <li><strong>The fit matches four pages of one book.</strong> The profile describes that
+scanner and that compression, and the lyric weight is matched by one
+stroke setting that cannot match both directions.</li>
+  <li><strong>The point spread model assumes a shape</strong>, an elliptical Gaussian with
+one round halo. A scanner with a sharper or more lopsided response
+would need a different form.</li>
+</ul>
+
+<h2 id="whats-next">What’s next</h2>
+
+<ul>
+  <li>Score the reconstruction automatically against the clean page, word by
+word, now that the input has a known answer.</li>
+  <li>Catch a real word one letter from the right one, such as “fan” for “fun”,
+probably by checking the retyped letter shapes against the scanned marks
+rather than trusting OCR’s letter.</li>
+  <li>Calibrate a second profile to a different book, to see how much the
+parameters move.</li>
+</ul>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

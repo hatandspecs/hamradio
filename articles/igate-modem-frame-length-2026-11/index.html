@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Frame Length Across Four Transmit Chains and Ten Digipeaters | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Frame Length Across Four Transmit Chains and Ten Digipeaters" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Rewritten 2026-11-29. The first version concluded that at 89 bytes, whether W3YA-1 relays a frame depends on whether the transmitting modem is in hardware or software. Two later measurements do not support that, and this version no longer claims it. They are described under “What later measurements changed”." />
+<meta property="og:description" content="Rewritten 2026-11-29. The first version concluded that at 89 bytes, whether W3YA-1 relays a frame depends on whether the transmitting modem is in hardware or software. Two later measurements do not support that, and this version no longer claims it. They are described under “What later measurements changed”." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/igate-modem-frame-length-2026-11/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/igate-modem-frame-length-2026-11/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-11-26T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Frame Length Across Four Transmit Chains and Ten Digipeaters" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-11-26T00:00:00+00:00","datePublished":"2026-11-26T00:00:00+00:00","description":"Rewritten 2026-11-29. The first version concluded that at 89 bytes, whether W3YA-1 relays a frame depends on whether the transmitting modem is in hardware or software. Two later measurements do not support that, and this version no longer claims it. They are described under “What later measurements changed”.","headline":"Frame Length Across Four Transmit Chains and Ten Digipeaters","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/igate-modem-frame-length-2026-11/"},"url":"https://hatandspecs.github.io/hamradio/articles/igate-modem-frame-length-2026-11/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Frame Length Across Four Transmit Chains and Ten Digipeaters</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: November 26, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p><em>Rewritten 2026-11-29. The first version concluded that at 89 bytes, whether
+W3YA-1 relays a frame depends on whether the transmitting modem is in
+hardware or software. Two later measurements do not support that, and this
+version no longer claims it. They are described under “What later
+measurements changed”.</em></p>
+
+<p><strong>One digipeater in range, W3YA-1, stops at 102 bytes while others on the
+same channel reach 224, including K3DNA, which runs the same Kantronics
+firmware. At 89 bytes, where W3YA-1 stops relaying this station, two radios
+with internal TNCs got 9 of 52 frames through and two Dire Wolf chains got 0
+of 44. The modem class does not appear to be the reason: hardware-modem
+digipeaters elsewhere on the channel get almost nothing of that length
+through W3YA-1. I do not know what the two internal TNCs do differently.</strong>
+The measurements came out of one afternoon on 144.390, using three radios and
+four transmit chains against the ten digipeaters this station shares a
+channel with.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>At 89 bytes through W3YA-1</th>
+      <th>Modem</th>
+      <th>Relayed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>KD3CCO-7, FT5DR, 5 W rubber duck</td>
+      <td>internal TNC</td>
+      <td>4 of 7</td>
+    </tr>
+    <tr>
+      <td>KD3CCO-8, FTX-1, 20 W N9TAX</td>
+      <td>internal TNC</td>
+      <td>5 of 45</td>
+    </tr>
+    <tr>
+      <td>KD3CCO-9, FTX-1, 20 W N9TAX</td>
+      <td>Direwolf + USB codec</td>
+      <td><strong>0 of 36</strong></td>
+    </tr>
+    <tr>
+      <td>KD3CCO-10, FT-2900R, 30 W</td>
+      <td>Direwolf + Digirig</td>
+      <td><strong>0 of 8</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Internal TNC 9 of 52, Direwolf 0 of 44, Fisher one-sided p = 0.0028. At the
+76-byte control the two groups are indistinguishable, 34 of 57 against 26 of
+44, p = 0.56.</p>
+
+<p>This follows <a href="/hamradio/articles/digipeater-frame-length-threshold">The Digipeater That Cannot Relay My
+Messages</a>,
+which established that W3YA-1 relays other stations to 102 bytes and this
+station to 82. <strong>102 bytes is the figure to quote.</strong> It is the largest frame
+W3YA-1 has been seen to emit anywhere in the gateway’s archive. Each table
+below covers one measurement window instead, and the two windows used here
+both top out at 100.</p>
+
+<h2 id="the-radio-swap-hypothesis">The radio-swap hypothesis</h2>
+
+<p>The agreed next step that morning was to swap the iGate’s FT-2900R for a
+VX-6R, on the theory that <strong>the iGate’s own hardware is at fault and changing
+the radio will move the boundary.</strong></p>
+
+<p>A larger swap was run instead. KD3CCO-9 is an FTX-1 Optima driven by Direwolf
+in the iGate project’s container: a different radio, different sound card,
+different antenna, 20 watts against 30. It behaves identically to the iGate,
+so the iGate’s radio is not the cause. The VX-6R test is canceled.</p>
+
+<h2 id="how-the-frames-were-built">How the frames were built</h2>
+
+<p>Each frame was constructed to an exact on-air byte count and handed to
+Direwolf over KISS, so the length is what I say it is rather than whatever a
+gateway produces. On-air length uses the project’s existing accounting,
+<code class="language-plaintext highlighter-rouge">7 * (2 + digipeaters) + 1 + 1 + information field + 4</code>.</p>
+
+<p><strong>The control is 76 bytes</strong>, a length every transmitter clears, interleaved
+through every run. A cycle whose control does not come back carries no
+information about the test length.</p>
+
+<p>Scoring is <strong>per transmission, not per message.</strong> Nothing acknowledges a
+message addressed to a station that does not exist, so each send retried about
+five times. Counting per message would have made a hardware TNC with five
+attempts look five times better than a Direwolf station with one.</p>
+
+<h2 id="what-the-ten-digipeaters-will-relay">What the ten digipeaters will relay</h2>
+
+<p>Two measurements, one passive and one active.</p>
+
+<p><strong>Passive, from 10,382 digipeated frames over 36 hours</strong>, costing no
+transmissions. This is what each digipeater emits for anybody. Lengths
+decode Dire Wolf’s <code class="language-plaintext highlighter-rouge">&lt;0xNN&gt;</code> byte escapes before counting, which matters:
+the six log characters stand for one on-air byte, so measuring the log text
+inflates every Mic-E frame and puts corrupt decodes carrying long runs of
+<code class="language-plaintext highlighter-rouge">&lt;0xff&gt;</code> above 300 bytes at the top of a maximum-length table.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>Tocall</th>
+      <th>Modem</th>
+      <th>Copies</th>
+      <th>Median</th>
+      <th>p95</th>
+      <th>Max emitted</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>APMI06</td>
+      <td>Microsat WX3in1</td>
+      <td>5,939</td>
+      <td>97</td>
+      <td>153</td>
+      <td><strong>224 B</strong></td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>APNU3B</td>
+      <td>UIdigi</td>
+      <td>2,736</td>
+      <td>100</td>
+      <td>130</td>
+      <td><strong>224 B</strong></td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>APMI06</td>
+      <td>Microsat WX3in1</td>
+      <td>41</td>
+      <td>80</td>
+      <td>110</td>
+      <td>125 B</td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>APSN01</td>
+      <td>APRS+SA</td>
+      <td>56</td>
+      <td>85</td>
+      <td>101</td>
+      <td>115 B</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>APNU19</td>
+      <td>UIdigi</td>
+      <td>7</td>
+      <td>78</td>
+      <td>109</td>
+      <td>109 B</td>
+    </tr>
+    <tr>
+      <td>PA2</td>
+      <td>unknown</td>
+      <td>not decoded</td>
+      <td>13</td>
+      <td>95</td>
+      <td>102</td>
+      <td>102 B</td>
+    </tr>
+    <tr>
+      <td><strong>W3YA-1</strong></td>
+      <td><strong>APN391</strong></td>
+      <td><strong>Kantronics KPC-3</strong></td>
+      <td><strong>1,589</strong></td>
+      <td><strong>79</strong></td>
+      <td><strong>95</strong></td>
+      <td><strong>100 B</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The modem column comes from each station’s tocall, which Direwolf decodes
+and prints. It is suggestive and not conclusive. One station names its own
+hardware and agrees with it, N3SNN-3 beaconing the string <code class="language-plaintext highlighter-rouge">WX3in1Mini</code>
+alongside its <code class="language-plaintext highlighter-rouge">APMI04</code> tocall, and one station undercuts the method:
+N3DXC-2 transmits under <code class="language-plaintext highlighter-rouge">APMI06</code>, <code class="language-plaintext highlighter-rouge">APN001</code> and <code class="language-plaintext highlighter-rouge">BEACON</code>, three tocalls from
+two different vendors’ ranges, so for that row the modem is read from the one
+it uses most. K3DNA and W3YA-1 each beacon a single tocall, <code class="language-plaintext highlighter-rouge">APN391</code> and
+nothing else, 1,120 and 1,111 times.</p>
+
+<p>K3DNA is missing from that table because the gateway copied nothing from
+K3DNA’s transmitter in those 36 hours: all 326 of its beacons in the window,
+and all 511 frames carrying its call, arrived through WO3T-1, KE4MHE-10 or
+W3YA-1 instead. Over the preceding three weeks the gateway copied K3DNA
+directly 403 times, and aprs.fi puts the last of those on 2026-11-20, five
+days before this window opens.</p>
+
+<p>That is the general limit on a passive measurement. <strong>Seventy-one distinct
+digipeater callsigns appear in the used portion of a path in this window and
+only eight are ever heard emitting a copy</strong>, seven of them often enough to put
+a number on. The other sixty-three account for 5,981 path appearances and
+cannot be measured from this window.</p>
+
+<p><strong>The same gateway’s longer log fills the gap.</strong> The console log for
+2026-10-29 to 2026-11-20 holds 24,696 digipeated frames, and in that window
+K3DNA is one of the best-sampled digipeaters on the channel:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>Tocall</th>
+      <th>Modem</th>
+      <th>Copies</th>
+      <th>Median</th>
+      <th>p95</th>
+      <th>Max emitted</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>WO3T-1</td>
+      <td>APNU3B</td>
+      <td>UIdigi</td>
+      <td>10,538</td>
+      <td>100</td>
+      <td>132</td>
+      <td><strong>224 B</strong></td>
+    </tr>
+    <tr>
+      <td><strong>K3DNA</strong></td>
+      <td><strong>APN391</strong></td>
+      <td><strong>Kantronics KPC-3</strong></td>
+      <td><strong>5,871</strong></td>
+      <td><strong>93</strong></td>
+      <td><strong>130</strong></td>
+      <td><strong>224 B</strong></td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>APMI06</td>
+      <td>Microsat WX3in1</td>
+      <td>917</td>
+      <td>100</td>
+      <td>137</td>
+      <td><strong>231 B</strong></td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>APSN01</td>
+      <td>APRS+SA</td>
+      <td>361</td>
+      <td>81</td>
+      <td>98</td>
+      <td>110 B</td>
+    </tr>
+    <tr>
+      <td>PA2</td>
+      <td>unknown</td>
+      <td>not decoded</td>
+      <td>234</td>
+      <td>102</td>
+      <td>102</td>
+      <td>102 B</td>
+    </tr>
+    <tr>
+      <td>N3TJJ-13</td>
+      <td>APMI06</td>
+      <td>Microsat WX3in1</td>
+      <td>111</td>
+      <td>99</td>
+      <td>154</td>
+      <td>188 B</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>APMI06</td>
+      <td>Microsat WX3in1</td>
+      <td>105</td>
+      <td>101</td>
+      <td>175</td>
+      <td><strong>224 B</strong></td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>APMI04</td>
+      <td>Microsat WX3in1 Mini</td>
+      <td>18</td>
+      <td>82</td>
+      <td>114</td>
+      <td>133 B</td>
+    </tr>
+    <tr>
+      <td><strong>W3YA-1</strong></td>
+      <td><strong>APN391</strong></td>
+      <td><strong>Kantronics KPC-3</strong></td>
+      <td><strong>6,528</strong></td>
+      <td><strong>79</strong></td>
+      <td><strong>94</strong></td>
+      <td><strong>100 B</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>K3DNA and W3YA-1 announce the same <code class="language-plaintext highlighter-rouge">APN391</code> Kantronics KPC-3 firmware, sit 14
+miles apart, were measured by the same receiver over the same three weeks,
+and are sampled within 11% of each other at 5,871 and 6,528 copies. K3DNA’s
+95th percentile is 130 bytes and it reaches 224. W3YA-1’s 95th percentile is
+94 bytes and it reaches 100, in this window and in the 36-hour one alike.
+<strong>The model of TNC does not set the ceiling.</strong> Whatever stops frames at W3YA-1
+belongs to that installation.</p>
+
+<p>The two windows disagree about which digipeaters dominate: KE4MHE-10 emitted
+105 copies in three weeks and 5,942 in the following 36 hours, so something
+changed at that station or on the path to it. A digipeater can only emit what
+stations hand it, and the gateway can only measure what it hears, so every
+figure in both tables is a lower bound.</p>
+
+<p>W3YA-1 is the lowest of every well-sampled digipeater in range, and it is not
+a sampling artifact. Across both windows it emitted 8,071 copies, its 95th
+percentile is 94 and 95 bytes, and its maximum is 100 in each, so the whole
+upper tail is missing from an eight-thousand-frame sample. KE4MHE-10 reaches
+153 at the same percentile.</p>
+
+<p><strong>Active, a length ladder from the iGate</strong>, 45 frames at 76, 95, 130, 165 and
+200 bytes, three cycles each:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Length</th>
+      <th>W3YA-1<br />Kantronics KPC-3</th>
+      <th>KE4MHE-10<br />Microsat WX3in1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>76 B</td>
+      <td>1 of 3</td>
+      <td>3 of 3</td>
+    </tr>
+    <tr>
+      <td>95 B</td>
+      <td>0 of 3</td>
+      <td>1 of 3</td>
+    </tr>
+    <tr>
+      <td>130 B</td>
+      <td>0 of 3</td>
+      <td>2 of 3</td>
+    </tr>
+    <tr>
+      <td>165 B</td>
+      <td>0 of 3</td>
+      <td>1 of 3</td>
+    </tr>
+    <tr>
+      <td><strong>200 B</strong></td>
+      <td><strong>0 of 3</strong></td>
+      <td><strong>1 of 3</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Those two were addressed explicitly, so only the named station could act and a
+relay is unambiguous. <strong>KE4MHE-10 relayed this station at 200 bytes.
+W3YA-1 managed nothing above 76.</strong> Eight of fifteen against one of fifteen.</p>
+
+<p>The remaining digipeaters were measured on a second ladder over a shared
+<code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code> path, three cycles per rung, where any of them may act and
+the denominator is frames sent rather than frames offered to that station:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Length</th>
+      <th>K3DNA<br />Kantronics KPC-3</th>
+      <th>WO3T-1<br />UIdigi</th>
+      <th>KE4MHE-10<br />Microsat WX3in1</th>
+      <th>N3SNN-3<br />WX3in1 Mini</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>76 B</td>
+      <td>0 of 3</td>
+      <td>2 of 3</td>
+      <td>2 of 3</td>
+      <td>1 of 3</td>
+    </tr>
+    <tr>
+      <td>95 B</td>
+      <td>0 of 3</td>
+      <td>2 of 3</td>
+      <td>3 of 3</td>
+      <td>0 of 3</td>
+    </tr>
+    <tr>
+      <td><strong>130 B</strong></td>
+      <td><strong>1 of 3</strong></td>
+      <td><strong>1 of 3</strong></td>
+      <td><strong>1 of 3</strong></td>
+      <td>0 of 3</td>
+    </tr>
+    <tr>
+      <td>165 B</td>
+      <td>0 of 3</td>
+      <td>0 of 3</td>
+      <td>0 of 3</td>
+      <td>0 of 3</td>
+    </tr>
+    <tr>
+      <td>200 B</td>
+      <td>0 of 3</td>
+      <td>0 of 3</td>
+      <td>0 of 3</td>
+      <td>0 of 3</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Credit in this table is by path, not by emission.</strong> A frame counts for
+every digipeater whose call stands in the used portion of the path, because
+on a shared path the station that emitted the copy the gateway heard is
+usually not the only one that handled it. The gateway heard
+<code class="language-plaintext highlighter-rouge">KD3CCO-10&gt;APDW18,K3DNA,WIDE1,WO3T-1,WIDE2*</code>, so WO3T-1 put that copy on the
+air and K3DNA had handled it first. K3DNA relayed a <strong>130-byte</strong> frame of this
+station’s at a length where W3YA-1 relayed nothing.</p>
+
+<p>W3YA-1 also acted on this ladder, 2 of 3 at 76 bytes and nothing above, which
+is the same shape it showed when addressed explicitly. W3TM-10 relayed one
+frame of the interleaved control length and nothing on any rung. Every cell
+is a lower bound, and three frames per rung is weak evidence of a ceiling:
+the table establishes that 130 bytes gets through three of these
+digipeaters, not that 165 does not.</p>
+
+<p><strong>Two digipeaters do not respond to their own callsign.</strong> WO3T-1 and W3TM-10
+relayed nothing on an explicit path, 0 of 4 each, while W3YA-1 and KE4MHE-10
+answered. Both at zero is about a 0.4% coincidence if they were responding at
+the others’ rate, so they are probably configured to act on <code class="language-plaintext highlighter-rouge">WIDEn-N</code> aliases
+only.</p>
+
+<h2 id="the-four-transmit-chains-at-89-bytes">The four transmit chains at 89 bytes</h2>
+
+<p><strong>The cleanest pair is KD3CCO-8 against KD3CCO-9</strong>: the same FTX-1, the same
+N9TAX, the same 20 watts, with the FTX-1’s internal TNC on one and Direwolf on
+the other. Internal TNC 5 of 45, Direwolf 0 of 36, <strong>p = 0.048.</strong> That clears
+the 0.05 threshold by 0.002. The pair also differs in path and
+deviation, listed under “What this does not establish”.</p>
+
+<p>Pooling both internal TNCs against both Direwolf stations gives p = 0.0028,
+but it pools two TNCs that disagree with each other: 4 of 7 from the FT5DR
+against 5 of 45 from the FTX-1, same length, same digipeater. The FT5DR’s
+seven frames are too few to say which is representative.</p>
+
+<p><strong>The contemporaneous control.</strong> At 18:11:32, between two of my refused
+89-byte frames, W3YA-1 relayed a 93-byte frame from NJ3T-4, and a 92-byte one
+from W3YMW shortly before. Same digipeater, same minutes. That eliminates time
+of day, a propagation window, and W3YA-1 being busy or degraded.</p>
+
+<h2 id="how-the-kd3cco-8-rate-changed-as-frames-accumulated">How the KD3CCO-8 rate changed as frames accumulated</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>KD3CCO-8 transmissions at 89 B</th>
+      <th>Relayed</th>
+      <th>Rate</th>
+      <th>p against Direwolf</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>7</td>
+      <td>2</td>
+      <td>29%</td>
+      <td>0.045</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>4</td>
+      <td>16%</td>
+      <td>0.060</td>
+    </tr>
+    <tr>
+      <td>45</td>
+      <td>5</td>
+      <td><strong>11%</strong></td>
+      <td>0.109</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>I wrote “this is the answer” at the first row. It was a lucky seven samples,
+and every subsequent frame diluted it. The effect is <strong>11% against 0%, not 57%
+against 0%.</strong> What recovered significance was more Direwolf data: the
+zero-count arm was the limiting one, and going from 0 of 24 to 0 of 36 moved p
+from 0.109 to 0.048 on its own.</p>
+
+<h2 id="what-later-measurements-changed">What later measurements changed</h2>
+
+<p>Two measurements made after this article was first published bear directly
+on the modem comparison.</p>
+
+<p><strong>A census of every station W3YA-1 relays, from the gateway’s archive.</strong> 21
+Dire Wolf logs, 2026-10-22 to 2026-11-29, 39,672 chances W3YA-1 had to relay
+a frame from 32 transmitters other than mine. The four digipeaters on the
+channel whose tocalls establish a hardware modem got almost nothing of this
+length through W3YA-1:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter modem</th>
+      <th>Stations</th>
+      <th>82 B or less</th>
+      <th>89 to 96 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hardware, Kantronics KPC-3</td>
+      <td>K3DNA, NJ3T-4</td>
+      <td>135 of 335</td>
+      <td>2 of 189</td>
+    </tr>
+    <tr>
+      <td>Hardware, UIdigi (TNC2 class)</td>
+      <td>WO3T-1, W3VO-1</td>
+      <td>79 of 464</td>
+      <td>0 of 1,186</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>2 of 1,375 at 89 to 96 bytes against 214 of 799 at 82 bytes or less, Fisher
+p = 1e-98. W3YA-1 refuses long frames from hardware TNCs about as completely
+as it refuses mine. Nearly all of the long frames it did relay, 456 of 465
+between 89 and 95 bytes, came through one digipeater, KE4MHE-10, running
+Microsat firmware.</p>
+
+<p><strong>A preamble test from the iGate, 2026-11-29.</strong> A hardware TNC might send a
+shorter preamble (<code class="language-plaintext highlighter-rouge">TXDELAY</code>) than Direwolf’s 300 ms default, and a limit on
+total keyed time would then favor it. Direwolf’s preamble was set per frame
+to 150, 300 or 450 ms, interleaved, on an explicit <code class="language-plaintext highlighter-rouge">W3YA-1</code> path:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Preamble</th>
+      <th>76 B</th>
+      <th>83 B</th>
+      <th>89 B</th>
+      <th>95 B</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>150 ms</td>
+      <td>4 of 8</td>
+      <td>5 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+    <tr>
+      <td>300 ms</td>
+      <td>3 of 8</td>
+      <td>2 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+    <tr>
+      <td>450 ms</td>
+      <td>3 of 8</td>
+      <td>3 of 8</td>
+      <td>0 of 8</td>
+      <td>0 of 8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The edge stays between 83 and 89 bytes at every preamble, and an 83-byte frame
+keyed for about a second got through while an 89-byte frame keyed for about
+three quarters of a second did not. The limit is on the frame itself. 120
+frames, about three minutes of transmissions including relays.</p>
+
+<p>Together these leave the 9 of 52 from the two internal TNCs unexplained. The
+comparison in the table at the top is still what happened that afternoon.
+Hardware against software modem is no longer the explanation for it, and
+preamble length is not either.</p>
+
+<h2 id="what-has-been-ruled-out">What has been ruled out</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Candidate</th>
+      <th>How it was ruled out</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The iGate’s radio</td>
+      <td>A different radio behaves identically</td>
+    </tr>
+    <tr>
+      <td>The sound card</td>
+      <td>Two different C-Media codecs, same result</td>
+    </tr>
+    <tr>
+      <td>Mic-path audio processing</td>
+      <td>Plain FM and D-FM both 0 of 8 at 89 B</td>
+    </tr>
+    <tr>
+      <td>Symbol-timing jitter</td>
+      <td>44100 Hz gives 36.75 samples per symbol, 48000 gives exactly 40; a 32-frame sweep at 48000 matched 44100</td>
+    </tr>
+    <tr>
+      <td>Deviation</td>
+      <td>FT5DR 24 against Direwolf 22 at the same receiver, under a decibel apart, yet 4 of 7 against 0 of 36</td>
+    </tr>
+    <tr>
+      <td>Transmit power</td>
+      <td>Direwolf failed at 5, 20 and 30 watts; the 5 W handheld did better than both higher-power stations</td>
+    </tr>
+    <tr>
+      <td>A universal length ceiling</td>
+      <td>KE4MHE-10 and WO3T-1 relay this station at 150 and 200 bytes</td>
+    </tr>
+    <tr>
+      <td>Hardware against software modem</td>
+      <td>Hardware-modem digipeaters get 2 of 1,375 frames of 89 to 96 B through W3YA-1 (census, above)</td>
+    </tr>
+    <tr>
+      <td>Preamble length</td>
+      <td>150 to 450 ms does not move Direwolf’s edge (2026-11-29, above)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Deviation reversed my reasoning twice and deserves its own note. Direwolf
+stations read 22 at the Pi against a population median of 38, which looked
+like a 5 dB deficit worth correcting. It is not. That population is mostly
+digipeater retransmissions, which commonly run hot, and <a href="/hamradio/articles/aprs-igate-bidirectional-whitelist">the iGate’s own
+deviation was measured at 2.8 kHz in
+October</a>,
+inside the 2.5 to 3.0 kHz target. Pushing toward 38 would drive AFSK into the
+limiter, which is the failure that article already describes.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<p><strong>No mechanism.</strong> W3YA-1 relayed 9 of 52 frames of 89 bytes from two internal
+TNCs and none of 44 from Direwolf on one afternoon. Modem class and preamble
+length do not account for it, and I do not know what does.</p>
+
+<p><strong>Whether the internal-TNC result holds up.</strong> The within-radio pair is p =
+0.048, and the pooled figure leans on the FT5DR’s seven frames. Repeating the
+FT5DR at 89 and 95 bytes is the direct check.</p>
+
+<p><strong>The path differed between arms.</strong> The FTX-1’s internal APRS offers only
+<code class="language-plaintext highlighter-rouge">OFF</code>, <code class="language-plaintext highlighter-rouge">WIDE1-1</code> or <code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code>, with no option for an explicit
+digipeater callsign, so KD3CCO-8 used <code class="language-plaintext highlighter-rouge">WIDE1-1</code> where the Direwolf runs used an
+explicit <code class="language-plaintext highlighter-rouge">W3YA-1</code>. The 76-byte controls match across that difference.</p>
+
+<p><strong>Deviation differed on the within-radio arm.</strong> The internal TNC reads 29
+against Direwolf’s 22, about 2.4 dB hotter on identical hardware. The FT5DR
+reads 24 and still cleared 89 bytes, but deviation is a confound on the
+cleanest comparison and it is not removable from this radio.</p>
+
+<p><strong>The digipeater ceilings are lower bounds</strong>, every one of them. A digipeater
+that never received a 200-byte frame cannot be said to refuse one.</p>
+
+<h2 id="two-instrument-problems">Two instrument problems</h2>
+
+<p><strong>aprs.fi cannot see digipeater relays of this station.</strong> The iGate pushed
+nine <code class="language-plaintext highlighter-rouge">W3YA-1*</code> copies into APRS-IS as <code class="language-plaintext highlighter-rouge">[rx&gt;ig]</code> lines and aprs.fi stored none
+of them. The direct copy arrives about a second earlier with an identical
+source and information field, lands inside the APRS-IS dedupe window, and the
+repeated copy is dropped before storage. On one sweep the Pi logged 38 receive
+events and aprs.fi held exactly 32, missing precisely the 6 relayed copies.</p>
+
+<p>This is not a display question. aprs.fi prints asterisks when it has them, its
+API returns them in plain text for other stations, and the hex view shows
+<code class="language-plaintext highlighter-rouge">0x2c</code> after <code class="language-plaintext highlighter-rouge">W3YA-1</code> rather than <code class="language-plaintext highlighter-rouge">0x2a</code>. The data is absent, not hidden. Any
+analysis that counts digipeater relays from APRS-IS will undercount them, and
+the local receiver log is the only reliable instrument for this.</p>
+
+<p><strong>A dead audio channel cost 6 dB on receive.</strong> The FTX-1’s built-in codec
+presents a two-channel capture and feeds audio on the left only: ch0 peak
+−16.8 dBFS against ch1 at −65.7. ALSA’s <code class="language-plaintext highlighter-rouge">plughw</code> converts stereo to mono by
+averaging, halving the live channel against the dead one, and the loss happens
+after the capture mixer so no amount of gain recovers it. <code class="language-plaintext highlighter-rouge">route_policy copy</code>
+takes the first channel instead and returns the 6 dB. The same codec drives the
+cyberdeck, where it had been costing WSPR the same margin.</p>
+
+<h2 id="cost">Cost</h2>
+
+<p>About 300 transmissions on 144.390 over roughly four hours, at 5 to 30 watts,
+on a shared channel. Frames were addressed to a station nobody monitors, which
+keeps other igates from trying to deliver them, and were spaced 8 to 14 seconds
+apart. The VX-6R swap this replaces would have cost similar air time and
+answered less. The 2026-11-29 preamble test added 120 frames and about three
+minutes of transmissions.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

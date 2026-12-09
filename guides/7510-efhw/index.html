@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>75 to 10 m EFHW with Wideband 56:1 Unun | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="75 to 10 m EFHW with Wideband 56:1 Unun" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="An end-fed half-wave for 75 m through 10 m without a tuner: 134 ft of #22 wire, a 56:1 unun on two stacked FT240-43 cores, a 300 pF series capacitor at the midpoint and an adjustable loading coil near the feedpoint. Eight bands, under 100 W SSB. Everything here is tuned with a NanoVNA’s SWR trace alone." />
+<meta property="og:description" content="An end-fed half-wave for 75 m through 10 m without a tuner: 134 ft of #22 wire, a 56:1 unun on two stacked FT240-43 cores, a 300 pF series capacitor at the midpoint and an adjustable loading coil near the feedpoint. Eight bands, under 100 W SSB. Everything here is tuned with a NanoVNA’s SWR trace alone." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/guides/7510-efhw/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/guides/7510-efhw/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-09T04:11:15+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="75 to 10 m EFHW with Wideband 56:1 Unun" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-09T04:11:15+00:00","datePublished":"2026-12-09T04:11:15+00:00","description":"An end-fed half-wave for 75 m through 10 m without a tuner: 134 ft of #22 wire, a 56:1 unun on two stacked FT240-43 cores, a 300 pF series capacitor at the midpoint and an adjustable loading coil near the feedpoint. Eight bands, under 100 W SSB. Everything here is tuned with a NanoVNA’s SWR trace alone.","headline":"75 to 10 m EFHW with Wideband 56:1 Unun","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/guides/7510-efhw/"},"url":"https://hatandspecs.github.io/hamradio/guides/7510-efhw/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>75 to 10 m EFHW with Wideband 56:1 Unun</h1>
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 09, 2026
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide.</strong>
+  Status: built and measured, last checked against its articles December 06, 2026.
+  Source articles: <a href="/hamradio/articles/wideband-unun/">Designing a Multiband 75m to 10m EFHW and Wide-band 56:1 Unun</a>; <a href="/hamradio/articles/75-10-antenna-design-analysis/">Theory of Operation for a 75-10 EFHW Design</a>.
+</div>
+    <p>An end-fed half-wave for 75 m through 10 m without a tuner: 134 ft of #22
+wire, a 56:1 unun on two stacked FT240-43 cores, a 300 pF series capacitor
+at the midpoint and an adjustable loading coil near the feedpoint. Eight
+bands, under 100 W SSB. Everything here is tuned with a NanoVNA’s SWR
+trace alone.</p>
+
+<p><strong>This guide records the configuration as deployed</strong> since June 2026. When
+the capacitor or coil changes, this guide is revised and the change logged
+under <a href="#revisions">Revisions</a>.</p>
+
+<blockquote>
+  <p>The design as drawn. The resistor is 150k ohm (the sketch’s unit is
+corrected in red). The “49:1” on the transformer is struck through; it is
+56:1.
+<img src="/hamradio/assets/images/wideband_unun/hand_drawn_schematic.jpg" alt="Hand-drawn schematic: 56:1 unun, a 6-turn 1-inch-OD coil at 6.5 ft, two 67 ft wire halves totaling 134 ft, and a 300 pF capacitor with a 150k ohm resistor across it at the midpoint." /></p>
+</blockquote>
+
+<h2 id="design-summary">Design summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Radiator</td>
+      <td>134 ft of #22 Davis Poly Stealth, two 67 ft halves</td>
+    </tr>
+    <tr>
+      <td>Transformer</td>
+      <td>56:1 autotransformer, 2-turn primary, 15-turn secondary, #18 enamel, on 2 × FT240-43 stacked</td>
+    </tr>
+    <tr>
+      <td>Primary capacitor</td>
+      <td>100 pF, 1 kV, C0G/NP0, across the primary</td>
+    </tr>
+    <tr>
+      <td>Midpoint network</td>
+      <td>300 pF 3 kV NP0 radial ceramic in series with the wire, 150k ohm static bleed resistor across it</td>
+    </tr>
+    <tr>
+      <td>Loading coil</td>
+      <td>1 in OD PVC form with hooks cut in; start at 6 turns, about 7 ft from the feedpoint</td>
+    </tr>
+    <tr>
+      <td>Counterpoise</td>
+      <td>8.75 ft of the same #22 Poly Stealth, on a lug on the unun box</td>
+    </tr>
+    <tr>
+      <td>Common-mode choke</td>
+      <td>The RG-8X feedline wound through one FT240-31 (12 mm tall), W1JR crossover, at the unun</td>
+    </tr>
+    <tr>
+      <td>Bands</td>
+      <td>80 (75 phone), 40, 30, 20, 17, 15, 12, 10 m</td>
+    </tr>
+    <tr>
+      <td>Power</td>
+      <td>Under 100 W SSB, usually under 50 W</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="materials">Materials</h2>
+
+<p><strong>Unun</strong></p>
+
+<ul>
+  <li>Two FT240-43 toroids, stacked and taped</li>
+  <li>#18 enamel wire, about 2 m</li>
+  <li>100 pF 1 kV C0G/NP0 ceramic capacitor</li>
+  <li>Plastic project box with a clear lid (sold in many sizes and colors)</li>
+  <li>SO-239 chassis connector or a BNC chassis connector (your preference)</li>
+  <li>M10 stainless bolts, nuts and washers for the antenna lug and the
+counterpoise lug, and ring terminals for the winding leads</li>
+  <li>Eye bolts for strain relief, nylon ties, hot glue or silicone</li>
+</ul>
+
+<p><strong>Wire and lumped elements</strong></p>
+
+<ul>
+  <li>About 150 ft of #22 Davis Poly Stealth: 134 ft for the radiator, 8.75 ft
+for the counterpoise, and spare for the coil and the folded tail (step 6)</li>
+  <li>300 pF 3 kV NP0 radial ceramic capacitor (DigiKey)</li>
+  <li>150k ohm resistor</li>
+  <li>A short length of 1 in OD PVC for the coil form</li>
+</ul>
+
+<p><strong>Choke and deployment</strong></p>
+
+<ul>
+  <li>One FT240-31, 12 mm tall</li>
+  <li>About 8 ft of RG-8X with connectors, for the feedline and the choke
+winding together</li>
+  <li>Two end insulators, paracord (about 10 ft at the far end), rope clips and
+carabiners</li>
+  <li>A far-end support (here a 25 ft mast on a playhouse) and a tie-off post</li>
+</ul>
+
+<p><strong>Tools:</strong> NanoVNA, 2500 ohm non-inductive resistor (dummy load for the
+unun), soldering iron, alligator clips, tape measure.</p>
+
+<h2 id="steps">Steps</h2>
+
+<h3 id="1-wind-the-unun">1. Wind the unun</h3>
+
+<ol>
+  <li>Stack the two FT240-43 cores and if you like tape or glue them together.</li>
+  <li>Wind the 2-turn primary bifilar with the start of the secondary, the two
+wires side by side.</li>
+  <li>Continue the secondary for 5 tightly spaced turns, clockwise around the
+core.</li>
+  <li>Cross over to the opposite side of the primary.</li>
+  <li>Wind 8 spaced turns counterclockwise around the core. The secondary is
+15 turns in total, and the whole winding occupies about half the
+circumference of the stack.  The direction the winds go through the core and around the core matter. match the picture exactly.</li>
+  <li>Solder the 100 pF capacitor across the primary. Keep the leads as short as possible.</li>
+</ol>
+
+<blockquote>
+  <p>The winding on the 2500 ohm load during testing. Tight bifilar section at
+left, spaced turns to the right.  The direction the winds go through and around the core matters. Match this picture exactly.
+<img src="/hamradio/assets/images/wideband_unun/exotic_wind_56_unun.jpg" alt="Stacked ferrite toroids with a red enamel winding: a tight group of turns held by blue ties, then widely spaced turns around about half the ring, connected to a NanoVNA and a 2500 ohm resistor." width="45%" /></p>
+</blockquote>
+
+<h3 id="2-test-the-unun-on-a-dummy-load">2. Test the unun on a dummy load</h3>
+
+<p>Put the 2500 ohm resistor across the secondary output and sweep SWR from 1
+to 30 MHz at the primary. SWR should stay low across 75 to 10 m without
+climbing steeply on 12 and 10 m. This build read 1.33 at 3.80 MHz, 1.69 at
+7.19, 2.45 at 14.24 and 2.14 at 28.45 MHz. A steep climb on the top bands
+means the winding is too long or too uniformly spaced; see
+<a href="#known-failure-modes">failure modes</a>.</p>
+
+<h3 id="3-box-the-unun">3. Box the unun</h3>
+
+<ol>
+  <li>Mount the SO-239 (or BNC) on the box.</li>
+  <li>Fit an M10 stainless bolt through the box as the antenna lug, and a
+second on the side as the counterpoise lug.</li>
+  <li>Primary to the SO-239 (or BNC). The secondary end goes to the antenna lug on a
+ring terminal.</li>
+  <li>The common point of the winding goes to the SO-239 (or BNC) shell, and the
+counterpoise lug connects to that same shell.</li>
+  <li>Hold the core with nylon ties, keep leads short, and seal the cable
+entries.</li>
+  <li>Fit eye bolts so the wire and support cord pull on the box, not on the
+lugs.</li>
+</ol>
+
+<p><img src="/hamradio/assets/images/wideband_unun/packaged_unun.jpg" alt="The unun in a clear-lidded enclosure: stacked cores held by black ties, the winding with blue ties, short leads to the terminals and an eye bolt on the side." width="60%" /></p>
+
+<h3 id="4-build-the-midpoint-network">4. Build the midpoint network</h3>
+
+<p>Solder the 150k ohm resistor across the 300 pF capacitor. Join the two wire
+halves through the pair with strain relief so the wire tension does not load
+the components, and weatherproof it.</p>
+
+<h3 id="5-build-the-loading-coil-form">5. Build the loading coil form</h3>
+
+<p>Cut hooks into a short piece of 1 in OD PVC so the antenna wire can be wound
+on and off without cutting it.</p>
+
+<p><strong>Every turn uses about π × d of wire</strong>, roughly 3.1 in per turn on a 1 in
+form. Six turns take about 19 in out of the straight run, eight about 25 in.
+That changes the electrical length of the antenna each time a turn is added
+or removed.</p>
+
+<p><strong>Alternative, not used on this build:</strong> make the coil a separate element
+with a connection at each end, and splice it into a cut in the wire at the
+chosen position. Changing the number of turns then leaves the wire length
+alone, but changing the coil’s position means a new cut.</p>
+
+<h3 id="6-assemble-the-radiator">6. Assemble the radiator</h3>
+
+<ol>
+  <li>Cut two 67 ft halves, plus a few inches each for wraps. If the coil is
+wound from the antenna wire, leave several extra feet on the far half.</li>
+  <li>Join the halves through the midpoint network.</li>
+  <li>Attach the near end to the unun’s antenna lug.</li>
+  <li>Wind 6 turns of the antenna wire onto the coil form about 7 ft from the
+feedpoint.</li>
+  <li>Fold the spare wire back on itself at the far end and tie it off, rather
+than cutting it. The folded tail is the adjustment for the length the
+coil turns take up.</li>
+  <li>Attach the far end insulator and about 10 ft of paracord.</li>
+</ol>
+
+<p><img src="/hamradio/assets/images/wideband_unun/compensation_coil.jpg" alt="The loading coil on the antenna wire: a short white PVC form with black wire wound on it, hanging on the wire above a lawn." width="40%" /></p>
+
+<h3 id="7-add-the-choke-and-counterpoise">7. Add the choke and counterpoise</h3>
+
+<ol>
+  <li>Wind the RG-8X feedline 12 turns through the FT240-31 with a W1JR
+crossover, close to the unun end. This build started with about 8 ft of
+RG-8X, and about 5 ft remains outside the winding, enough to reach a
+radio beside the window.</li>
+  <li>Connect the 8.75 ft counterpoise to the counterpoise lug.</li>
+</ol>
+
+<p><img src="/hamradio/assets/images/wideband_unun/feed_point.jpg" alt="The feedpoint hung under an eave: the clear unun box clipped between the support cord and the antenna wire, the coax choke hanging below it, and the thin counterpoise wire hanging down." width="60%" /></p>
+
+<h3 id="8-deploy">8. Deploy</h3>
+
+<p>As deployed here: feedpoint outside a second-story window, 80 to 90 ft to a
+25 ft mast on a playhouse, then a dogleg sloping down to a backyard post on
+about 10 ft of paracord, with the low end 8 to 10 ft above ground. Keep the
+far end out of reach; it is a voltage maximum on every band.</p>
+
+<p><img src="/hamradio/assets/images/wideband_unun/7510_deployment_yard.jpg" alt="The antenna wire running across a back yard from the house to a mast on a wooden playhouse." width="60%" /></p>
+
+<h3 id="9-tune-with-the-swr-trace">9. Tune with the SWR trace</h3>
+
+<p>Sweep SWR from 3.5 to 30 MHz on the NanoVNA at the radio end of the
+feedline. Each band shows as a dip. Work in this order:</p>
+
+<ol>
+  <li><strong>Fundamental (75 m).</strong> Adjust the folded tail at the far end until the
+lowest dip falls in the 75 m phone segment. Shortening the tail raises
+every dip; lengthening lowers them.</li>
+  <li><strong>Upper bands.</strong> With 6 turns at about 7 ft, check where the 40 m to
+10 m dips land. If they sit high, add a turn and re-sweep, up to 8. Then
+try moving the coil within 6.5 to 8 ft. After each coil change, return to
+step 1, because each turn takes about 3.1 in out of the wire.</li>
+  <li><strong>Counterpoise.</strong> Trim in small steps and re-sweep. It moves the tuning
+measurably. It settled at 8.75 ft here.</li>
+</ol>
+
+<p>The 6.5 to 8 ft coil position is the commonly recommended one for this
+design, and this build follows it. It is not established here that it is the
+best position; the theory article works through how position divides the
+coil’s effect between bands.</p>
+
+<p>As tuned on this build, read off the NanoVNA screen:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>MHz</th>
+      <th>SWR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3.877</td>
+      <td>1.58</td>
+    </tr>
+    <tr>
+      <td>7.122</td>
+      <td>1.07</td>
+    </tr>
+    <tr>
+      <td>14.365</td>
+      <td>1.24</td>
+    </tr>
+    <tr>
+      <td>21.432</td>
+      <td>1.10</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/hamradio/assets/images/wideband_unun/final_nanovna_antenna.jpg" alt="NanoVNA screen sweeping 3.5 to 30 MHz, the SWR trace dipping on each band, with markers at 3.877, 7.122, 14.365 and 21.432 MHz reading 1.58, 1.07, 1.24 and 1.10." width="70%" /></p>
+
+<h2 id="known-failure-modes">Known failure modes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Symptom</th>
+      <th>Cause</th>
+      <th>Found in</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unun SWR climbs steeply on 12 and 10 m</td>
+      <td>Conventional W1JR winding, or a 3-turn primary: too much wire</td>
+      <td><a href="/hamradio/articles/wideband-unun/">Wideband unun</a></td>
+    </tr>
+    <tr>
+      <td>Every dip moves after a coil change</td>
+      <td>Each turn takes about π × d of wire out of the radiator</td>
+      <td>This guide, step 5</td>
+    </tr>
+    <tr>
+      <td>30 m dip not inside the band</td>
+      <td>The 80 m wire’s third harmonic does not line up with 30 m; the radio’s tuner cleans it up</td>
+      <td><a href="/hamradio/articles/wideband-unun/">Wideband unun</a></td>
+    </tr>
+    <tr>
+      <td>Tuning shifts when the counterpoise changes</td>
+      <td>Expected; trim it as part of tuning</td>
+      <td><a href="/hamradio/articles/wideband-unun/">Wideband unun</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="formulas">Formulas</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Quantity</th>
+      <th>Formula</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unun ratio</td>
+      <td><code class="language-plaintext highlighter-rouge">(Ns / Np)^2 = (15 / 2)^2 = 56.25</code></td>
+    </tr>
+    <tr>
+      <td>Primary reactance, 2 × FT240-43</td>
+      <td><code class="language-plaintext highlighter-rouge">L = 2150 nH × Np^2 = 8.6 uH</code> for 2 turns; <code class="language-plaintext highlighter-rouge">XL = 2 pi f L = 205 ohm</code> at 3.8 MHz (target 200 to 250)</td>
+    </tr>
+    <tr>
+      <td>Midpoint capacitor reactance</td>
+      <td><code class="language-plaintext highlighter-rouge">Xc = 1 / (2 pi f C)</code>: 138 ohm at 3.85 MHz, 19 ohm at 28 MHz for 300 pF</td>
+    </tr>
+    <tr>
+      <td>Wire per coil turn</td>
+      <td><code class="language-plaintext highlighter-rouge">pi × d</code>: about 3.1 in on a 1 in form</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>How the capacitor and coil act on each band is in
+<a href="/hamradio/articles/75-10-antenna-design-analysis/">the theory of operation article</a>.
+The unun design experiments are in
+<a href="/hamradio/articles/wideband-unun/">the build article</a>.</p>
+
+<h2 id="revisions">Revisions</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Change</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-06</td>
+      <td>Built and deployed as above</td>
+    </tr>
+  </tbody>
+</table>
+
+  </main>
+
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+</body>
+</html>
