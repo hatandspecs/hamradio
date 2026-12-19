@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>W3YA-1&#39;s Settings, Its Slow Clock and Its Low Deviation, and why this feels like Star Trek | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="W3YA-1’s Settings, Its Slow Clock and Its Low Deviation, and why this feels like Star Trek" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="W3YA-1’s manager read the full settings out of its Kantronics KPC-3+ TNC on December 18, and no setting in them limits how long a relayed frame can be. So the length wall I have been measuring is not configuration. Reading those settings against six weeks of my own logs turned up two faults at the digipeater instead: its TNC’s clock runs about 23% slow, where K3DNA’s identical firmware keeps time to the second, and it transmits at well under half the deviation of its neighbors. My station decodes 62% of W3YA-1’s own beacons from 10 km, against 98% to 99% of WO3T-1’s from 42 km. Read as a clock signal, its beacon train also shows that the slowness is not steady: it wanders in spells of an hour or two, and it runs slowest when the channel is busiest. A test from my station the same evening ruled out the obvious link between a bad clock and the length wall: W3YA-1 relays frames sent 3% off the standard bit rate, and moving my rate by 1% either way did not move the wall." />
+<meta property="og:description" content="W3YA-1’s manager read the full settings out of its Kantronics KPC-3+ TNC on December 18, and no setting in them limits how long a relayed frame can be. So the length wall I have been measuring is not configuration. Reading those settings against six weeks of my own logs turned up two faults at the digipeater instead: its TNC’s clock runs about 23% slow, where K3DNA’s identical firmware keeps time to the second, and it transmits at well under half the deviation of its neighbors. My station decodes 62% of W3YA-1’s own beacons from 10 km, against 98% to 99% of WO3T-1’s from 42 km. Read as a clock signal, its beacon train also shows that the slowness is not steady: it wanders in spells of an hour or two, and it runs slowest when the channel is busiest. A test from my station the same evening ruled out the obvious link between a bad clock and the length wall: W3YA-1 relays frames sent 3% off the standard bit rate, and moving my rate by 1% either way did not move the wall." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/w3ya-kpc3-clock-and-deviation-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/w3ya-kpc3-clock-and-deviation-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-18T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="W3YA-1’s Settings, Its Slow Clock and Its Low Deviation, and why this feels like Star Trek" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-18T00:00:00+00:00","datePublished":"2026-12-18T00:00:00+00:00","description":"W3YA-1’s manager read the full settings out of its Kantronics KPC-3+ TNC on December 18, and no setting in them limits how long a relayed frame can be. So the length wall I have been measuring is not configuration. Reading those settings against six weeks of my own logs turned up two faults at the digipeater instead: its TNC’s clock runs about 23% slow, where K3DNA’s identical firmware keeps time to the second, and it transmits at well under half the deviation of its neighbors. My station decodes 62% of W3YA-1’s own beacons from 10 km, against 98% to 99% of WO3T-1’s from 42 km. Read as a clock signal, its beacon train also shows that the slowness is not steady: it wanders in spells of an hour or two, and it runs slowest when the channel is busiest. A test from my station the same evening ruled out the obvious link between a bad clock and the length wall: W3YA-1 relays frames sent 3% off the standard bit rate, and moving my rate by 1% either way did not move the wall.","headline":"W3YA-1’s Settings, Its Slow Clock and Its Low Deviation, and why this feels like Star Trek","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/w3ya-kpc3-clock-and-deviation-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/w3ya-kpc3-clock-and-deviation-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>W3YA-1's Settings, Its Slow Clock and Its Low Deviation, and why this feels like Star Trek</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 18, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>W3YA-1’s manager read the full settings out of its Kantronics KPC-3+ TNC on
+December 18, and no setting in them limits how long a relayed frame can be.
+So the length wall I have been measuring is not configuration. Reading those
+settings against six weeks of my own logs turned up two faults at the
+digipeater instead: its TNC’s clock runs about 23% slow, where K3DNA’s
+identical firmware keeps time to the second, and it transmits at well under
+half the deviation of its neighbors. My station decodes 62% of W3YA-1’s own
+beacons from 10 km, against 98% to 99% of WO3T-1’s from 42 km. Read as a
+clock signal, its beacon train also shows that the slowness is not steady: it
+wanders in spells of an hour or two, and it runs slowest when the channel is
+busiest. A test from my station the same evening ruled out the obvious link
+between a bad clock and the length wall: W3YA-1 relays frames sent 3% off the
+standard bit rate, and moving my rate by 1% either way did not move the wall.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Measurement, 2026-11-09 to 2026-12-16</th>
+      <th>W3YA-1</th>
+      <th>Comparison</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Beacon set for every 10 min arrives every</td>
+      <td><strong>12.28 min</strong> (564 gaps)</td>
+      <td>K3DNA, same firmware: 10.0 min</td>
+    </tr>
+    <tr>
+      <td>Beacon set for every 60 min arrives every</td>
+      <td><strong>73.7 min</strong> (573 gaps)</td>
+      <td>WO3T-1’s hourly ID: 60.00 min</td>
+    </tr>
+    <tr>
+      <td>Own beacons my receiver decoded</td>
+      <td><strong>2,739 of 4,421, 62%</strong></td>
+      <td>WO3T-1: 907 of 913, 99%</td>
+    </tr>
+    <tr>
+      <td>Median audio level at my receiver</td>
+      <td><strong>20</strong></td>
+      <td>the other seven: 26 to 48</td>
+    </tr>
+    <tr>
+      <td>Transmit drive setting, <code class="language-plaintext highlighter-rouge">XMITLVL</code></td>
+      <td><strong>36</strong></td>
+      <td>factory default 100</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Beacon intervals</strong> are the median time between consecutive beacons my
+receiver heard, counting only gaps one beacon slot long. A correct clock
+gives the configured 10 or 60 minutes exactly.</li>
+  <li><strong>Own beacons decoded</strong> is beacons heard out of beacons sent. Sent is
+worked out from the gaps, as the method section shows, because W3YA-1 keeps
+no log I can read. 100% is perfect.</li>
+  <li><strong>Audio level</strong> is Dire Wolf’s reading of each frame’s audio at my
+receiver. On FM it measures how far the transmitter deviates, not how
+strong its signal is. It has no unit; higher means more deviation.</li>
+</ul>
+
+<p>Both faults are in the TNC, at the same site where the cause of the length
+wall has to be. W3YA-1’s manager and I are now working on this together, and the
+steps I will suggest, in order, are at the end. They include a short session
+with my Raspberry Pi digipeater in place of the KPC-3+.</p>
+
+<h2 id="why-a-slow-digipeater-is-worth-this-much-effort">Why a slow digipeater is worth this much effort</h2>
+
+<p>I grew up on Star Trek, and this project has started to feel like an episode.
+I am an engineer at my station, reasoning through a problem with my computer,
+and the computer talks back: it has an AI in it. My sensors are a receiver, a
+Raspberry Pi and six weeks of logs. My energy beams are test frames, sent under
+my own callsign. The distant object is a TNC in the club’s shack on a ridge
+10 km away, which I cannot open or even see. Between the “sense-oars” (as
+Mr. Spock would say), the beams and the reasoning, that box is being read down
+to its timer, its transmit level and the bit timing of its receiver, without
+anyone taking the cover off.</p>
+
+<p>To me, this is why something this mundane is worth the
+trouble. A digipeater that drops long frames is a small problem. Working out
+which part of a box on a mountain is at fault, from nothing but what it says
+on the air, is a large and entertaining one, and each test so far has changed
+what the next one should be.</p>
+
+<h2 id="what-w3ya-1-is-and-what-the-length-wall-is">What W3YA-1 is, and what the length wall is</h2>
+
+<p>W3YA-1 is the Nittany Amateur Radio Club’s APRS digipeater on Pine Grove
+Mountain, 10 km from my iGate, 49 W into an 8 dBi omni at 640 feet above
+average terrain by its own beacon. It runs a Kantronics KPC-3+ with the
+<code class="language-plaintext highlighter-rouge">APN391</code> firmware. K3DNA, 26 km from me near Lewistown, runs the same
+firmware.</p>
+
+<p><a href="/hamradio/articles/digipeater-frame-length-threshold">The Digipeater That Cannot Relay My
+Messages</a>
+and <a href="/hamradio/articles/w3ya-relay-variables-2026-11">What Predicts a W3YA-1
+Relay</a>
+measured the wall. W3YA-1 relayed none of the 14,578 frames of 97 bytes or
+more in my archive that it could have relayed, from 14 transmitters. Below that it has
+an edge that depends on the sender: between 83 and 89 bytes for my own frames
+on a path naming W3YA-1, and between 93 and 94 bytes for frames other
+digipeaters relay to it. Neighboring digipeaters, K3DNA among them, relay
+frames past 200 bytes. Transmit power, preamble, bit pattern and several
+different transmitters at my end did not move the edge, which left W3YA-1’s
+site: its configuration, its TNC, its radio and its RF surroundings.</p>
+
+<p>Byte counts here are on-air lengths: 7 bytes per address, plus control, PID,
+the information field, two flags and the 2-byte checksum.</p>
+
+<h2 id="what-the-settings-rule-out">What the settings rule out</h2>
+
+<p>The manager’s <code class="language-plaintext highlighter-rouge">DISPLAY</code> listing has about 150 settings. Every one was compared
+against the factory default in the KPC-3+ manual (Revision H). These are the
+ones that bear on relaying, beaconing and transmitting. Two lines that
+concern remote access are left out here.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>W3YA-1</th>
+      <th>Default</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PACLEN</code></td>
+      <td>128, now 200</td>
+      <td>128</td>
+      <td>Longest information field the TNC forms from text typed at its serial port</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">PBBS</code></td>
+      <td>100</td>
+      <td>100 (128K RAM)</td>
+      <td>Memory set aside for the built-in mailbox, in KB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DIGIPEAT</code></td>
+      <td>ON</td>
+      <td>ON</td>
+      <td>Relays frames that name <code class="language-plaintext highlighter-rouge">W3YA-1</code> in the path</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UITRACE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">WIDE,30</code></td>
+      <td>off</td>
+      <td>Relays <code class="language-plaintext highlighter-rouge">WIDEn-N</code>, inserting its callsign; ignores a repeat of the same frame for 30 s</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UIDIGI</code></td>
+      <td><code class="language-plaintext highlighter-rouge">WIDE4-4</code> to <code class="language-plaintext highlighter-rouge">WIDE7-7</code></td>
+      <td>off</td>
+      <td>Relays those long paths once and marks them used, so they cannot flood</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UIFLOOD</code></td>
+      <td><code class="language-plaintext highlighter-rouge">WPA,30,ID</code></td>
+      <td>off</td>
+      <td>Relays the Pennsylvania state alias <code class="language-plaintext highlighter-rouge">WPAn-N</code></td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UIDUPE</code></td>
+      <td>30</td>
+      <td>0</td>
+      <td>Duplicate window for <code class="language-plaintext highlighter-rouge">UIDIGI</code>, in seconds</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">UIDWAIT</code></td>
+      <td>OFF</td>
+      <td>OFF</td>
+      <td>Relays as soon as the channel is clear, with no added wait</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">TXDELAY</code></td>
+      <td>18</td>
+      <td>30</td>
+      <td>Preamble before data, in 10 ms units: 180 ms</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">XMITLVL</code></td>
+      <td><strong>36</strong></td>
+      <td><strong>100</strong></td>
+      <td>Transmit audio drive: about 19 mV peak to peak, against 51 mV at the default</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">CD</code></td>
+      <td>INTERNAL</td>
+      <td>INTERNAL</td>
+      <td>Senses a busy channel from received audio energy</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">DAYTIME</code></td>
+      <td>10/15/2019</td>
+      <td>none</td>
+      <td>The TNC’s clock, read on 2026-12-18</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">BEACON</code></td>
+      <td>every 10 min</td>
+      <td>off</td>
+      <td>A text beacon, “W3YA-1 Nittany Amateur Radio Club Digipeater”</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one setting as the manager read it, the
+value the manual gives as the factory default, and the manual’s description in
+plain words. A row where the two values match is a setting nobody changed.
+The bold row is the setting discussed under deviation below.</p>
+
+<p><strong>No setting caps a relayed frame.</strong> The manual limits <code class="language-plaintext highlighter-rouge">PACLEN</code> to frames the
+TNC builds from its serial port, which is the same conclusion the earlier
+articles reached by measurement. W3YA-1 ran the default of 128, as K3DNA
+likely does, and K3DNA relays 224-byte frames. <code class="language-plaintext highlighter-rouge">PBBS 100</code> is also the factory
+default for a 128K unit.</p>
+
+<p><strong>The two relay paths are separate code, with no length setting in either.</strong>
+A frame naming <code class="language-plaintext highlighter-rouge">W3YA-1</code> goes through <code class="language-plaintext highlighter-rouge">DIGIPEAT</code>, which marks the callsign used
+and adds nothing. A <code class="language-plaintext highlighter-rouge">WIDEn-N</code> frame goes through <code class="language-plaintext highlighter-rouge">UITRACE</code>, which inserts
+<code class="language-plaintext highlighter-rouge">W3YA-1</code> and so goes out 7 bytes longer. That matches what I had measured,
+and it means a different edge per path cannot be a configured limit. It also
+corrects one table in the November 14 article, which had added 7 bytes to the
+named path. That table is fixed in place with a dated note.</p>
+
+<p><strong>The manager raised <code class="language-plaintext highlighter-rouge">PACLEN</code> to 200 on December 18.</strong> By the manual that
+changes nothing about relaying. That makes it a test: if W3YA-1 starts
+relaying frames longer than 102 bytes after that date, the manual’s
+description, and my reading of it, are wrong.</p>
+
+<p><strong>The text beacon never appears.</strong> Set to every 10 minutes, it is in none of
+the 278,431 frames my receiver decoded over these 38 days. Every frame carries
+W3YA-1’s callsign in its header regardless.</p>
+
+<h2 id="the-beacon-schedule-as-a-clock">The beacon schedule as a clock</h2>
+
+<p>W3YA-1’s four position beacons are scheduled to land every 10 minutes: two
+every 30 minutes with no path, offset by 10 minutes, and two hourly, one
+through <code class="language-plaintext highlighter-rouge">WIDE2-1</code> and one through <code class="language-plaintext highlighter-rouge">WIDE2-2</code>. All four carry the same text, 86
+bytes on the air direct and 93 bytes with one path entry.</p>
+
+<p><strong>They arrive every 12.28 minutes, and the hourly ones every 73.7 minutes.</strong>
+Both are 1.228 times nominal. A delay added to each beacon, such as waiting
+for a busy channel, would lengthen the 10-minute and 60-minute intervals by
+the same number of minutes, not by the same factor. The same factor on both
+means the TNC’s timer itself runs slow. In 24 hours of real time it counts
+about 19.5 hours.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/beacon_intervals.png" alt="Two histograms of minutes between consecutive beacons my receiver heard, 0 to 75 minutes, with dashed lines at every 10 minutes. Top, W3YA-1 in blue: tall peaks at about 12.3, 24.6 and 36.8 minutes and smaller ones near 49, 61 and 74, each sitting to the right of a dashed line and drifting further right at each multiple, labeled median 12.28 min. Bottom, K3DNA in orange: narrow spikes exactly on the dashed lines at 10, 20, 30, 40, 50, 60 and 70 minutes." /></p>
+
+<p><strong>Reading the chart.</strong> Each bar counts the gaps between two beacons heard in
+a row, November 9 to December 16, that fell in a quarter-minute bin. A gap of two slots means one beacon
+between them was missed, three slots means two were missed, and so on, which
+is why there are several peaks. The dashed lines are where a correct 10-minute
+clock puts them. K3DNA’s spikes sit on the lines; W3YA-1’s sit to the right
+of each one, and further right at each multiple, which is what a slow clock
+does.</p>
+
+<p><strong>Only W3YA-1 does this.</strong> Every other digipeater my receiver hears beacons
+on a schedule that lands on whole minutes, to within 0.4%, and 97% to 100% of
+its gaps fall on whole multiples of that period.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>TNC</th>
+      <th>Beacon</th>
+      <th>Heard</th>
+      <th>Period, min</th>
+      <th>Nominal, min</th>
+      <th>Ratio</th>
+      <th>Gaps on the grid</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>W3YA-1</strong></td>
+      <td>KPC-3+ <code class="language-plaintext highlighter-rouge">APN391</code></td>
+      <td>position, no path</td>
+      <td>1,829</td>
+      <td><strong>12.28</strong></td>
+      <td>10</td>
+      <td><strong>1.228</strong></td>
+      <td><strong>32%</strong></td>
+    </tr>
+    <tr>
+      <td><strong>W3YA-1</strong></td>
+      <td>KPC-3+ <code class="language-plaintext highlighter-rouge">APN391</code></td>
+      <td>position, <code class="language-plaintext highlighter-rouge">WIDE2-1</code> and <code class="language-plaintext highlighter-rouge">WIDE2-2</code></td>
+      <td>926</td>
+      <td><strong>73.6</strong></td>
+      <td>60</td>
+      <td><strong>1.228</strong></td>
+      <td><strong>54% to 61%</strong></td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>KPC-3+ <code class="language-plaintext highlighter-rouge">APN391</code></td>
+      <td>position, no path</td>
+      <td>50</td>
+      <td>10.00</td>
+      <td>10</td>
+      <td>1.000</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>UIDIGI 1.9 ROM</td>
+      <td>position, <code class="language-plaintext highlighter-rouge">NULL</code> path</td>
+      <td>225</td>
+      <td>10.00</td>
+      <td>10</td>
+      <td>1.000</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>UIDIGI 1.9 ROM</td>
+      <td>hourly ID</td>
+      <td>63</td>
+      <td>60.00</td>
+      <td>60</td>
+      <td>1.000</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>PLXDigi</td>
+      <td>status, <code class="language-plaintext highlighter-rouge">WIDE2-2</code></td>
+      <td>80</td>
+      <td>20.02</td>
+      <td>20</td>
+      <td>1.001</td>
+      <td>97%</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>UIDIGI 1.9 ROM</td>
+      <td>position, <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>1,797</td>
+      <td>29.88</td>
+      <td>30</td>
+      <td>0.996</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>UIDIGI 1.9 ROM</td>
+      <td>hourly ID</td>
+      <td>907</td>
+      <td>60.00</td>
+      <td>60</td>
+      <td>1.000</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>PLXDigi</td>
+      <td>telemetry, <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>197</td>
+      <td>30.03</td>
+      <td>30</td>
+      <td>1.001</td>
+      <td>100%</td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>other</td>
+      <td>position, <code class="language-plaintext highlighter-rouge">WIDE1-1</code></td>
+      <td>634</td>
+      <td>30.03</td>
+      <td>30</td>
+      <td>1.001</td>
+      <td>97%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Heard</strong> is copies of that beacon my receiver decoded straight from the
+digipeater, November 9 to December 16.</li>
+  <li><strong>Period</strong> is the median gap between copies, taken from the gaps near the
+commonest one. When two beacons alternate, as at K3DNA, the commonest gap
+is a multiple of the period, so the rule tries a half, a third and a
+quarter of it, never shorter than the shortest gap heard.</li>
+  <li><strong>Nominal</strong> is W3YA-1’s configured 10 and 60 minutes. For the others I
+have no settings, so it is the nearest whole minute, an assumption.</li>
+  <li><strong>Ratio</strong> is period over nominal, with no unit: 1.000 is a clock keeping
+time, and 1.228 is a clock counting 10 minutes in 12.28.</li>
+  <li><strong>Gaps on the grid</strong> is the share of gaps within 2% of the period (at
+least 9 seconds) of a whole multiple of it. 100% is a beacon that never
+wanders. W3YA-1 scores low even against its own 12.28 minutes because the
+period itself changes, from hour to hour as well as from day to day, which
+smears the longer gaps off any one grid.</li>
+  <li><strong>Compare down the Ratio column.</strong> Every row but W3YA-1’s is within 0.4%
+of 1.000.</li>
+</ul>
+
+<p>The rule is fixed in advance: every digipeater’s own beacon, heard directly,
+with at least 40 copies, keeping per digipeater the one with the most copies
+among those at least 90% on the grid. The two hourly ID beacons are added
+because their 60-minute period is fixed by the UIDIGI ROM, and W3YA-1 is shown
+on both of its schedules. KE4MHE-10 sent no beacon my receiver heard directly
+40 times and is not in the table.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/beacon_intervals_all.png" alt="Seven stacked histograms of minutes between consecutive beacon copies, one per digipeater, each with dashed lines at whole multiples of its nominal period. W3YA-1, in blue at the top, has broad peaks at about 12.3, 24.6 and 37 minutes, to the right of the dashed lines at 10, 20 and 30, each wider than the one before. In gray below, every other digipeater has needle-thin spikes on its dashed lines: K3DNA and W3VO-1 at 10, 20, 30 and 40 minutes; N3SNN-3 at 20, 40, 60 and 80; WO3T-1 at 30; N3DXC-2 and W3TM-10 at 30, 60, 90 and 120." /></p>
+
+<p><strong>Reading the chart.</strong> One panel per digipeater, each the beacon from the
+table above. The gaps are raw, pooled over all 38 days from November 9 to
+December 16 rather than split by day or week: every copy in time order, and
+the time from each copy to the next. Each bar counts the gaps in one bin,
+1/80 of the nominal period wide (7.5 seconds on the 10-minute panels, 22.5 on
+the 30-minute ones). A second or third peak means one or two copies in
+between were missed. W3YA-1’s peaks are wide because its period wanders,
+between 11.9 and 12.9 minutes as a daily average and further within a day, and
+pooling stacks those periods. The spread grows at each multiple, since a
+stretch running 12.9 minutes puts its three-period gaps at 38.7. The
+clock-signal section below separates the wander within a day from the
+differences between days; most of it is within a day. The vertical scale is counts, scaled to
+each panel, so the panels compare in shape and position, not in height. The
+dashed lines are whole multiples of the nominal period. A beacon that keeps
+time puts thin spikes on the lines, as all six gray panels do; W3YA-1’s
+blue peaks sit to the right of each line and spread wider at each multiple.</p>
+
+<p>The KPC-3+ manual says
+its software clock can be trimmed in steps of 0.64 seconds a day, which puts
+its expected accuracy around seconds a day, not hours.</p>
+
+<p><strong>The crystal is not 23% off.</strong> The same processor times the 1200-baud bits
+W3YA-1 transmits, and a 23% error there would make every one of its frames
+undecodable. A timer that loses about one tick in five, from a processor that
+misses timer interrupts, would fit the observation, but that is an
+inference; nothing I can measure from here separates the possible causes.</p>
+
+<p><strong>The error drifts.</strong> By day it ranged from 19.3% slow to 29.0%, and by week
+from 21% to 28%. It was worst from November 16 to 22, the week before the
+rise in relay rates that the relay-variables article could not explain.</p>
+
+<p><strong>Temperature and load do not account for it.</strong> It is 22% slow between
+midnight and 05:00 local and 23.5% between 10:00 and 16:00. Against the
+average daily temperature at N3DXC’s weather station, the nearest one in my
+logs with enough reports, 86 km from the mountain, the Spearman correlation
+(explained below) is +0.22 with p = 0.20, over 36 days: no detectable
+relationship. Against the number of frames my receiver decoded each day it is
++0.33, p = 0.04. Busier days run slightly slower, and within a day the link is
+much clearer, as the clock-signal section below shows, but the clock is still
+about 21% slow in the quietest intervals.</p>
+
+<h2 id="how-many-of-w3ya-1s-beacons-my-receiver-decodes">How many of W3YA-1’s beacons my receiver decodes</h2>
+
+<p><strong>62%, at random.</strong> WO3T-1, four times as far away, gets 98% to 99% of its
+beacons through.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Beacon</th>
+      <th>Distance</th>
+      <th>Decoded</th>
+      <th>Sent</th>
+      <th>Rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>W3YA-1, all position beacons</td>
+      <td>10 km</td>
+      <td>2,739</td>
+      <td>4,421</td>
+      <td><strong>62%</strong></td>
+    </tr>
+    <tr>
+      <td>W3YA-1, 86 B with no path</td>
+      <td>10 km</td>
+      <td>1,829</td>
+      <td>about 2,947</td>
+      <td>62%</td>
+    </tr>
+    <tr>
+      <td>W3YA-1, 93 B through <code class="language-plaintext highlighter-rouge">WIDE2-1</code></td>
+      <td>10 km</td>
+      <td>466</td>
+      <td>about 737</td>
+      <td>63%</td>
+    </tr>
+    <tr>
+      <td>W3YA-1, 93 B through <code class="language-plaintext highlighter-rouge">WIDE2-2</code></td>
+      <td>10 km</td>
+      <td>460</td>
+      <td>about 737</td>
+      <td>62%</td>
+    </tr>
+    <tr>
+      <td>WO3T-1, hourly ID</td>
+      <td>42 km</td>
+      <td>907</td>
+      <td>913</td>
+      <td>99%</td>
+    </tr>
+    <tr>
+      <td>WO3T-1, 30-minute <code class="language-plaintext highlighter-rouge">WIDE2-1</code> beacon</td>
+      <td>42 km</td>
+      <td>1,797</td>
+      <td>1,830</td>
+      <td>98%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Decoded is how many beacons my receiver heard straight
+from the digipeater. Sent is estimated from the gaps, by the rule below; for
+the three W3YA-1 rows split by path, it is the total’s 4 to 1 to 1 share.
+Rate is decoded over sent. 100% is perfect; WO3T-1 is the comparison.
+Compare the W3YA-1 rows with each other for length, since 86 and 93 bytes
+differ by one path entry, and with WO3T-1’s rows for the station.</p>
+
+<p>The rule for counting what was sent:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>slot = median single-slot gap for that beacon   (12.28 min for W3YA-1)
+for each pair of consecutive beacons heard:
+    slots_in_gap = round(gap / slot), at least 1
+    missed      += slots_in_gap - 1
+sent = heard + missed
+</code></pre></div></div>
+
+<p>A beacon whose gap does not round cleanly would throw this off, and at the
+slowest days the slot drifts by up to half a minute, so the count is good to
+a few percent rather than to a beacon. That is far smaller than the gap
+between 62% and 98%.</p>
+
+<p><strong>Length makes no difference at my end.</strong> The 86-byte and 93-byte beacons
+come through at the same rate. Whatever loses a third of W3YA-1’s beacons is
+not a length limit at my receiver.</p>
+
+<p><strong>The misses are independent.</strong> If W3YA-1 went off the air for stretches,
+misses would come in long runs. If each beacon has the same chance of
+failing, the runs follow a fixed pattern: with a 38% chance of failure, a gap
+holding exactly k missed beacons should turn up in proportion to 0.62 ×
+0.38<sup>k</sup>.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/beacon_copy_rate.png" alt="Left, horizontal bars of beacons decoded at my receiver: W3YA-1 position beacons at 10 km, 62 percent, 2,739 of 4,421, in blue; WO3T-1 hourly ID at 42 km, 99 percent, 907 of 913, and WO3T-1 WIDE2-1 beacon at 42 km, 98 percent, 1,797 of 1,830, in green. Right, on a logarithmic scale, blue bars of how often W3YA-1 had 0 to 8 beacons missed in a row, falling from 1,716 to 1 or 2, with black dots for the counts expected if each beacon fails independently sitting on or near each bar top." /></p>
+
+<p><strong>Reading the chart.</strong> Both panels cover November 9 to December 16. On the
+left, each bar is one beacon’s decoded rate from the table above, W3YA-1 in
+blue and WO3T-1 in green. On the right, each blue bar counts the gaps between two heard
+W3YA-1 beacons that held 0, 1, 2 and more missed beacons, and each black dot
+is the count the independent-failure pattern predicts. The scale is
+logarithmic, so each gridline is ten times the one below. Bars that reach
+their dots mean the misses behave like independent chances; a run of outages
+would put bars well above the dots at the right.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Missed in a row</th>
+      <th>0</th>
+      <th>1</th>
+      <th>2</th>
+      <th>3</th>
+      <th>4</th>
+      <th>5</th>
+      <th>6</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Observed</td>
+      <td>1,716</td>
+      <td>629</td>
+      <td>239</td>
+      <td>93</td>
+      <td>31</td>
+      <td>18</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>Expected if independent</td>
+      <td>1,696</td>
+      <td>645</td>
+      <td>246</td>
+      <td>93</td>
+      <td>36</td>
+      <td>14</td>
+      <td>5</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each column is a gap between two heard beacons with
+that many missed in between, observed and predicted. Close agreement is the
+result; the predictions come from the 62% rate alone, with nothing fitted to
+these counts. The longest silence in 38 days was 2.5 hours.</p>
+
+<p>So W3YA-1 is on the air, and about three in eight of its transmissions do not
+decode at a receiver 10 km away that decodes nearly every one of WO3T-1’s.
+Every W3YA-1 relay rate my station has measured, from either earlier article,
+is likely low by about that factor too. The zero above 97 bytes is not
+affected: at 62%, thousands of those relays would still have been heard.</p>
+
+<h2 id="w3ya-1s-deviation-compared-with-seven-other-digipeaters">W3YA-1’s deviation, compared with seven other digipeaters</h2>
+
+<p><strong>W3YA-1 arrives at the lowest audio level of the eight digipeaters my
+receiver hears.</strong> On FM, once a signal is strong enough to be free of noise,
+the receiver’s audio output depends on the transmitter’s deviation and not on
+signal strength, which the December 8 update to the relay-variables article
+set out. Distance does not predict the level here, which is what that
+predicts.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>TNC</th>
+      <th>Distance</th>
+      <th>Frames</th>
+      <th>Median level</th>
+      <th>10th to 90th percentile</th>
+      <th>Mark to space, dB</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>W3YA-1</strong></td>
+      <td>KPC-3+ <code class="language-plaintext highlighter-rouge">APN391</code></td>
+      <td>10 km</td>
+      <td>2,119</td>
+      <td><strong>20</strong></td>
+      <td>19 to 21</td>
+      <td><strong>+1.9</strong></td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>other</td>
+      <td>6 km</td>
+      <td>837</td>
+      <td>26</td>
+      <td>25 to 28</td>
+      <td>+7.4</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>PLXDigi</td>
+      <td>99 km</td>
+      <td>1,812</td>
+      <td>29</td>
+      <td>28 to 33</td>
+      <td>+4.9</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>PLXDigi</td>
+      <td>56 km</td>
+      <td>5,281</td>
+      <td>35</td>
+      <td>35 to 36</td>
+      <td>+5.1</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>UIDIGI 1.9 ROM</td>
+      <td>42 km</td>
+      <td>10,585</td>
+      <td>38</td>
+      <td>38 to 39</td>
+      <td>+5.1</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>UIDIGI 1.9 ROM</td>
+      <td>60 km</td>
+      <td>405</td>
+      <td>44</td>
+      <td>42 to 46</td>
+      <td>+6.0</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>PLXDigi</td>
+      <td>74 km</td>
+      <td>129</td>
+      <td>45</td>
+      <td>43 to 52</td>
+      <td>+6.8</td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>KPC-3+ <code class="language-plaintext highlighter-rouge">APN391</code></td>
+      <td>26 km</td>
+      <td>78</td>
+      <td>48</td>
+      <td>46 to 52</td>
+      <td>+5.3</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Frames</strong> are the digipeater’s own transmissions heard directly, not its
+relays, so the level is its transmitter alone. They run from November 9 to
+21:24 EST on December 8, when I turned my radio’s volume up; levels before
+and after that are on different scales, so the table uses one side only.</li>
+  <li><strong>Median level</strong> is the middle reading, and the percentiles bracket the
+middle 80% of readings. Level has no unit. Higher means more deviation, and
+Dire Wolf’s documentation suggests about 50 as a comfortable level, though
+that also depends on how far up my receiver’s audio is turned, which is the
+same for every row.</li>
+  <li><strong>Mark to space</strong> is the ratio, in dB, of the 1,200 Hz tone to the 2,200 Hz
+tone as my receiver recovers them. It measures tone balance, not level.
+Seven of the eight sit between +4.9 and +7.4 dB; W3YA-1 at +1.9 is the one
+outside that range.</li>
+  <li><strong>Compare W3YA-1 with K3DNA</strong>: same hardware and firmware, 20 against 48.
+The other rows show the spread across equipment.</li>
+</ul>
+
+<p><strong><code class="language-plaintext highlighter-rouge">XMITLVL 36</code> accounts for the level.</strong> It sets about 19 mV of drive where
+the default sets about 51 mV. W3YA-1’s mark-to-space ratio, about 3 dB below
+every other digipeater’s, could fit a TNC wired to the radio’s
+pre-emphasized microphone input. That is a guess from one number, and a mic
+input’s higher sensitivity would be one reason to set the drive low. A low setting on a sensitive input can be correct; the level at
+my receiver says the result deviates well under half as far as K3DNA, which is
+the part that matters on the air. A deviation meter at the site would turn
+that ratio into kilohertz.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/audio_level_by_digi.png" alt="Dot plot of median audio level at my receiver for eight digipeaters, with bars from the 10th to the 90th percentile, sorted from lowest to highest. W3YA-1, in blue at the bottom, is at 20 with a bar from 19 to 21. Above it in gray: W3TM-10 at 26, N3DXC-2 at 29, KE4MHE-10 at 35, WO3T-1 at 38, W3VO-1 at 44, N3SNN-3 at 45, and K3DNA at the top at 48. Each row is labeled with its distance and TNC: W3YA-1 10 km KPC-3+ APN391, K3DNA 26 km KPC-3+ APN391, N3DXC-2 99 km PLXDigi." /></p>
+
+<p><strong>Reading the chart.</strong> Each row is one digipeater, from the table above
+(November 9 to December 8); the dot is its median level and the bar its 10th
+to 90th percentile, with W3YA-1 in blue. Further right means more deviation.
+The labels give distance and TNC so the two KPC-3+ rows can be compared
+directly.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/levels_map.png" alt="OpenStreetMap of central Pennsylvania with eight digipeaters as circles shaded by median audio level at my receiver, light blue for low and dark blue for high, and my iGate as a red pentagon east of State College. W3YA-1, the palest circle, sits just southwest of my iGate labeled level 20, 10 km. W3TM-10 is just northwest, level 26, 6 km. Darker circles are farther out: K3DNA level 48 at 26 km to the southeast, WO3T-1 level 38 at 42 km and W3VO-1 level 44 at 60 km to the southwest, KE4MHE-10 level 35 at 56 km northeast, N3SNN-3 level 45 at 74 km north, and N3DXC-2 level 29 at 99 km west." /></p>
+
+<p><strong>Reading the map.</strong> Each circle is a digipeater at the position its own
+beacon gives, with the levels from the table above, shaded from light (low level) to dark (high level), and labeled
+with its level and distance. My iGate is plotted at its grid-square center.
+The palest circle is one of the two nearest my station.
+(<a href="/hamradio/assets/aprs_w3ya_kpc3_2026-12_levels_map.html" target="_blank">Interactive map</a>.)</p>
+
+<p><strong>Low deviation does not explain the length wall.</strong> Deviation is how W3YA-1
+transmits. The wall is in what it fails to relay, so it is on the receiving
+side. Low deviation would cost every station that has to decode W3YA-1’s
+relays some margin, which is a reason to correct it on its own.</p>
+
+<h2 id="the-clock-and-the-decode-rate-day-by-day">The clock and the decode rate, day by day</h2>
+
+<p><strong>On days W3YA-1’s clock runs slower, my receiver decodes fewer of its
+beacons.</strong> The Spearman correlation is −0.63 over 38 days, p = 2×10<sup>−5</sup>.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/clock_and_copy_daily.png" alt="Two line charts sharing a date axis from November 9 to December 16 2026. Top, W3YA-1's clock error per day, from 19 percent slow on November 9 rising to 27 to 29 percent from November 17 to 22, back to about 21 to 24 percent through November 30, up to 26 to 27 percent on December 1 and 2, and between 20 and 25 percent after December 5. Bottom, the share of W3YA-1's beacons my receiver decoded per day, from 61 to 76 percent before November 15, falling to 43 percent on November 18, recovering to 67 to 68 percent on November 23 and 24, dipping to 50 to 59 percent from December 1 to 5, and holding at 62 to 72 percent after December 6." /></p>
+
+<p><strong>Reading the chart.</strong> The top panel is how slow W3YA-1’s clock ran each day,
+in percent, from that day’s median beacon slot: 0 would be correct. The
+bottom panel is the percentage of its beacons my receiver decoded that day:
+100 would be every one. The two share the date axis, and the slow stretches in
+the top panel line up with the low stretches in the bottom one: November 16 to
+22, and December 1 to 5.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/clock_vs_copy.png" alt="Scatter plot of 38 days, W3YA-1's clock error per day from 19 to 29 percent slow across, and the share of its beacons my receiver decoded from 43 to 76 percent up. Days with the clock 19 to 23 percent slow sit mostly between 61 and 76 percent decoded; days 26 to 29 percent slow sit between 43 and 61 percent. Titled Spearman minus 0.63, 38 days." /></p>
+
+<p><strong>Reading the chart.</strong> Each dot is one of the 38 days in the chart above,
+placed by its clock error across and its decode rate up, both in percent. A downward drift from left to right is the
+relationship; no drift would mean none.</p>
+
+<p><strong>What the Spearman correlation measures.</strong> Rank the 38 days from slowest
+clock to fastest, rank them again from lowest decode rate to highest, and
+measure how closely the two orders agree. +1 is the same order, −1 exactly
+opposite, and 0 no relationship; −0.63 is a fairly strong opposite order. The
+p-value is the chance of a correlation this far from zero appearing by luck
+if the two were unrelated: 2×10<sup>−5</sup>, about 2 in 100,000.</p>
+
+<p><strong>Channel load does not explain it.</strong> Busy days might slow the clock and also
+cause more collisions at my receiver, which would tie the two together
+without any fault at W3YA-1. A partial correlation tests that: rank the days
+by load, remove from each ranking whatever load predicts, and correlate what
+is left. It stays at −0.57, p = 2×10<sup>−4</sup>. Load is measured here by
+the frames my receiver decoded each day, which is a stand-in for the load at
+the mountaintop, not a measurement of it.</p>
+
+<p>So something that varies from day to day at W3YA-1 slows its timekeeping and
+spoils its transmissions together. That is an inference from a correlation,
+and it does not say whether the same thing sets the length wall, which is on
+the receive side. It is the first direct evidence of a fault in that
+particular TNC, and K3DNA rules out the firmware.</p>
+
+<h2 id="the-beacon-train-as-a-clock-signal">The beacon train as a clock signal</h2>
+
+<p><strong>Treated as the ticks of a clock, W3YA-1’s beacons say what kind of fault
+its clock has, not only how slow it is.</strong> The methods come from fields that
+time events for a living: the autocorrelogram from neuroscience, the growth of
+timing error with lag from clock metrology, and epoch folding and O−C
+residuals from pulsar and variable-star astronomy. All of them use the same
+38 days of arrival times, and three other digipeaters serve as controls:
+W3TM-10’s 30-minute position beacon, and WO3T-1’s 30-minute position beacon
+and hourly ID.</p>
+
+<h3 id="the-autocorrelogram-every-pair-of-copies-not-only-neighbors">The autocorrelogram: every pair of copies, not only neighbors</h3>
+
+<p>The interval histograms above use only the gap from each copy to the next.
+An autocorrelogram uses the gap between every pair of copies: first to
+second, first to third, first to fourth, out to six hours. A beacon on an
+exact schedule then puts a spike at every multiple of its period whether or
+not the copies in between were decoded, so missed beacons stop shaping the
+picture. It is the autocorrelation of the train of arrival times, the
+event-timing version of comparing a signal with a delayed copy of itself.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/timing_autocorrelogram.png" alt="Three stacked charts of the lag between any two beacon copies, 0 to 360 minutes, in 15-second bins. Top, W3YA-1 in blue, 2,739 copies and 49,023 pairs: peaks at every 12.3 minutes, the first reaching 0.17 and each later one lower and wider, merging by about 240 minutes into a flat floor near 0.013. Middle, W3TM-10 in orange, 634 copies: needle spikes every 30 minutes, about 0.4 high out to 150 minutes and 0.2 to 0.28 beyond, where each splits across two bins. Bottom, WO3T-1's position beacon in green, 1,797 copies: needle spikes every 29.9 minutes near 0.97 high all the way to 360 minutes, one split across two bins at 209 minutes." /></p>
+
+<p><strong>Reading the chart.</strong> One panel per beacon. Each bar counts the pairs of
+copies whose separation falls in one 15-second bin, divided by the number of
+copies, so its height is the share of copies that have another copy that much
+later. Summed over a spike, that share is the chance a copy is followed by
+another copy exactly that many periods later, which for a station on a fixed
+schedule is simply its decode rate. A spike that lands near a bin edge splits
+between two bins, as at 180 to 330 minutes for W3TM-10; the two parts add to
+the full height. The vertical scales differ, so compare shapes, not heights.</p>
+
+<p><strong>W3YA-1’s schedule forgets its own phase in about four hours.</strong> W3TM-10’s and
+WO3T-1’s spikes stay needle-thin to six hours. W3YA-1’s peaks widen at each
+multiple and merge into a flat floor by about 240 minutes. The floor is its
+62% decode rate spread evenly across a 12.28-minute slot: four hours after one
+beacon, its schedule no longer says when within a slot the next one will
+come.</p>
+
+<p><strong>Misses are independent at every lag, not only between neighbors.</strong> Summed
+over each W3YA-1 peak, the share is 0.61 to 0.64 at every multiple from one
+slot to twelve, 12 minutes to 2.5 hours: the 62% decode rate again. Whether a
+beacon decodes does not depend on whether the one 12 minutes earlier did, or
+the one 2.5 hours earlier. The runs table showed this for neighboring
+beacons; the autocorrelogram extends it to every lag.</p>
+
+<h3 id="how-fast-the-timing-error-grows-with-lag">How fast the timing error grows with lag</h3>
+
+<p><strong>How a peak’s width grows with lag says what kind of noise the clock has.</strong>
+Each peak’s width here is the standard deviation, in seconds, of how far the
+pairs in it fall from an exact multiple of the period.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Clock behavior</th>
+      <th>Peak width as the lag grows</th>
+      <th>Slope on a log-log chart</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Wrong but constant period</td>
+      <td>stays narrow</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Independent jitter on each arrival, schedule otherwise exact</td>
+      <td>stays constant</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Each interval independently a little long or short, errors adding up (a random walk)</td>
+      <td>grows as the square root of the lag</td>
+      <td>1/2</td>
+    </tr>
+    <tr>
+      <td>Period drifting over hours or days</td>
+      <td>grows in proportion to the lag</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one idealized clock and the shape its peaks
+take. The random-walk row is the drunkard’s walk: k independent errors of
+size σ add to a spread of σ√k, because variances add, not standard
+deviations. The last row is a clock fast or slow by an amount that changes
+only slowly: the same error repeated k times adds up to k times the error. A
+real clock mixes these, and the steepest one dominates at long lags. Clock
+metrologists formalize the same idea as the Allan deviation.</p>
+
+<p><strong>Measuring the width needs every slot counted.</strong> A pair’s multiple k comes
+from counting the slots between the two copies, and for a clock that wanders,
+a long silence makes the count ambiguous: drift of more than half a slot
+reads as a slot too many or too few. Pulsar astronomers call keeping that count
+“phase connection.” W3YA-1’s period moves by up to about 0.7 minutes a slot,
+so its slots are counted only across runs of up to four misses; a longer run
+starts a new stretch, and pairs are taken only within one stretch.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/timing_width_vs_lag.png" alt="Log-log chart of peak width in seconds, 0.3 to 500, against lag in minutes, 8 to 1500. W3YA-1, in blue, rises from 21.6 seconds at 12.3 minutes to 158 seconds at 147 minutes with one period for all 38 days, dashed, slope 0.82, and from 17.5 to 124 seconds with each day's own period, solid, slope 0.79; both run close to the dotted reference line of slope 1. W3TM-10, in orange, rises from 1.9 seconds at 30 minutes to 6.0 seconds at 330 minutes, slope 0.48, parallel to the reference of slope one half. WO3T-1's position beacon in green and hourly ID in gray stay flat between 0.5 and 1 second out to 360 minutes, slopes 0.05 and 0.07." /></p>
+
+<p><strong>Reading the chart.</strong> Both axes are logarithmic, so a power law is a straight
+line and its slope is the exponent. Each dot is one peak: its lag across, its
+width up. The three dotted lines start at W3YA-1’s first peak and show slopes
+0, 1/2 and 1 for comparison. W3YA-1 is drawn twice: dashed, measured against
+one period for all 38 days; solid, against each day’s own period, which takes
+out the differences between days and leaves only the wander within a day.
+The number in each label is the fitted slope.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Beacon</th>
+      <th>Width, first peak</th>
+      <th>Width, last peak</th>
+      <th>Lags</th>
+      <th>Slope</th>
+      <th>Reads as</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>W3YA-1, one period for all days</td>
+      <td>21.6 s</td>
+      <td>158 s</td>
+      <td>12 min to 2.5 h</td>
+      <td><strong>0.82</strong></td>
+      <td>drifting period</td>
+    </tr>
+    <tr>
+      <td>W3YA-1, each day’s own period</td>
+      <td>17.5 s</td>
+      <td>124 s</td>
+      <td>12 min to 2.5 h</td>
+      <td><strong>0.79</strong></td>
+      <td>drifting within a day</td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>1.9 s</td>
+      <td>6.0 s</td>
+      <td>30 min to 5.5 h</td>
+      <td>0.48</td>
+      <td>random walk</td>
+    </tr>
+    <tr>
+      <td>WO3T-1, position</td>
+      <td>0.8 s</td>
+      <td>0.8 s</td>
+      <td>30 min to 6 h</td>
+      <td>0.05</td>
+      <td>constant</td>
+    </tr>
+    <tr>
+      <td>WO3T-1, hourly ID</td>
+      <td>0.5 s</td>
+      <td>0.6 s</td>
+      <td>1 h to 6 h</td>
+      <td>0.07</td>
+      <td>constant</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Widths are in seconds; smaller is steadier. Slope is
+the exponent from the chart. WO3T-1’s half to most of a second is the floor
+of what my logs can measure: Dire Wolf stamps each frame to the whole second,
+and the difference of two rounded times spreads by about 0.4 seconds on its
+own. Compare down the Slope column against the clock-behavior table above.</p>
+
+<ul>
+  <li><strong>WO3T-1 is the first row of that table.</strong> Its 30-minute beacon runs 29.88
+minutes, 0.4% short, but the same 29.88 every time, so its spikes are as
+sharp at six hours as at 30 minutes. A wrong period on its own broadens
+nothing.</li>
+  <li><strong>W3TM-10 is a random walk.</strong> Its period is 30.03 minutes, 30 minutes plus
+about 2 seconds, and its timing error grows as the square root of the lag.
+That fits a timer restarted after each transmission, each restart adding its
+own small wait for the channel and time on the air. That is an inference; I
+do not know W3TM-10’s firmware.</li>
+  <li><strong>W3YA-1 drifts, mostly within the day.</strong> A slope near 0.8 is close to
+drift, and taking out the differences between days barely changes it, from
+0.82 to 0.79. Its period changes over hours.</li>
+</ul>
+
+<h3 id="the-serial-correlation-of-gaps">The serial correlation of gaps</h3>
+
+<p><strong>The direct test of “changes over hours” is to correlate each gap with the
+ones after it.</strong> This is the textbook autocorrelation function, applied to the
+series of gap lengths. Independent intervals, the random walk, give zero at
+every lag. A period that drifts slowly gives positive correlations that fade
+over the time the period takes to change. Pure jitter on each arrival gives
+−0.5 between neighbors, since a late beacon makes one gap long and the next
+one short.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/timing_gap_serial_correlation.png" alt="Line chart of the correlation between gap lengths, minus 0.2 to plus 0.45, against hours between the two gaps compared, 0 to 3.5. W3YA-1, in blue, starts at plus 0.46 at 0.2 hours and falls steadily, through plus 0.30 at 1 hour and plus 0.18 at 2 hours, to within its light blue noise band of plus or minus 0.07 by 2.5 hours. W3TM-10, in orange, zigzags between minus 0.12 and plus 0.07 from 0.5 to 3 hours, all inside its dashed noise lines at plus or minus 0.18." /></p>
+
+<p><strong>Reading the chart.</strong> Each dot correlates the lengths of pairs of one-slot
+gaps that many hours apart, within the same day, with each day’s mean gap
+removed so that differences between days do not count. 0 means a gap says
+nothing about a later one; positive means a long gap is followed by long gaps.
+The shaded band is W3YA-1’s noise level, ±2/√n for its number of pairs, and
+the dashed orange lines are W3TM-10’s, wider because it has fewer gaps.
+Inside its band a correlation cannot be told from zero.</p>
+
+<p><strong>W3YA-1’s clock goes slow and fast in spells of an hour or two.</strong> Neighboring
+gaps correlate at +0.46, and the correlation fades steadily to zero by about
+2.5 hours, twelve gaps on. W3TM-10’s values, −0.12 to +0.07, all sit inside its
+band: independent intervals, as a random walk should have.</p>
+
+<h3 id="epoch-folding-and-what-one-period-per-day-leaves-out">Epoch folding, and what one period per day leaves out</h3>
+
+<p><strong>Epoch folding finds a period without counting slots.</strong> Pulsar astronomers
+take every arrival time modulo a trial period, which places each arrival at a
+phase between 0 and 1, and keep the trial period that bunches the phases most
+tightly. The Rayleigh statistic measures the bunching: Z/N is 1 when every
+arrival lands on the same phase and near 0 when the phases are random.
+Missed beacons and long silences do not trouble it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Daily period measured by</th>
+      <th>Agrees with the median gap</th>
+      <th>Spearman against daily decode rate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Median one-slot gap</td>
+      <td>(itself)</td>
+      <td>−0.63, p = 2×10<sup>−5</sup></td>
+    </tr>
+    <tr>
+      <td>Epoch folding</td>
+      <td>r = 0.88</td>
+      <td>−0.67, p = 5×10<sup>−6</sup></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row estimates W3YA-1’s period separately for each
+of the 38 days. The middle column is the Pearson correlation between the two
+estimates across days; 1 would be identical. The last column repeats the
+day-by-day test above with each estimate.</p>
+
+<p><strong>Folding gives the same answer, not a sharper one.</strong> The two estimates agree,
+and the folded one ties to the decode rate slightly more strongly, by a margin
+well within what chance produces over 38 days. The reason is the Rayleigh statistic: WO3T-1’s
+position beacon folds to a median Z/N of 1.00 per day, every arrival on one
+phase, and W3YA-1’s to 0.43, between 0.23 and 0.75. No single period fits a
+W3YA-1 day well, so a better estimate of that period adds little.</p>
+
+<p><strong>O−C diagrams show what the day’s period leaves out.</strong> Observed minus
+calculated is the variable-star timer’s plot: fit a straight line of arrival
+time against slot number for one day, whose slope is that day’s period, and
+plot each beacon’s arrival minus the line. A constant period leaves noise
+around zero. A period that changes leaves curves, rising where the clock ran
+slower than the day’s average and falling where it ran faster. It needs the
+slot count, so only the 14 of 38 days with 18 hours unbroken by a run of more
+than four misses qualify.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/timing_o_minus_c.png" alt="Three side-by-side scatter plots of W3YA-1 beacon arrivals, seconds late or early against each day's fitted period, minus 450 to plus 350, against local hour 0 to 24. Left, steadiest day, November 26, period 12.45 minutes, rms 63 seconds: slow waves between minus 100 and plus 100 seconds. Middle, median day, December 1, period 12.67 minutes, rms 121 seconds: falling from plus 200 at midnight to minus 230 at 08:00, then rising to plus 200 by 19:00. Right, worst day, November 20, period 12.64 minutes, rms 258 seconds: one arch rising steadily from minus 450 at midnight to plus 350 at noon and falling back to minus 430 by midnight." /></p>
+
+<p><strong>Reading the chart.</strong> Three of the 14 qualifying days: the steadiest, the
+median and the worst, by the root-mean-square of the residuals. Each dot is
+one beacon: local hour across, how late (above zero) or early (below) it
+arrived against the day’s fitted schedule up, in seconds. The slope of the
+dots is how the clock ran against its own daily average: a rise of 36 seconds
+an hour is 1% slower than average, and a fall of 36 an hour 1% faster.</p>
+
+<p><strong>Even the steadiest day wanders, and the worst one changes speed at noon.</strong>
+On November 26 the beacons drift ±100 seconds in slow waves. On November 20,
+in the worst week, the clock ran about 2% slower than its own average all
+morning, arriving 350 seconds late by noon, then about 2% faster all
+afternoon.</p>
+
+<h3 id="busier-channel-slower-clock">Busier channel, slower clock</h3>
+
+<p><strong>Spells of an hour or two match how traffic on the channel rises and falls,
+so I tested load directly.</strong> For each one-slot gap, the load is the number of
+frames my receiver decoded during it, per minute, not counting the two
+beacons themselves. That stands in for how busy the channel at the mountaintop
+was; it is not a measurement of it.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/timing_gap_vs_load.png" alt="Dot chart of the median minutes between consecutive W3YA-1 beacons in five groups of one-slot gaps, by frames per minute decoded at my receiver during the gap. 0.8 to 2.5 frames per minute: 12.12 minutes. 2.5 to 4.5: 12.20. 4.5 to 5.3: 12.28. 5.3 to 6.3: 12.40. 6.3 to 17.0: 12.52. Each dot has a light blue bar for the middle half of its group, widening from 11.95 to 12.33 in the quietest group to 12.27 to 12.82 in the busiest. Titled Spearman plus 0.43 within days and hours." /></p>
+
+<p><strong>Reading the chart.</strong> The 1,716 one-slot gaps are sorted by load and split
+into five equal groups of about 343. Each dot is the median gap in its group,
+labeled in minutes; the light bar spans the middle half of the group, the
+25th to 75th percentile. A correct clock would put every dot at 10.00, off
+the bottom of the chart. Rising dots from left to right mean busier intervals
+ran slower.</p>
+
+<p><strong>Each step up in load lengthens the slot.</strong> The median rises from 12.12
+minutes (21.2% slow) in the quietest fifth to 12.52 (25.2%) in the busiest.
+The Spearman correlation is +0.42, and +0.43 with each day’s and each hour’s
+median removed from both, so neither the busy days nor the busy hours of the
+day alone account for it. Neighboring gaps are correlated, as above, which makes the formula’s p-value of
+10<sup>−78</sup> overstate the evidence. Every twelfth gap, 2.5 hours
+apart, past where that correlation reaches zero, still gives +0.42 and +0.53
+for two different starting points, 143 gaps each, p = 2×10<sup>−7</sup> and
+9×10<sup>−12</sup>.</p>
+
+<p><strong>So the slowness has two parts.</strong> About 21% is there even in the quietest
+intervals, and channel load adds 3 to 4 points more. A processor that misses
+timer ticks while it handles frames would produce the second part; the first
+needs something else. Both readings are inferences.</p>
+
+<p><strong>The position beacons run on the TNC’s own clock.</strong> W3YA-1’s settings
+schedule them as <code class="language-plaintext highlighter-rouge">BLT 1 EVERY 00:30:00 STARTING AT 00:00:00</code> and so on,
+against the time-of-day clock that <code class="language-plaintext highlighter-rouge">DAYTIME</code> sets. The beacon timing and the
+clock I will suggest the manager set, in step 2 below, are the same clock.</p>
+
+<h3 id="could-the-slow-clock-set-the-length-wall">Could the slow clock set the length wall?</h3>
+
+<p><strong>Not the 23% itself.</strong> The question is a natural one: a receiver whose time
+base runs slow against the sender’s drifts further out of step with each bit,
+like two car turn signals that start together and slowly part, and would fail
+at a fixed time into every frame, which at 1200 baud is a fixed length. A 23%
+error in W3YA-1’s bit timing would make it fail every frame within its first
+few bits, whatever the length. W3YA-1 relays thousands of shorter frames and
+its own transmissions decode here, so the 23% is in the software clock, not in
+the timing of the bits.</p>
+
+<p><strong>Bit timing could still set a length limit, through a smaller error.</strong> A
+packet receiver does not free-run. AX.25 sends a tone change for every 0 bit,
+and the sender inserts a 0 after any five 1s in a row, so a change arrives at
+least every seven bit times, about 6 milliseconds. The receiver’s timing loop
+nudges its sampling point toward each change by a small fixed step. As long as
+those nudges outpace the drift between the two clocks, error cannot build up
+across a frame. When they do not, it does: the receiver slips steadily against
+the sender and fails once it is half a bit out, at a fixed time into the frame.
+That is the turn-signal picture, and three versions of it predict different
+things.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mechanism</th>
+      <th>What builds up</th>
+      <th>Shape of the failure</th>
+      <th>Moves with</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Small timing gap, nudges keep up</td>
+      <td>nothing; each bit is sampled a little off center</td>
+      <td>failures rise steadily with length, no sharp edge</td>
+      <td>the size of the gap</td>
+    </tr>
+    <tr>
+      <td>Timing gap larger than the nudges can correct</td>
+      <td>the receiver’s slip against the sender</td>
+      <td>a sharp edge at a fixed time into the frame</td>
+      <td>the sender’s bit rate, so it differs by sender</td>
+    </tr>
+    <tr>
+      <td>A processor slower than the line</td>
+      <td>a backlog of received bytes waiting to be handled</td>
+      <td>a sharp edge at a fixed byte count, where a buffer overflows</td>
+      <td>channel load, and W3YA-1’s slow spells</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one way a time base could limit frame
+length. “Moves with” is what would shift the edge, and so what a test can vary.
+The second row would explain why the edge below the 97-byte wall differs from
+one sending station to another, since each sender’s own timing error adds to
+or cancels W3YA-1’s. Ordinary crystals are off by about 0.01%, far less than a
+working timing loop corrects, so that row needs a fault in W3YA-1’s modem
+timing, separate from the 23%. The third row would tie the length limit to the
+slow clock: a processor too busy to keep time could also be too busy to keep
+up with incoming bytes. How the KPC-3+ hands received bytes to its processor
+is not something I know, so that row is a candidate, not a finding.</p>
+
+<p><strong>I tested the second row the evening the settings arrived.</strong> If W3YA-1’s
+receiver loses bit timing over a frame, moving my own bit rate should move the
+edge: one direction narrows the gap between the two clocks and lets longer
+frames through, the other widens it. Dire Wolf’s <code class="language-plaintext highlighter-rouge">MODEM</code> setting changes the bit
+rate without touching the 1200 and 2200 Hz tones, so my iGate sent the same
+frames named to W3YA-1 at rates from 1164 to 1254 baud, −3% to +4.5%, all under
+my own callsign. The lengths are the frames as W3YA-1 receives them: naming it
+in the path puts its address in the frame already, and its relay only marks
+that address used, which I checked byte for byte on a relayed copy.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Bytes received at W3YA-1</th>
+      <th>1200 baud</th>
+      <th>1212 (+1%)</th>
+      <th>1188 (−1%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>76</td>
+      <td>7 of 12</td>
+      <td>3 of 6</td>
+      <td>3 of 6</td>
+    </tr>
+    <tr>
+      <td>83</td>
+      <td>8 of 12</td>
+      <td>2 of 6</td>
+      <td>2 of 6</td>
+    </tr>
+    <tr>
+      <td>89</td>
+      <td><strong>0 of 12</strong></td>
+      <td><strong>0 of 6</strong></td>
+      <td><strong>0 of 6</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each cell is frames W3YA-1 relayed out of frames sent,
+18:32 to 19:09 EST on December 18, in four 9-minute blocks: 1200, 1212, 1188 and
+1200 baud again, six frames of each length per block in shuffled order. If bit
+timing set the edge, one offset column would show 89-byte relays. Neither does.
+The lower 83-byte counts at the offsets, 4 of 12 against 8 of 12, are within
+chance (p about 0.2). The same frames at 1200 baud on November 29 gave 10 of 24,
+10 of 24 and 0 of 24.</p>
+
+<p><strong>The edge holds at ±1%, and W3YA-1 relays frames 3% off.</strong> A step sweep that
+followed sent 76-byte frames, which W3YA-1 does relay, at nine rates from 19:11
+to 19:33.</p>
+
+<p><img src="/hamradio/assets/images/w3ya_kpc3_2026-12/baud_offset_relays.png" alt="Two charts sharing an axis of my bit rate from minus 3 to plus 4.5 percent from 1200 baud. Top, blue bars of the share of 76-byte frames W3YA-1 relayed: 2 of 6 at minus 3 percent, 1 of 6 at minus 2.5, 3 of 6 at minus 1.5 and minus 1, 12 of 24 at 1200 baud, 3 of 6 at plus 1, 1 of 6 at plus 1.5 and plus 2.5, and 0 of 6 at plus 3.5 and plus 4.5. Bottom, one dot per relay for the number of Dire Wolf's nine decoders that copied it at my receiver: 4 to 6 between minus 1.5 and plus 1.5 percent, falling to 1 or 2 at minus 3, minus 2.5 and plus 2.5." /></p>
+
+<p><strong>Reading the chart.</strong> The top panel is the share of 76-byte frames W3YA-1
+relayed at each of my bit rates, with the count on each bar; 0 is the center,
+pooled over four blocks. The bottom panel is one dot per relay, showing how many
+of Dire Wolf’s nine decoders at my receiver copied it: 9 is a strong copy, 1
+barely copied at all. The two panels have to be read together, because Dire Wolf
+sets the receive rate along with the transmit rate. In every offset block my
+receiver was also listening off-rate for W3YA-1’s relays, which W3YA-1 sends at
+its own rate.</p>
+
+<ul>
+  <li><strong>W3YA-1 relayed frames sent at 1164, 1170 and 1230 baud</strong>, 3% slow, 2.5%
+slow and 2.5% fast. Its receiver holds bit timing across a 76-byte frame,
+about 620 bits, with at least that much error.</li>
+  <li><strong>My receiver ran out of margin first.</strong> Relays it copied on 4 to 6 decoders
+near 1200 baud it copied on 1 or 2 at ±2.5% to 3%, so the zeros at +3.5% and
++4.5%, and probably some of the low counts beside them, are my receiver
+missing relays rather than W3YA-1 refusing frames. W3YA-1’s own limits lie
+beyond what one station can measure this way.</li>
+  <li><strong>Counts per rate are small.</strong> Six frames a cell, and the last 1200-baud
+control gave 1 of 6 against 4 of 6 for the first, on strong decodes, so
+W3YA-1’s relay rate also moved during the run. Read the counts as presence,
+not as a curve.</li>
+</ul>
+
+<p><strong>That rules out the second row.</strong> A timing loop that holds 3% across 620 bits
+has room to spare for any gap small enough to have survived the ±1% test, which
+leaves only a gap under 0.5%. A receiver with that much slack does not fail
+89-byte frames for lack of it. The first row does not fit the sharpness of the
+edge: steady bit errors that pass half of all 76-byte frames, as this
+evening’s 1200-baud frames did with 12 of 24, would pass about 44% at 89 bytes,
+and 89 bytes went 0 of 12. The third row,
+a processor falling behind, survives, and so do the non-timing causes the steps
+below separate: the receive audio into the TNC, the radio and the site.</p>
+
+<p><strong>The rate that matches the “slower universe” exactly, 977 baud, was not
+tried.</strong> At 23% slow, W3YA-1 could not hear the 1200-baud stations it relays
+every day, so the expected result is nothing at any length. My receiver set to
+977 baud cannot copy W3YA-1’s 1200-baud relays either, so the test needs a
+second receiver left at 1200 and is not in this article.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>The cause of the clock error.</strong> Missed timer interrupts fit, and the
+extra slowness under load fits them better, but other faults in the TNC fit
+too, and nothing measured from my station separates them. Nor does it
+explain the 21% that is there on a quiet channel.</li>
+  <li><strong>That the TNC sets the length wall.</strong> The clock and the decode rate point
+at the TNC unit. The wall could still be in W3YA-1’s radio, its cabling or
+the site, which is what the suggested steps below separate.</li>
+  <li><strong>W3YA-1’s bit-timing limits.</strong> It relays frames at least 3% slow and 2.5%
+fast; where it stops, my receiver had already stopped, so the edges are
+unmeasured.</li>
+  <li><strong>Deviation in kilohertz.</strong> The audio level ranks the eight transmitters
+against each other at one receiver. It does not measure any of them
+absolutely.</li>
+  <li><strong>What the 38% of lost beacons die of.</strong> Low deviation, a damaged
+transmission and collisions at my end would all lose beacons at random.
+The link to the clock argues for a cause at W3YA-1, not which one.</li>
+</ul>
+
+<h2 id="what-i-will-suggest-to-w3ya-1s-manager-in-order">What I will suggest to W3YA-1’s manager, in order</h2>
+
+<p>These are recommendations. W3YA-1 belongs to the club, and each step is the
+manager’s to take, change or skip. Each changes one thing, and my station
+measures the result, mostly without transmitting.</p>
+
+<ol>
+  <li><strong>Ask what was done on December 18:</strong> when <code class="language-plaintext highlighter-rouge">PACLEN</code> changed, and whether
+anything was power-cycled or reseated. <strong>Prediction:</strong> still nothing over
+102 bytes relayed; if something is, <code class="language-plaintext highlighter-rouge">PACLEN</code> mattered.</li>
+  <li><strong>Set the TNC’s clock and read it a day later</strong>, remotely, with no change on
+the air, and ask whether the shack loses power. <strong>Prediction:</strong> it loses
+4 to 5 hours, more on busy days. Its 2019 date is too far behind for a
+slow clock alone to explain, so it has also been stopped or reset.</li>
+  <li><strong>Raise the transmit drive in small steps</strong> while I watch W3YA-1’s audio
+level here, then confirm the deviation with a meter. <strong>Prediction:</strong> if low
+deviation is losing its beacons, my decode rate rises toward WO3T-1’s; the
+length wall stays put either way.</li>
+  <li><strong>Try my Raspberry Pi digipeater in place of the KPC-3+ and its radio</strong> for
+an hour or two, on W3YA-1’s antenna, with its settings carried across, and
+repeat a short length sweep against both. <strong>What it shows:</strong> whether the
+wall moves with the TNC and radio out of the path.</li>
+  <li><strong>Then swap only the TNC</strong>, using W3YA-1’s own radio. <strong>Prediction:</strong> with
+bit timing already ruled out, a wall that goes points at the KPC-3+, and
+one that stays points at the radio, its audio or the site.</li>
+  <li><strong>Leave what W3YA-1 runs to the manager and the club</strong>, on what steps 2 to
+5 show.</li>
+</ol>
+
+<p>Steps 2 and 3 need no site visit; steps 4 and 5 do, and only their sweeps cost
+channel time.</p>
+
+<h2 id="reproducing-this">Reproducing this</h2>
+
+<p><code class="language-plaintext highlighter-rouge">w3ya_kpc_health.py</code> in the
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist">aprs_igate_bidirectional_whitelist</a>
+repository produces every number, figure and the map in this article from
+the Dire Wolf console-log archive, and transmits nothing, except the bit-rate
+test:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python w3ya_kpc_health.py FRAMES_DIR FIGURES_DIR MAP_DIR
+</code></pre></div></div>
+
+<p>The bit-rate test was sent by <code class="language-plaintext highlighter-rouge">w3ya_baud_sweep.sh</code>, which runs on the iGate,
+changes only Dire Wolf’s <code class="language-plaintext highlighter-rouge">MODEM</code> rate and KISS port between blocks, and
+restores both afterward. <code class="language-plaintext highlighter-rouge">w3ya_baud_report.py</code> scores it from the archived
+Dire Wolf log and draws its chart:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python w3ya_baud_report.py direwolf-2026-12-18-baud.log.gz FIGURES_DIR
+</code></pre></div></div>
+
+<p>The window is local days 2026-11-09 to 2026-12-16, the full days in the
+archive since Dire Wolf’s timestamps were turned on; audio levels stop at
+21:24 EST on December 8, when my receive gain changed. The KPC-3+ setting
+descriptions and defaults are from Kantronics’ KPC-3 Plus User’s Guide,
+Revision H.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

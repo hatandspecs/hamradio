@@ -1,0 +1,3075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Testing Terrain Path-Loss Models Against 915 MHz Signal Reports in the Mid-Atlantic and Great Lakes | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Testing Terrain Path-Loss Models Against 915 MHz Signal Reports in the Mid-Atlantic and Great Lakes" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Terrain path-loss models rank 915 MHz paths better than distance alone, but every estimate puts their decibels above what the receivers notice, and the receiving stations in this test fall about 50 dB short of their assumed link budget. Ranking paths and calibrating a link budget turn out to be different problems, and this data separates them." />
+<meta property="og:description" content="Terrain path-loss models rank 915 MHz paths better than distance alone, but every estimate puts their decibels above what the receivers notice, and the receiving stations in this test fall about 50 dB short of their assumed link budget. Ranking paths and calibrating a link budget turn out to be different problems, and this data separates them." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/terrain-models-915mhz-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/terrain-models-915mhz-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-12T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Testing Terrain Path-Loss Models Against 915 MHz Signal Reports in the Mid-Atlantic and Great Lakes" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-12T00:00:00+00:00","datePublished":"2026-12-12T00:00:00+00:00","description":"Terrain path-loss models rank 915 MHz paths better than distance alone, but every estimate puts their decibels above what the receivers notice, and the receiving stations in this test fall about 50 dB short of their assumed link budget. Ranking paths and calibrating a link budget turn out to be different problems, and this data separates them.","headline":"Testing Terrain Path-Loss Models Against 915 MHz Signal Reports in the Mid-Atlantic and Great Lakes","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/terrain-models-915mhz-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/terrain-models-915mhz-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Testing Terrain Path-Loss Models Against 915 MHz Signal Reports in the Mid-Atlantic and Great Lakes</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 12, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p><strong>Terrain path-loss models rank 915 MHz paths better than distance alone,
+but every estimate puts their decibels above what the receivers notice,
+and the receiving stations in this test fall about 50 dB short of their
+assumed link budget.</strong> Ranking
+paths and calibrating a link budget turn out to be different problems,
+and this data separates them.</p>
+
+<p>The five models are Epstein-Peterson, Deygout, Bullington, Longley-Rice
+and ITU-R P.526 delta-Bullington. The test covers 4,733
+receiver-to-repeater pairs, 147 of them heard, at 72 receiving stations in
+Pennsylvania, Maryland, Virginia, New York and Ohio, each listening for at
+least three days (median 21).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Distance alone</th>
+      <th>Epstein-Peterson</th>
+      <th>Deygout</th>
+      <th>Bullington</th>
+      <th>Longley-Rice</th>
+      <th>Delta-Bullington</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AUC within distance bands (0.5 is chance, 1 is perfect)</td>
+      <td>0.66 (0.57 to 0.75)</td>
+      <td>0.76 (0.68 to 0.82)</td>
+      <td>0.77 (0.69 to 0.86)</td>
+      <td>0.82 (0.76 to 0.87)</td>
+      <td>0.80 (0.74 to 0.86)</td>
+      <td>0.73 (0.64 to 0.85)</td>
+    </tr>
+    <tr>
+      <td>Beyond distance, within bands (above 0 is better)</td>
+      <td> </td>
+      <td>+0.10 (−0.03 to +0.21)</td>
+      <td>+0.11 (+0.01 to +0.22)</td>
+      <td>+0.16 (+0.05 to +0.25)</td>
+      <td>+0.15 (+0.04 to +0.24)</td>
+      <td>+0.08 (−0.04 to +0.21)</td>
+    </tr>
+    <tr>
+      <td>The same, with repeaters also resampled</td>
+      <td> </td>
+      <td>−0.10 to +0.28</td>
+      <td>−0.07 to +0.29</td>
+      <td>−0.01 to +0.31</td>
+      <td>−0.03 to +0.31</td>
+      <td>−0.12 to +0.30</td>
+    </tr>
+    <tr>
+      <td>AUC past 30 km (15 heard)</td>
+      <td>0.68 (0.53 to 0.86)</td>
+      <td>0.79 (0.68 to 0.93)</td>
+      <td>0.79 (0.66 to 0.94)</td>
+      <td>0.85 (0.76 to 0.95)</td>
+      <td>0.84 (0.74 to 0.95)</td>
+      <td>0.75 (0.60 to 0.94)</td>
+    </tr>
+    <tr>
+      <td>One dB of predicted terrain loss, in dB of free-space loss: from hearing or not (1 is correct)</td>
+      <td> </td>
+      <td>0.51 (0.28 to 0.86)</td>
+      <td>0.73 (0.42 to 1.27)</td>
+      <td>0.63 (0.41 to 1.00)</td>
+      <td>0.46 (0.30 to 0.74)</td>
+      <td>0.54 (0.31 to 0.89)</td>
+    </tr>
+    <tr>
+      <td>The same ratio, from measured SNR</td>
+      <td> </td>
+      <td>0.30 (0.13 to 0.62)</td>
+      <td>0.45 (0.22 to 0.84)</td>
+      <td>0.50 (0.30 to 0.72)</td>
+      <td>0.34 (0.20 to 0.51)</td>
+      <td>0.36 (0.17 to 0.65)</td>
+    </tr>
+    <tr>
+      <td>The SNR ratio, with a baseline per repeater</td>
+      <td> </td>
+      <td>0.48 (0.21 to 1.07)</td>
+      <td>0.61 (0.30 to 1.25)</td>
+      <td>0.77 (0.44 to 1.61)</td>
+      <td>0.53 (0.30 to 1.05)</td>
+      <td>0.50 (0.23 to 1.01)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/auc_and_ratio.png" alt="Two panels, one row per model. Left: within-band AUC minus distance's, with 95% intervals; Epstein-Peterson at +0.10 and delta-Bullington at +0.08 have intervals crossing zero, while Deygout at +0.11, Bullington at +0.16 and Longley-Rice at +0.15 stay above it. Right: the ratio of terrain decibels to free-space decibels, from hearing or not in blue and from measured SNR in orange; every point sits below the line at 1, the SNR estimates lowest, between 0.30 and 0.50" /></p>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li>
+    <p><strong>AUC measures how well a model ranks paths.</strong> Pick one heard pair and
+one unheard pair at random. AUC is how often the model gives the heard
+one less terrain loss, the decibels it predicts beyond free space. It
+is computed directly by making every such comparison and counting:</p>
+
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>score = 0; comparisons = 0
+for each heard pair H:
+    for each unheard pair U:
+        if terrain loss(H) &lt; terrain loss(U): score += 1    # ranked right
+        if they are equal:                     score += 0.5  # a tie, half credit
+        comparisons += 1
+AUC = score / comparisons
+</code></pre></div>    </div>
+
+    <p>A small example: two heard pairs at 5 and 20 dB of terrain loss, three
+unheard at 10, 20 and 30 dB. The 5 dB pair beats all three, 3 points.
+The 20 dB pair loses to 10, ties 20 and beats 30, 1.5 points. That is
+4.5 of 6 comparisons, an AUC of 0.75. AUC has no units. 0.5 is a coin
+flip, which is what a model with no information scores; below 0.5 the
+model ranks backward; 0.6 to 0.7 is weak, 0.8 good, and 1 means every
+heard pair had less loss than every unheard one. The code reaches the
+same count by sorting the pairs once instead of looping over every
+combination, which gives an identical answer faster.</p>
+  </li>
+  <li>
+    <p><strong>“Within distance bands” makes the comparisons only between pairs at
+similar distances</strong>, so a model gets no credit for knowing that far is
+harder than near. The counts from all six bands are added together
+before dividing, so a band with more comparisons carries more weight:</p>
+
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>score = 0; comparisons = 0
+for each band (0 to 5, 5 to 10, 10 to 20, 20 to 30, 30 to 50, 50 to 100 km):
+    for each heard pair H in the band:
+        for each unheard pair U in the same band:
+            if terrain loss(H) &lt; terrain loss(U): score += 1
+            if they are equal:                     score += 0.5
+            comparisons += 1
+within-band AUC = score / comparisons
+</code></pre></div>    </div>
+
+    <p>For distance alone, the shorter pair counts as the easier one. “Past
+30 km” is the first version, run once over every pair beyond 30 km,
+with no bands.</p>
+  </li>
+  <li>
+    <p><strong>The name comes from a curve that gives the same number.</strong> AUC is
+short for area under the ROC curve, and ROC for receiver operating
+characteristic, a term from World War II radar, where an operator set a
+detection threshold and traded missed aircraft against false alarms.
+Here the threshold is a terrain loss, and every pair below it is called
+“heard”.
+Two shares follow, the heard pairs called heard (hits) and the unheard
+pairs called heard (false alarms). Sliding the threshold from below
+the lowest loss to above the highest traces a curve from (0, 0), nothing called heard, to (1, 1),
+everything called heard, with false alarms across and hits up. A model
+with no information climbs the diagonal and encloses half the square,
+0.5. A perfect one reaches every hit before its first false alarm and
+encloses the whole square, 1. The area under the curve always equals
+the share of comparisons won, so the curve is a picture of the count,
+not a separate step in the computation.</p>
+
+    <p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/roc_past_30km.png" alt="Two ROC curves for the 3,643 pairs beyond 30 km, 15 heard and 3,628 not, false alarms across and hits up, each with the area beneath it shaded and a dashed diagonal marking no information at 0.50. Left, distance alone in blue: a staircase a little above the diagonal, with dots at 40, 50, 60 and 80 km; at 50 km it calls 7 of the 15 heard pairs heard and 27% of the unheard pairs; AUC 0.68. Right, Bullington in orange: a staircase that climbs steeply near the left edge, with dots at 20, 30, 40 and 50 dB of terrain loss; at 20 dB it calls 8 of the 15 heard pairs heard and 6% of the unheard; AUC 0.85" /></p>
+
+    <p>The figure draws the curve for the top table’s “past 30 km” row, from
+the published pair file, so the shaded areas are the 0.68 and 0.85 in
+that row. Each dot is one threshold. Calling every pair within 50 km
+heard catches 7 of the 15 heard pairs at the cost of 27% of the unheard
+ones; calling every pair with 20 dB or less of Bullington terrain loss
+catches 8 of the 15 at a cost of 6%. Each step up is one heard pair and
+each step across is a run of unheard pairs. A curve hugging the left
+edge and then the top, like Bullington’s, wins most comparisons; one
+closer to the diagonal, like distance’s, wins fewer.
+Within-band AUC pools six such counts, so it has no single curve.</p>
+  </li>
+  <li><strong>“Beyond distance” subtracts distance’s AUC from the model’s</strong>, computed
+on the same resampled stations each time, so the two estimates’ shared
+noise cancels. Above 0 means the model ranks better than distance.</li>
+  <li>
+    <p><strong>The numbers in parentheses are 95% bootstrap percentile intervals.</strong>
+A bootstrap estimates how much a result would move if a different set
+of receiving stations had happened to be listening, using only the
+stations in hand. It draws 72 stations at random from the 72, with
+replacement, so some are drawn twice or three times and others not at
+all. It keeps every pair belonging to each drawn station and computes
+the estimate again. Repeated 1,000 times, that gives 1,000 estimates,
+and the interval runs from the 2.5th to the 97.5th percentile of them:</p>
+
+    <pre><code class="language-mermaid">flowchart LR
+  A["72 receiving stations,&lt;br/&gt;each with all its pairs"] --&gt; B["Draw 72 stations&lt;br/&gt;at random, with replacement"]
+  B --&gt; C["Keep every pair of&lt;br/&gt;every drawn station;&lt;br/&gt;a station drawn twice&lt;br/&gt;counts twice"]
+  C --&gt; D["Compute the estimate&lt;br/&gt;again, e.g. AUC&lt;br/&gt;minus distance's"]
+  D --&gt; E{"1,000 draws&lt;br/&gt;done?"}
+  E -- no --&gt; B
+  E -- yes --&gt; F["Sort the 1,000 estimates;&lt;br/&gt;the interval is the 25th&lt;br/&gt;to the 975th"]
+</code></pre>
+
+    <p>AUC uses 1,000 draws; the slower fits later on use 200 or 300, listed
+in the appendix, and the interval is taken the same way. Whole
+stations are drawn, not single pairs, because pairs at one
+station share its antenna, its noise and its surroundings. Drawing
+pairs one at a time would treat 4,733 pairs as independent and give
+intervals far too narrow. Read the intervals as the range of values
+this data supports under that resampling. They do not cover errors the
+resampling cannot see, such as wrong positions, heights or terrain
+data. An interval that crosses 0 on a difference means this data cannot
+show the difference is real.</p>
+  </li>
+  <li>
+    <p><strong>The third row also resamples the repeaters</strong>, which are a sample from
+a larger network too. Every interval there crosses 0, Bullington’s only
+just. Stations and repeaters are drawn independently, and each pair
+counts as often as both its ends were drawn:</p>
+
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>repeat 1,000 times:
+    n_station[s]  = times station s came up in 72 draws from the 72 stations
+    n_repeater[r] = times repeater r came up in 494 draws from the 494 repeaters
+    weight of pair (s, r) = n_station[s] * n_repeater[r]
+    estimate = the statistic over all pairs, each counted with its weight
+interval = 2.5th and 97.5th percentiles of the 1,000 estimates
+</code></pre></div>    </div>
+  </li>
+  <li><strong>The last three rows are ratios, and 1 is correct.</strong> Below 1, the model
+charges more decibels for terrain than the receivers notice. One ratio
+comes from whether a pair was heard, the other from measured
+signal-to-noise ratios, with unheard pairs counted as below the decoding
+limit. The last row gives each repeater its own baseline in place of
+each receiving station’s, which takes out its unknown transmit power,
+antenna and height.</li>
+</ul>
+
+<p><strong>The two results.</strong></p>
+
+<ul>
+  <li><strong>Ranking.</strong> Every model adds information to a smooth curve of distance.
+Bullington and Longley-Rice are the strongest and most consistent:
+they beat distance within bands, beat Epstein-Peterson, and beat one
+fixed offset on regions held out of the fit. How much they beat
+distance by depends on which repeaters happen to be in the sample.</li>
+  <li><strong>Calibration.</strong> Every estimate puts each model’s terrain decibels below
+real decibels, at 0.3 to 0.8 of face value. With each repeater’s unknown
+transmitter taken out, every interval reaches 1, so no single model’s
+overcharge is established. Separately, the receiving
+stations fall about 50 dB short of the assumed budget, on clear paths as
+much as blocked ones, in measured SNR as well as in what they decode.
+Fitted heights, installation losses, two tree terms and the stations’
+own noise reports do not apportion it. Indoor and rooftop
+installations, modeled with ITU-R methods, cover its size only if the
+repeaters are low too.</li>
+</ul>
+
+<h2 id="where-this-started">Where this started</h2>
+
+<p>My <a href="/hamradio/articles/2m-hill-pop-williamsport/">Williamsport hill-pop article</a>
+predicted which of the W3YA repeater’s receivers heard my 5 W handheld,
+using Epstein-Peterson and Deygout over terrain data. The contact itself
+happened. The prediction of which receiver heard it was never checked
+against anything, and I had no way to check the methods themselves.</p>
+
+<p>Checking them needs many paths with known endpoints, across this kind of
+terrain, each reported as heard or not. 2 m repeater users do not publish
+that. MeshCore networks do, at 915 MHz.</p>
+
+<h2 id="the-data-meshcore-observers">The data: MeshCore observers</h2>
+
+<p>MeshCore is a LoRa mesh system. Its repeaters are small fixed stations
+running well under a watt into a vertical antenna, and most advertise their
+own position. Some stations run as <strong>observers</strong>, which upload every packet
+they decode, with its signal-to-noise ratio and received power, to
+LetsMesh, a public analyzer.</p>
+
+<p><strong>What “heard” means here.</strong> An observer’s page lists the repeaters whose
+own advertisements it decoded with no relay in between, each identified by
+its full public key, not by a short routing prefix. A pair is heard if that
+list includes the repeater at least once during the observer’s listening
+window. It is a record of decoded packets, so it depends on how often the
+repeater transmitted, on collisions with other traffic and on the
+observer’s uptime, as well as on the radio path.</p>
+
+<ul>
+  <li><strong>Source.</strong> 100 observer and node pages from the LetsMesh analyzer, saved
+by hand from a browser on 2026-12-12. They cover every observer with a
+page in 16 regions, from Pittsburgh and Cleveland to Philadelphia,
+Washington, Albany and Buffalo, and run November 12 to December 12.</li>
+  <li><strong>Season.</strong> That is leaf-off. Deciduous trees have dropped their leaves;
+conifers have not.</li>
+  <li><strong>Observers.</strong> The 72 observers on the common US setting whose neighbor
+lists span at least three days. The setting is 910.525 MHz, 62.5 kHz
+bandwidth and spreading factor 7, and every model runs at 910.525 MHz.
+The “915 MHz” in the title is the band’s name.</li>
+  <li>
+    <p><strong>Philadelphia’s stations are not in the data.</strong> A LoRa receiver decodes
+only its own bandwidth and spreading factor, and Philadelphia’s mesh
+network runs on different settings: 113 of the 115 active repeaters
+within 40 km of the city use 500 kHz bandwidth and spreading factor 10,
+on 910.525 or 919.5 MHz. Every Philadelphia-area observer whose setting
+is listed is on one of those. A pair across the two settings is never
+heard whatever the terrain, so counting it would charge a settings
+mismatch to the models. Only observers and repeaters on the common
+setting are used. The Philadelphia pages were saved with the rest and
+left out by that rule.
+<a href="/hamradio/articles/mesh-philadelphia-virginia-2026-12/">Why central Pennsylvania’s MeshCore repeaters reach northern Virginia and not Philadelphia</a>
+covers the split in detail.</p>
+  </li>
+  <li><strong>Listening windows.</strong> A page lists at most 500 neighbor reports. 36 of
+the 72 observers reached that cap, so their lists cover a shorter span,
+median 17 days against 30 for the rest. Each observer’s window here is
+the span its list covers; the median is 21 days.</li>
+  <li><strong>Candidates.</strong> Every repeater on the same setting within 100 km of an
+observer that the data shows alive: heard by any observer, relayed in any
+path, or advertising during the month. A dead map entry is never heard
+and would count against every model unfairly.</li>
+  <li><strong>Were the unheard repeaters transmitting?</strong> For 4,142 of the
+4,586 unheard pairs, the repeater shows activity inside that observer’s
+own listening window.</li>
+  <li><strong>Result per pair.</strong> Heard directly, or not: 147 heard of 4,733, after
+the filter in the next section removed 65.</li>
+</ul>
+
+<p>How the pairs were built, start to finish:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["100 LetsMesh observer and node pages,&lt;br/&gt;saved 2026-12-12"] --&gt; B["Keep observers on the common setting,&lt;br/&gt;910.525 MHz, 62.5 kHz, SF7,&lt;br/&gt;with a posted position and a neighbor list&lt;br/&gt;spanning 3 days or more: 75 observers"]
+  B --&gt; C["Pair each with every repeater on the same setting&lt;br/&gt;on the public map within 100 km:&lt;br/&gt;9,857 pairs"]
+  C --&gt; D["Keep repeaters the data shows alive:&lt;br/&gt;heard by any observer, relayed in any path,&lt;br/&gt;or advertising during the month"]
+  D --&gt; E["4,798 pairs, 72 observers, 494 repeaters;&lt;br/&gt;212 heard, 4,586 not heard"]
+  E --&gt; F["Drop heard pairs whose every report is&lt;br/&gt;more than 3 dB above free space:&lt;br/&gt;65 dropped, not counted as unheard"]
+  F --&gt; G["4,733 pairs: 147 heard, 4,586 not heard"]
+</code></pre>
+
+<p>Three of the 75 observers drop out at the alive step because none of
+the repeaters near them shows any sign of life in the data.</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/presets_map.png" alt="Map of Pennsylvania, Maryland, northern Virginia, New Jersey and New York City with MeshCore repeaters as dots colored by radio setting, from the public map on 2026-12-11. 932 blue dots on 910.525 MHz, 62.5 kHz, SF7 cover central and western Pennsylvania, Maryland, northern Virginia and New York City. 146 orange dots on 910.525 MHz, 500 kHz, SF10 cluster from Allentown to Trenton and north of Philadelphia, and 81 red dots on 919.5 MHz, 500 kHz, SF10 sit in Philadelphia. Dashed circles mark State College, northern Virginia, Philadelphia and New York City." /></p>
+
+<p>Repeaters on the public map with an advert in the 20 days before
+2026-12-11, within 350 km of State College, colored by radio setting.
+Positions are rounded to about 1 km.</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/study_map.png" alt="Shaded-relief map from Lake Erie to Albany and south to Washington. Black triangles mark 72 receiving stations and small white circles mark repeaters, clustered around Cleveland and Akron, Pittsburgh, State College and Harrisburg, the Washington and Baltimore area, Buffalo, Syracuse and Albany. Faint white lines join each station to every candidate repeater within 100 km; blue lines mark the 147 pairs heard directly, most of them short" /></p>
+
+<p><a href="/hamradio/assets/terrain_models_915mhz_2026-12_map.html" target="_blank">Open the interactive map</a>.
+It has layers for shaded relief, tree canopy, heard and unheard pairs and
+the dropped reports. Hovering over any pair shows its distance and the
+five models’ losses for it. Station positions on it are rounded to about
+1 km, since many receiving stations are likely homes.</p>
+
+<p><strong>Every prediction assumes both antennas are 33 ft (10 m) above ground.</strong>
+That is an assumed mast height, not the 10 m band. No station publishes
+its antenna height, and many observers are indoors or low. Finding 6 fits
+heights from the data instead.</p>
+
+<p>The stations are also assumed to share one link budget: 22 dBm into a
+3 dBi antenna, 1 dB of cable at each end. Those are typical values for
+this hardware, not measurements of any station.</p>
+
+<h2 id="reports-that-were-not-radio-paths">Reports that were not radio paths</h2>
+
+<p>A heard report says nothing about the path between two posted positions if
+the signal did not travel that path. <strong>65 of the 212 heard pairs had every
+report more than 3 dB stronger than free space allows for the posted
+positions</strong> under the assumed link budget. Terrain and trees only remove
+signal, so these reports are inconsistent with a direct path between those
+positions. Relaying and misplaced stations are the likely causes. A
+stronger transmitter, a bigger antenna or a receiver that reads high could
+also do it, which is why the filter is tested at wider tolerances below.</p>
+
+<p>The clearest case is one observer near Cleveland:</p>
+
+<ul>
+  <li><strong>The cluster to the southeast.</strong> It reported a cluster of repeaters 75
+to 99 km away at −12 dBm received power and +11 to +12 dB SNR. Free
+space alone puts a real 85 km path near −104 dBm, 92 dB weaker.</li>
+  <li><strong>The distant ones.</strong> The same observer reported repeaters in West
+Virginia, Virginia and Maryland’s Eastern Shore, up to 690 km away, at
+the same −12 dBm.</li>
+  <li><strong>What that points to.</strong> One strong, constant signal from many distant
+origins is a transmitter beside the receiver re-sending packets it
+received another way, most likely over the internet, as if they came
+directly.</li>
+</ul>
+
+<p>The filter drops a heard pair only when every one of its reports is above
+the ceiling, and it does not count those pairs as unheard. It uses the
+reported received power and the free-space loss, not any model under test,
+and applies the same way to all of them:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for each heard pair (station, repeater):
+    ceiling = 22 dBm + 3 dBi + 3 dBi - 1 dB - 1 dB - free-space loss(posted distance)
+    above   = [report.received_power &gt; ceiling + 3 dB  for each report of the pair]
+    if every entry of above is true:
+        drop the pair       # neither heard nor unheard; it leaves the test
+    else:
+        keep it as heard
+</code></pre></div></div>
+
+<p>The ceiling is the strongest signal the assumed hardware could deliver
+over the posted distance with nothing in the way. 39 of the 65 were in the Cleveland
+region; before the filter, Cleveland’s receivers heard distant repeaters
+more often than near ones.</p>
+
+<p>Most of the dropped pairs are far above the ceiling, not near it: 49 of
+the 65 are more than 15 dB above it. Received power is the least
+trustworthy number in these reports, since two receivers 20 m apart
+disagree on it by 24 dB, so the filter was rerun at wider tolerances and
+in other forms, and the whole ranking test repeated under each.</p>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each row is one version of the filter</strong>, and the ranking test is run
+again from scratch under it.</li>
+  <li><strong>“Heard pairs kept”</strong> counts the heard pairs that survive, out of 212
+before any filter. The unheard pairs are the same 4,586 in every row.</li>
+  <li><strong>The tolerance</strong> is how far above the free-space ceiling a report must
+be to count against its pair. A wider tolerance, +6 to +15 dB, flags
+fewer reports, so it drops fewer pairs and keeps more.</li>
+  <li><strong>“Every report”</strong> drops a pair only when all its reports are above the
+tolerance. <strong>“Any report”</strong> drops it when even one is, which is
+stricter and keeps fewer.</li>
+  <li><strong>“Cleveland region only”</strong> applies the filter in that region and keeps
+every heard pair elsewhere. The last row applies the usual filter and
+also removes the one Cleveland station that re-sent distant packets.</li>
+  <li><strong>Each model cell is the same statistic as the top table’s second
+row</strong>, the model’s within-band AUC minus distance’s, with its bootstrap
+interval. AUC has no units; these cells are not decibels. Above 0 means
+the model ranks paths of similar length better than distance does, and
+an interval that stays above 0 means that advantage survives this
+version of the filter.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Filter (dB above the free-space ceiling)</th>
+      <th>Heard pairs kept</th>
+      <th>Epstein-Peterson</th>
+      <th>Deygout</th>
+      <th>Bullington</th>
+      <th>Longley-Rice</th>
+      <th>Delta-Bullington</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>None</td>
+      <td>212</td>
+      <td>+0.16 (−0.02 to +0.29)</td>
+      <td>+0.18 (+0.05 to +0.28)</td>
+      <td>+0.24 (+0.10 to +0.33)</td>
+      <td>+0.23 (+0.08 to +0.33)</td>
+      <td>+0.03 (−0.04 to +0.19)</td>
+    </tr>
+    <tr>
+      <td>Every report above +3 dB (used here)</td>
+      <td>147</td>
+      <td>+0.10 (−0.03 to +0.21)</td>
+      <td>+0.11 (+0.01 to +0.22)</td>
+      <td>+0.16 (+0.05 to +0.25)</td>
+      <td>+0.15 (+0.04 to +0.24)</td>
+      <td>+0.08 (−0.04 to +0.21)</td>
+    </tr>
+    <tr>
+      <td>Every report above +6 dB</td>
+      <td>149</td>
+      <td>+0.11 (+0.02 to +0.21)</td>
+      <td>+0.11 (+0.02 to +0.22)</td>
+      <td>+0.17 (+0.08 to +0.25)</td>
+      <td>+0.15 (+0.06 to +0.24)</td>
+      <td>+0.08 (−0.02 to +0.21)</td>
+    </tr>
+    <tr>
+      <td>Every report above +10 dB</td>
+      <td>159</td>
+      <td>+0.13 (+0.05 to +0.23)</td>
+      <td>+0.13 (+0.05 to +0.25)</td>
+      <td>+0.18 (+0.11 to +0.27)</td>
+      <td>+0.17 (+0.10 to +0.26)</td>
+      <td>+0.07 (−0.04 to +0.23)</td>
+    </tr>
+    <tr>
+      <td>Every report above +15 dB</td>
+      <td>163</td>
+      <td>+0.13 (+0.05 to +0.22)</td>
+      <td>+0.12 (+0.05 to +0.24)</td>
+      <td>+0.18 (+0.11 to +0.26)</td>
+      <td>+0.16 (+0.10 to +0.25)</td>
+      <td>+0.07 (−0.04 to +0.23)</td>
+    </tr>
+    <tr>
+      <td>Any report above +3 dB (stricter)</td>
+      <td>120</td>
+      <td>+0.20 (+0.07 to +0.32)</td>
+      <td>+0.23 (+0.12 to +0.33)</td>
+      <td>+0.23 (+0.12 to +0.33)</td>
+      <td>+0.23 (+0.11 to +0.34)</td>
+      <td>+0.24 (+0.12 to +0.34)</td>
+    </tr>
+    <tr>
+      <td>Every report above +3 dB, Cleveland region only</td>
+      <td>173</td>
+      <td>+0.10 (−0.02 to +0.20)</td>
+      <td>+0.11 (+0.01 to +0.21)</td>
+      <td>+0.15 (+0.05 to +0.24)</td>
+      <td>+0.14 (+0.04 to +0.23)</td>
+      <td>+0.08 (−0.04 to +0.20)</td>
+    </tr>
+    <tr>
+      <td>Used here, and the Cleveland relay station removed</td>
+      <td>138</td>
+      <td>+0.08 (−0.04 to +0.23)</td>
+      <td>+0.12 (−0.00 to +0.26)</td>
+      <td>+0.14 (+0.04 to +0.26)</td>
+      <td>+0.13 (+0.02 to +0.26)</td>
+      <td>+0.10 (−0.04 to +0.25)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Model columns: within-band AUC minus distance’s, which has no units.
+Above 0, the model ranks paths of similar length better than distance.</p>
+
+<p>Bullington and Longley-Rice beat distance under every filter. Deygout
+does under all but the last row, where its interval reaches zero.
+Epstein-Peterson does once the tolerance widens to 6 dB, and
+delta-Bullington only under the stricter filter. A relayed report that is
+not above the ceiling cannot be caught this way, so some may remain.</p>
+
+<h2 id="a-short-primer-on-path-loss">A short primer on path loss</h2>
+
+<p>A radio link works when the signal arriving at the receiver is stronger
+than the weakest signal the receiver can decode. Everything between the
+two antennas is <strong>path loss</strong>, counted in decibels (dB).</p>
+
+<ul>
+  <li><strong>Decibels add.</strong> Every 3 dB halves the power, 10 dB cuts it to a tenth,
+and 20 dB to a hundredth. A 30 dB loss leaves one thousandth of the
+signal, and 50 dB one hundred-thousandth.</li>
+  <li><strong>The receiver’s limit.</strong> Thermal noise in a 62.5 kHz channel is
+−126 dBm. A receiver adds its own noise, about 6 dB here, so a quiet
+receiver’s noise floor is −120 dBm. LoRa at spreading factor 7 decodes
+down to 7.5 dB below that floor, so the weakest decodable signal is
+about −127.5 dBm. A noisier location raises the floor, and the limit
+rises with it.</li>
+  <li><strong>The budget.</strong> 22 dBm into a 3 dBi antenna, 1 dB of cable at each end
+and a −127.5 dBm limit leave 153.5 dB of path loss a link can absorb and
+still work. Whatever is left over is the <strong>margin</strong>: positive means the
+model expects the link to work, negative means it does not.</li>
+</ul>
+
+<h3 id="free-space-loss">Free-space loss</h3>
+
+<p>Even with nothing in the way, a signal spreads out as it travels, and the
+receiving antenna catches a smaller share of it. That is <strong>free-space
+loss</strong>. It rises 6 dB every time the distance doubles, and it is higher at
+higher frequencies. At 915 MHz:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Distance</th>
+      <th>Free-space loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1 km</td>
+      <td>92 dB</td>
+    </tr>
+    <tr>
+      <td>10 km</td>
+      <td>112 dB</td>
+    </tr>
+    <tr>
+      <td>20 km</td>
+      <td>118 dB</td>
+    </tr>
+    <tr>
+      <td>50 km</td>
+      <td>126 dB</td>
+    </tr>
+    <tr>
+      <td>100 km</td>
+      <td>132 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Each value is free-space loss in dB: how much weaker the signal arrives,
+over that distance, with nothing in the way. Bigger means weaker. Against
+the 153.5 dB budget below, every dB of loss is one dB less margin.
+Doubling the distance adds 6 dB, and ten times the distance adds 20 dB.</p>
+
+<p>On free-space loss alone, a 153.5 dB budget reaches about 1,200 km. Real
+links at these power levels reach tens of kilometers. The difference is
+the earth’s curvature, terrain, trees and installation. Over smooth earth,
+two antennas 33 ft (10 m) up lose sight of each other at about 26 km.</p>
+
+<h3 id="the-fresnel-zone-and-what-a-ridge-costs">The Fresnel zone, and what a ridge costs</h3>
+
+<p>A radio path is not a thin line. Most of the energy travels through an
+ellipse around the straight line between the antennas, the <strong>first Fresnel
+zone</strong>. At 915 MHz on a 20 km path it reaches 41 m (135 ft) out from the
+line at mid-path; at 146 MHz it reaches 101 m (330 ft). Terrain that
+pokes into that ellipse costs signal even when the two antennas can see
+each other, so a path can have line of sight and still lose signal to
+terrain.</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/primer_fresnel_knife_edge.png" alt="Left: a 20 km path drawn as a straight blue line with an orange ellipse around it, the first Fresnel zone, reaching 41 m from the line at mid-path; a gray ridge rises into the lower half of the ellipse. Right: knife-edge loss against the Fresnel parameter v, flat at 0 dB with the ridge well below the path, 6 dB where the ridge just touches the path, and climbing past 20 dB as the ridge rises above it" /></p>
+
+<p>The right panel is the basic building block of every method below: one
+isolated, infinitely sharp ridge, a <strong>knife edge</strong>. Its loss depends on one
+number, the Fresnel parameter <em>v</em>, which measures how far the ridge reaches
+into or above the path, scaled by the size of the Fresnel zone at that
+point.</p>
+
+<ul>
+  <li>A ridge well below the path costs nothing.</li>
+  <li>A ridge that just touches the straight line costs 6 dB.</li>
+  <li>A ridge above the line costs more the higher it reaches, 20 dB by about
+<em>v</em> = 2.2.</li>
+</ul>
+
+<p>Real ridges are rounded, wide and wooded, and they come in groups. The
+methods below differ in how they reduce that to knife edges.</p>
+
+<p>Two more effects enter every prediction:</p>
+
+<ul>
+  <li><strong>The earth’s curvature.</strong> Over long paths the ground in the middle
+bulges up into the path. The models use the standard allowance for the
+atmosphere bending signals slightly downward, an earth 4/3 its real
+size.</li>
+  <li><strong>Antenna height.</strong> Raising an antenna lifts the whole path away from
+the ground near it. Every prediction here uses the assumed 33 ft (10 m)
+at both ends.</li>
+</ul>
+
+<h3 id="trees">Trees</h3>
+
+<p>At 915 MHz, leaves, branches and trunks absorb and scatter far more signal
+than they do at 146 MHz. A widely used rule of thumb, Weissberger’s
+formula, puts 100 m of continuous forest at about 19 dB at 915 MHz. It
+describes a signal passing through forest. A path that diffracts over the
+treetops, or leaves the canopy close to a high antenna, loses much less, so
+the formula only applies once something says how much forest the signal
+crosses. That depends on antenna height, canopy height and the
+path’s angle, and none of those is known for these stations.</p>
+
+<h2 id="how-each-model-handles-terrain">How each model handles terrain</h2>
+
+<p>Real paths cross many ridges, not one knife edge. All five models run on
+the same terrain profiles, sampled every 60 m along the great circle from
+AWS Terrain Tiles at about 58 m per pixel. Those tiles are bare-earth
+elevation, without trees or buildings. With both antennas at the assumed
+33 ft (10 m), 90.9% of the 4,733 paths have the terrain itself, with the
+earth’s bulge, rising above the straight line between the antennas. So the
+terrain term matters on nearly every prediction.</p>
+
+<p>Two terms recur. <strong>Terrain loss</strong> is everything a model charges beyond
+free space. <strong>Ridge loss</strong> is the part a knife-edge method charges at a
+particular ridge.</p>
+
+<ul>
+  <li><strong>Epstein-Peterson</strong> stretches a taut string from antenna to antenna over
+the terrain. Each corner of the string is a ridge, judged as a knife edge
+against its two neighboring corners, and the losses add. It charges only
+terrain that reaches the string, so its loss jumps from 0 to 6 dB at the
+moment a ridge first touches the line.</li>
+  <li><strong>Deygout</strong> finds the single worst ridge against the straight path,
+charges it, then repeats on each side of that ridge, two levels deep
+here. Lesser ridges are judged against the line to the worst one rather
+than to the far antenna. It charges terrain inside the Fresnel zone even
+when the line clears it. This implementation skips terrain within 1 km
+of each end of every segment it searches, so it charges nothing on a
+path under 2 km.</li>
+  <li><strong>Bullington</strong> replaces all the terrain with one imaginary ridge, where
+the steepest line up from each antenna over the terrain meets the other.
+On a clear path it uses the terrain point reaching furthest into the
+Fresnel zone instead. Either way it adds ITU-R P.526’s empirical
+correction, which grows with that ridge’s loss and levels off near
+10 dB, plus 0.02 dB per km of path. The appendix gives the equation.</li>
+  <li><strong>Longley-Rice</strong>, NTIA’s Irregular Terrain Model, is a different kind of
+model, not another knife-edge method. It was fitted to thousands of
+measurements over irregular US terrain. It blends smooth-earth and
+knife-edge diffraction according to the path’s roughness, horizons and
+distance, and adds atmospheric scatter on long paths. Its figure here is
+the median prediction for average ground in a continental temperate
+climate; the appendix lists every setting.</li>
+  <li><strong>Delta-Bullington</strong>, from ITU-R Recommendation P.526, is the ITU’s
+current general method. It computes Bullington’s corrected ridge twice,
+once over the real terrain and once over a smooth earth fitted to it, and
+adds a full spherical-earth diffraction calculation for the smooth part.</li>
+</ul>
+
+<p>So the comparison is between three knife-edge constructions and two fuller
+methods, not five versions of one calculation.</p>
+
+<h3 id="the-five-methods-step-by-step">The five methods, step by step</h3>
+
+<p>Every method starts from the same profile: terrain height \(g_i\) at
+distance \(d_i\) along a path of length \(D\), raised by the earth’s bulge
+\(b_i = d_i (D - d_i) / (2kR)\), with \(R\) the earth’s radius and
+\(k = 4/3\). The antennas sit 10 m above the ground at each end. Every
+result is in dB of <strong>path loss beyond free space</strong>.</p>
+
+<p>Three of them reduce terrain to knife edges, so they share one building
+block. For a point \(h\) meters above the line joining its two
+neighbors, \(d_1\) and \(d_2\) meters from them, at wavelength
+\(\lambda\) (0.33 m here):</p>
+
+\[v = h \sqrt{\frac{2}{\lambda} \left( \frac{1}{d_1} + \frac{1}{d_2} \right)}\]
+
+\[J(v) = 6.9 + 20 \log_{10}\left( \sqrt{(v - 0.1)^2 + 1} + v - 0.1 \right) \text{ dB for } v &gt; -0.78\text{, else } 0\]
+
+<p>\(h\) is negative when the point sits below the line, which is how a
+clear path can still lose signal to terrain inside the Fresnel zone.</p>
+
+<p><strong>Epstein-Peterson</strong> adds a knife edge at every corner of the taut
+string:</p>
+
+\[L_{EP} = \sum_{k} J(v_k)\]
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>string  = upper convex hull of (antenna 1, terrain plus bulge, antenna 2)
+corners = interior points of string; merge corners closer than 1 km, keeping the higher
+loss = 0
+for each corner k:
+    h  = height of corner k above the line from the corner before it to the corner after it
+    d1 = distance to the corner before;  d2 = distance to the corner after
+    loss += J(v(h, d1, d2))
+</code></pre></div></div>
+
+<p><strong>Deygout</strong> charges the worst point first, then the worst on each side
+of it:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["Whole path: antenna 1 to antenna 2"] --&gt; B["Among points more than 1 km from both ends,&lt;br/&gt;find the largest v against the straight line"]
+  B --&gt; C{"v above -0.78?"}
+  C -- no --&gt; Z["Charge nothing"]
+  C -- yes --&gt; D["Charge J(v) at that main ridge"]
+  D --&gt; E["Antenna 1 to main ridge:&lt;br/&gt;same search, charge J(v) of&lt;br/&gt;the worst point, if any"]
+  D --&gt; F["Main ridge to antenna 2:&lt;br/&gt;same search, charge J(v) of&lt;br/&gt;the worst point, if any"]
+  E --&gt; G["Total: up to three ridges added"]
+  F --&gt; G
+</code></pre>
+
+\[L_{D} = J(v_{main}) + J(v_{start\ side}) + J(v_{end\ side})\]
+
+<p><strong>Bullington</strong> builds one imaginary ridge and corrects it:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if any terrain point rises above the straight line (blocked):
+    s1 = steepest slope from antenna 1 up over any terrain point
+    s2 = steepest slope from antenna 2 up over any terrain point
+    ridge = where the line at slope s1 from antenna 1 meets the line at slope s2 from antenna 2
+    v = v(height of ridge above the straight line, its distances to each antenna)
+else (clear):
+    v = the largest v of any terrain point against the straight line
+Luc = J(v)
+loss = Luc + (1 - exp(-Luc / 6)) * (10 + 0.02 * D in km)
+</code></pre></div></div>
+
+\[L_{B} = L_{uc} + \left(1 - e^{-L_{uc}/6}\right)\left(10 + 0.02\, D_{km}\right)\]
+
+<p>The second term is ITU-R P.526’s empirical correction. It is near 0 when
+the ridge costs little and approaches 10 dB plus 0.02 dB per km as the
+ridge loss grows.</p>
+
+<p><strong>Longley-Rice</strong> has no closed form; it is a program. Its point-to-point
+mode runs roughly this way:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["Profile, antenna heights,&lt;br/&gt;frequency, ground and climate"] --&gt; B["From the profile: each antenna's&lt;br/&gt;radio horizon distance and angle,&lt;br/&gt;effective heights, and terrain&lt;br/&gt;roughness: the spread between the&lt;br/&gt;10th and 90th percentile heights"]
+  B --&gt; C{"Path length against&lt;br/&gt;the two horizons"}
+  C -- "inside both horizons" --&gt; D["Line of sight: mainly a direct&lt;br/&gt;and a ground-reflected wave,&lt;br/&gt;eased into diffraction&lt;br/&gt;near the horizon"]
+  C -- "beyond them" --&gt; E["Diffraction: a blend of&lt;br/&gt;double knife-edge over the horizons&lt;br/&gt;and smooth-earth diffraction,&lt;br/&gt;weighted by roughness"]
+  C -- "far beyond" --&gt; F["Tropospheric scatter,&lt;br/&gt;blended&lt;br/&gt;with diffraction"]
+  D --&gt; G["Median loss: 50% of time,&lt;br/&gt;locations and situations"]
+  E --&gt; G
+  F --&gt; G
+  G --&gt; H["Excess over free space"]
+</code></pre>
+
+<p>Smooth terrain pushes the diffraction blend toward the rounded-earth
+answer, and rough terrain toward the knife edges.</p>
+
+<p><strong>Delta-Bullington</strong> runs Bullington twice and adds a smooth-earth
+calculation:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["Real profile"] --&gt; B["Bullington over the&lt;br/&gt;real terrain: L_bulla"]
+  A --&gt; C["Fit a straight least-squares&lt;br/&gt;line to the terrain; antenna heights&lt;br/&gt;measured above that line"]
+  C --&gt; D["Bullington over a smooth earth,&lt;br/&gt;terrain heights zero, curvature kept,&lt;br/&gt;at those heights: L_bulls"]
+  C --&gt; E["Spherical-earth diffraction&lt;br/&gt;at those heights: L_dsph"]
+  B --&gt; F["L = L_bulla + max(L_dsph - L_bulls, 0)"]
+  D --&gt; F
+  E --&gt; F
+</code></pre>
+
+\[L_{\Delta B} = L_{bulla} + \max\left(L_{dsph} - L_{bulls},\ 0\right)\]
+
+<p>The last term adds what the smooth earth costs beyond what Bullington’s
+construction already charges for it, so curvature is not counted twice.</p>
+
+<h3 id="five-example-paths">Five example paths</h3>
+
+<p>The first three draw cleanly on a profile. In each figure below, the gray
+fill is terrain with the earth’s bulge included, the blue line is the
+straight path, and the orange dashed line is the path each method assumes,
+with its ridges and their losses marked. The table under each figure adds
+the two models that do not draw as a single construction. Every figure
+in those tables is terrain loss, dB of path loss beyond free space. A
+lower number means the model expects an easier path. One path cannot say
+which model is right; each section says whether the pair was heard, and
+the findings test the models over all 4,733 pairs. Totals are
+rounded from unrounded parts, so a column of rounded ridge losses can miss
+the total by 1 dB.</p>
+
+<h3 id="1-a-clear-path">1. A clear path</h3>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/profile_clear.png" alt="Three panels over the same 14.5 km profile. The straight path clears the terrain. Epstein-Peterson charges 0 dB; Deygout charges 4 dB and 3 dB for two low rises that sit below the straight line but inside the Fresnel zone, 8 dB in total; Bullington charges the higher of those rises, 4 dB plus a 5 dB correction, 10 dB" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Loss beyond free space</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>0 dB</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>8 dB</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>10 dB</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>5 dB</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>10 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The antennas can see each other, and the models still disagree by 10 dB.
+Deygout and Bullington charge low rises inside the Fresnel zone that do not
+touch the line; Epstein-Peterson charges only terrain that reaches it.
+This repeater was heard.</p>
+
+<h3 id="2-one-ridge-in-the-way">2. One ridge in the way</h3>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/profile_one_ridge.png" alt="Three panels over a 25.4 km profile with a rise 2 km from the observer that blocks the straight path. Epstein-Peterson charges 18 dB at that rise; Deygout charges 18 dB plus 2 dB for a second rise, 20 dB; Bullington places its equivalent ridge at the same rise and charges 18 dB plus a 10 dB correction, 28 dB" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Loss beyond free space</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>18 dB</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>20 dB</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>28 dB</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>30 dB</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>28 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>All five agree the rise near the receiving station is the obstacle. They
+disagree by 12 dB on what it costs, from Epstein-Peterson’s 18 dB to
+Longley-Rice’s 30 dB. Bullington charges the same 18 dB ridge loss as
+Epstein-Peterson and adds a 10 dB correction. This repeater was heard.</p>
+
+<h3 id="3-several-ridges">3. Several ridges</h3>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/profile_many_ridges.png" alt="Three panels over a 38.4 km profile with several ridges near the straight path. Epstein-Peterson charges four corners of 6, 9, 6 and 9 dB, 31 dB; Deygout charges a main ridge at 11 km for 13 dB and two lesser ones, 28 dB; Bullington builds one high imaginary ridge at 22 km and charges 18 dB plus a 10 dB correction, 28 dB" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Loss beyond free space</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>31 dB</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>28 dB</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>28 dB</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>38 dB</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>30 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Of the heard pairs 20 to 50 km long with three or more ridges, this is
+the one where the five models spread furthest apart. Bullington’s single
+imaginary ridge sits over a valley, at the point where the two steepest
+lines meet. This repeater was heard.</p>
+
+<h3 id="4-a-long-path">4. A long path</h3>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/profile_long.png" alt="Three panels over an 86.8 km profile. Epstein-Peterson charges ridges at 15 and 54 km, 17 and 13 dB, 30 dB in total; Deygout charges the same two plus a small rise near the observer, 34 dB; Bullington builds one imaginary ridge at 26 km and charges 22 dB plus an 11 dB correction, 33 dB" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Loss beyond free space</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>30 dB</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>34 dB</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>33 dB</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>43 dB</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>39 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>87 km is near the far end of what was heard. Free space alone costs 130 dB
+here, and the terrain models add 30 to 43 dB, so every model puts this path
+7 to 20 dB beyond the 153.5 dB budget. It was heard anyway. That means at
+least one assumption is wrong for this pair: the antenna heights, the
+transmit power or antenna gains, the terrain loss, the receiver’s limit,
+an atmospheric boost, or the report itself, which may be a relay that read
+below the free-space ceiling. One pair cannot say which.</p>
+
+<h3 id="5-a-close-repeater-behind-a-ridge">5. A close repeater behind a ridge</h3>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/profile_blocked_close.png" alt="Three panels over a 9.3 km profile from an observer at 725 ft toward a repeater on a ridge at 2,433 ft; a ridge 1.6 km from the observer rises far above the straight path. Epstein-Peterson and Deygout both charge 37 dB at that ridge; Bullington charges 37 dB plus a 10 dB correction, 47 dB" /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Loss beyond free space</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>37 dB</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>37 dB</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>47 dB</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>80 dB</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>47 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>A ridge less than a mile from the receiving station hides a repeater 9 km
+away. This pair was never heard, which every model predicts. Longley-Rice
+charges 80 dB, about twice what the knife-edge methods do.</p>
+
+<h3 id="how-far-apart-the-models-land">How far apart the models land</h3>
+
+<p>Each example on a map and in profile, numbered as in the sections above.
+The map shows where the path runs through the ridges; the profile shows
+what the models see along it, with the straight path and its first
+Fresnel zone:</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/example_paths.png" alt="Five rows, one per example path, each a shaded-relief map beside an elevation profile. 1: a 14.5 km heard path running north over gentle terrain; the straight path clears the ground, but low rises sit inside the lower half of the Fresnel zone; models 0 to 10 dB. 2: a 25.4 km heard path running east-southeast; a rise about 2 km from the receiving station pokes above the straight path, and the repeater sits on a hill at the far end; 18 to 30 dB. 3: a 38.4 km heard path running south across a plateau cut by valleys; several ridges rise above a nearly level straight path; 28 to 38 dB. 4: an 86.8 km heard path running southwest along the ridges; many ridges rise above the straight path for most of its length; 30 to 43 dB. 5: a 9.3 km unheard path, shown dashed, crossing two sharp parallel ridges toward a repeater high on a third; the first ridge, 1.6 km from the receiving station, rises far above the straight path; 37 to 80 dB" /></p>
+
+<p>Every number in the table below is terrain loss, the dB of path loss a
+model adds on top of free-space loss for that path. “Spread” is the
+highest minus the lowest, the disagreement among the five models on one
+path. A small spread means the models agree on what the terrain costs; a
+large one means the choice of model alone moves the prediction by that
+many dB. Spread is not an error, and the lowest is not the best: which
+model is right is what the findings test.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Example</th>
+      <th>Lowest</th>
+      <th>Highest</th>
+      <th>Spread</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1. Clear path</td>
+      <td>0 dB (Epstein-Peterson)</td>
+      <td>10 dB (Bullington, delta-Bullington)</td>
+      <td>10 dB</td>
+    </tr>
+    <tr>
+      <td>2. One ridge</td>
+      <td>18 dB (Epstein-Peterson)</td>
+      <td>30 dB (Longley-Rice)</td>
+      <td>12 dB</td>
+    </tr>
+    <tr>
+      <td>3. Several ridges</td>
+      <td>28 dB (Deygout, Bullington)</td>
+      <td>38 dB (Longley-Rice)</td>
+      <td>10 dB</td>
+    </tr>
+    <tr>
+      <td>4. Long path</td>
+      <td>30 dB (Epstein-Peterson)</td>
+      <td>43 dB (Longley-Rice)</td>
+      <td>13 dB</td>
+    </tr>
+    <tr>
+      <td>5. Close, behind a ridge</td>
+      <td>37 dB (Epstein-Peterson, Deygout)</td>
+      <td>80 dB (Longley-Rice)</td>
+      <td>43 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The five example paths were picked by fixed rules, not by eye. “Ridges”
+counts the corners of the Epstein-Peterson string with <em>v</em> above −0.78,
+where a knife edge starts to cost signal, and exact ties go to the first
+pair in the data:</p>
+
+<ol>
+  <li>the heard line-of-sight pair nearest 15 km;</li>
+  <li>the heard, terrain-blocked one-ridge pair nearest 20 km, with Deygout
+between 10 and 25 dB;</li>
+  <li>the heard 20 to 50 km pair with three or more ridges where the models
+spread furthest;</li>
+  <li>the heard, terrain-blocked pair past 40 km with the median Deygout
+loss;</li>
+  <li>the unheard pair under 10 km with the median Deygout loss above 30 dB.</li>
+</ol>
+
+<p>As code, over the 4,733 pairs after the filter:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>spread(p) = max of the five model losses for p - min of them
+
+1 clear         = heard, line of sight;                 nearest to 15 km
+2 one ridge     = heard, blocked, 1 ridge, Deygout 10 to 25 dB; nearest to 20 km
+3 several       = heard, 3+ ridges, 20 to 50 km;        largest spread
+4 long          = heard, blocked, over 40 km;           Deygout loss nearest the group's median
+5 close, behind = not heard, under 10 km, Deygout over 30 dB; Deygout loss nearest the group's median
+</code></pre></div></div>
+
+<p>The map ends are rounded to about 1 km, like the interactive map; the
+profiles use the posted positions, as the models did.</p>
+
+<h2 id="limits-that-apply-before-any-result">Limits that apply before any result</h2>
+
+<ul>
+  <li><strong>Only detection is observed directly.</strong> A pair is heard or not. Heard
+pairs carry received power and SNR; unheard pairs carry nothing.
+Findings 1 and 3 use both, through a model built for that kind of data.</li>
+  <li><strong>“Heard” is a packet record, not a signal measurement.</strong> It depends on
+how often a repeater transmits, on collisions and on observer uptime.
+Findings 2 and 3 test repeater activity directly.</li>
+  <li><strong>The repeaters are a sample.</strong> Many stations hear the same repeaters,
+so the pairs are not 4,733 independent trials. Resampling stations
+keeps each station’s pairs together; resampling repeaters as well widens
+every interval on ranking against distance enough to cross zero.</li>
+  <li><strong>One antenna height and one budget for everyone.</strong> A fixed loss per
+station is absorbed by the tests below. Terrain near a low antenna that a
+33 ft model does not see is not. Neither is an antenna that favors some
+directions, a nearby building on one side, or noise from one direction.
+Those can make one bearing look better than another for reasons the
+terrain does not explain.</li>
+  <li><strong>Positions are self-reported</strong>, and the filter above catches only the
+misplaced stations that read above free space.</li>
+  <li><strong>The terrain data is coarser than the physics.</strong> A 58 m grid can miss a
+narrow ridge, flatten a summit or round off a road cut, and a few meters
+of height change the loss at a ridge. Predicted losses are quoted to the
+decibel; the terrain under them is not that precise.</li>
+  <li><strong>The same terrain error moves the models differently.</strong>
+Epstein-Peterson depends on the corners of its string, Deygout on which
+edge it picks as worst, Bullington on where two lines cross, and
+Longley-Rice on horizon angles and roughness. Part of any gap between
+models may be their different sensitivity to the grid, not to the
+physics.</li>
+  <li><strong>Leaf-off, one month, one region.</strong> The data covers November and early
+December in this region’s ridge country, at the observers that exist
+there. It is an observational sample, not a survey of the region.</li>
+  <li><strong>915 MHz is not 146 MHz.</strong> For the same geometry, the Fresnel parameter
+grows with the square root of frequency, so the 915 MHz ridge losses are
+larger. Foliage loss is also much larger at 915 MHz. Even the order in
+which the models rank paths may change at 2 m, with antenna height,
+vegetation and the mix of path lengths. That needs its own test.</li>
+</ul>
+
+<h2 id="what-each-test-measures">What each test measures</h2>
+
+<p>The findings use several tests. They answer different questions, and none
+substitutes for another:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>What it measures</th>
+      <th>Used in</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Half-heard margin</td>
+      <td>The predicted margin at which a pair is heard half the time: an effective shortfall of the assumed budget, inferred from detections</td>
+      <td>Finding 1</td>
+    </tr>
+    <tr>
+      <td>Censored SNR offset</td>
+      <td>How far measured SNR sits below predicted SNR, counting unheard pairs as below the decoding limit</td>
+      <td>Finding 1</td>
+    </tr>
+    <tr>
+      <td>Within-band AUC (area under the ROC curve)</td>
+      <td>How well a model ranks paths of similar length</td>
+      <td>Top table, Finding 2</td>
+    </tr>
+    <tr>
+      <td>Distance curve plus terrain</td>
+      <td>Whether terrain adds information to the best-shaped curve of distance</td>
+      <td>Finding 2</td>
+    </tr>
+    <tr>
+      <td>Slope ratio</td>
+      <td>How many real decibels one model decibel is worth, from hearing or from SNR, with a baseline per station or per repeater</td>
+      <td>Finding 3</td>
+    </tr>
+    <tr>
+      <td>Held-out log-loss</td>
+      <td>How well a calibrated model predicts detections in regions its fit never saw</td>
+      <td>Findings 5 to 8</td>
+    </tr>
+    <tr>
+      <td>Installation mixture</td>
+      <td>How much offset remains once each station is a mix of assumed installations, and whether that predicts better</td>
+      <td>Finding 8</td>
+    </tr>
+    <tr>
+      <td>Bootstrap intervals</td>
+      <td>Uncertainty from which stations, or stations and repeaters, are in the sample</td>
+      <td>Throughout</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="finding-1-the-receiving-stations-fall-about-50-db-short-on-clear-paths-as-much-as-anywhere">Finding 1: the receiving stations fall about 50 dB short, on clear paths as much as anywhere</h2>
+
+<p><strong>Within 30 km, a repeater is heard half the time only once a model
+predicts about 50 dB of margin.</strong> A model that was right would reach that
+point near 0 dB, or even below 0, since a pair gets many chances to be
+heard over three weeks. 50 dB is a factor of 100,000 in power.</p>
+
+<p>Each cell is a <strong>half-heard margin</strong> in dB. A pair’s predicted margin is
+the 153.5 dB budget minus its free-space loss and the model’s terrain
+loss, so it says how many dB of path loss the link could still absorb.
+The half-heard margin is the predicted margin at which pairs are heard
+half the time, found by fitting a smooth curve of heard against margin.
+The last column subtracts the blocked figure from the line-of-sight one:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>All pairs within 30 km</th>
+      <th>Line of sight</th>
+      <th>Blocked</th>
+      <th>Line of sight minus blocked</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>50.9 dB (46.6 to 54.7)</td>
+      <td>51.6 dB (47.9 to 55.3)</td>
+      <td>43.2 dB (38.6 to 50.8)</td>
+      <td>+8.4 dB (+2.3 to +12.9)</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>49.6 dB (45.5 to 53.3)</td>
+      <td>50.2 dB (45.8 to 54.2)</td>
+      <td>47.7 dB (41.9 to 56.7)</td>
+      <td>+2.5 dB (−5.8 to +8.9)</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>47.9 dB (43.0 to 52.1)</td>
+      <td>48.9 dB (44.4 to 53.1)</td>
+      <td>36.4 dB (31.4 to 44.7)</td>
+      <td>+12.5 dB (+5.5 to +17.6)</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>50.1 dB (45.0 to 55.0)</td>
+      <td>49.2 dB (45.1 to 53.0)</td>
+      <td>38.3 dB (31.1 to 52.1)</td>
+      <td>+10.9 dB (−1.6 to +18.0)</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>47.9 dB (42.9 to 52.1)</td>
+      <td>49.0 dB (44.5 to 53.3)</td>
+      <td>35.8 dB (31.0 to 44.0)</td>
+      <td>+13.2 dB (+6.4 to +18.4)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>What good looks like.</strong> If the assumed budget were right, pairs would
+be heard half the time at a predicted margin near 0 dB, or below 0,
+since each pair gets many chances over three weeks. Every figure here
+sits near 48 to 51 dB: the stations behave as if about 50 dB of budget
+were missing. Closer to 0 is better.</li>
+  <li><strong>The parentheses</strong> are the bootstrap interval over stations, as in the
+top table.</li>
+  <li><strong>The middle columns</strong> split the pairs by whether the terrain blocks
+the straight path.</li>
+  <li><strong>The last column tests the terrain charge.</strong> A model that charged
+terrain correctly would see clear and blocked pairs heard at the same
+predicted margin, and this column would be near 0. A positive value
+means blocked pairs were heard at a lower predicted margin: the model
+called them harder than they turned out, which is overcharging. An
+interval that crosses 0, as Deygout’s and Longley-Rice’s do, cannot
+tell the gap from 0.</li>
+</ul>
+
+<p>The data is 1,090 pairs within 30 km, 132 heard: 343 with terrain line of
+sight (101 heard) and 747 blocked (31 heard).</p>
+
+<ul>
+  <li><strong>On clear paths every model needs 49 to 52 dB.</strong> There the models
+charge little terrain and barely differ, so the shortfall is not a
+terrain-model error.</li>
+  <li><strong>On blocked paths four models need 8 to 13 dB less.</strong> Blocked pairs are
+heard at a lower predicted margin than clear ones, which is what
+overcharging terrain produces (Finding 3). Each model’s own SNR ratio
+predicts a gap of 3 to 11 dB for the blocked pairs near the half-heard
+point, in line with what is seen.</li>
+  <li><strong>Deygout is the exception because of its 1 km skip.</strong> It charges 0 dB
+on 13 of the blocked pairs within 30 km, 6 of them under 2 km, so
+blocked short paths look clear to it.</li>
+  <li><strong>The blocked figures rest on few pairs.</strong> Only 5 to 10 blocked pairs
+sit above the blocked half-heard point, 4 to 7 of them heard, so those
+estimates lean on the fitted curve’s shape. The clear-path figures do
+not.</li>
+</ul>
+
+<p><strong>Measured SNR shows the same gap.</strong> A censored regression on each pair’s
+best SNR, with the slope on predicted SNR fixed at 1, unheard pairs
+counted as below the −7.5 dB decoding limit and readings at the radios’
++10 dB saturation counted as at least that much, puts measured SNR 50 dB
+(45 to 55) below Bullington’s prediction, 53 dB (47 to 59) below
+Longley-Rice’s and 53 dB (48 to 60) below Deygout’s. So the missing
+decibels show up in the signal-to-noise ratio of the packets that are
+decoded, not only in which packets are decoded. Repeaters that did not
+transmit, collisions and observer downtime cannot account for it. The
+median of the 105 heard pairs with an unsaturated reading sits 30 to
+34 dB below prediction; that sample is selected toward the lucky
+packets, which is why the censored figure is larger.</p>
+
+<p><strong>It is an effective link-budget shortfall, not a measured loss.</strong> It is
+the gap between the assumed budget and what the detections and SNR
+imply. It is not a measurement of propagation loss, of receiver
+sensitivity or of installation loss. Anything that makes the assumed
+budget wrong for most stations adds to it: indoor or low antennas,
+building walls, local noise, trees, transmitters running below 22 dBm,
+antennas below 3 dBi, wrong positions, and receivers that decode worse
+than their specification. SNR cannot say whether the signal is weaker or
+the noise higher than assumed.</p>
+
+<p>The ranking tests below compare pairs against each other, and the slope
+tests give each observer its own baseline, so a loss that is the same for
+every path at a station does not enter them. A loss that differs by
+direction does, which is one of the limits above.</p>
+
+<h2 id="finding-2-terrain-adds-information-beyond-distance-and-the-models-are-not-all-equal">Finding 2: terrain adds information beyond distance, and the models are not all equal</h2>
+
+<p><strong>Every model improves on distance alone when distance is given its best
+shape.</strong> A smooth curve in distance, fitted with a baseline per observer,
+predicts which pairs are heard. Adding any model’s terrain loss to that
+curve improves the prediction. Every model’s terrain coefficient has an
+interval well above zero, whether stations alone or stations and
+repeaters are resampled. On observers held out in ten groups of about
+seven, log-loss (smaller is better; it measures how surprised a model is
+by what happened) falls about 10 to 11%. Holding out works like this:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>shuffle the 72 stations; deal them into 10 groups of 7 or 8, whole stations only
+total = 0
+for each group G:
+    fit the distance curve, with or without the terrain term, on the other 9 groups
+    for each pair at a station in G:
+        p = the fitted chance it is heard
+        total += -log(p) if heard, else -log(1 - p)
+held-out log-loss = total / 4,733
+</code></pre></div></div>
+
+<p>Every pair is scored by a fit that never saw its station, so a model
+cannot score well by memorizing stations.</p>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each row is one prediction of whether a pair is heard.</strong> The first
+uses distance alone, as a smooth curve. Each of the others adds one
+model’s terrain loss, the dB of path loss it predicts beyond free
+space, to that same curve.</li>
+  <li><strong>The terrain coefficient</strong> says how much each dB of that model’s
+terrain loss lowers a pair’s chance of being heard, once distance is
+accounted for. It is in log-odds, the scale the fit works on: a
+coefficient c multiplies the odds of being heard by e<sup>−c</sup>
+for every dB. Bullington’s 0.116 is a factor of 0.89 per dB, so 10 dB
+more terrain loss cuts the odds to about a third.</li>
+  <li><strong>Good and bad for the coefficient.</strong> Above 0 means more predicted
+terrain loss goes with fewer pairs heard, which is the right
+direction. 0 would mean terrain adds nothing to distance, and below 0
+would mean the model points the wrong way. What matters is whether the
+interval stays above 0, and every one does, in both columns.</li>
+  <li><strong>The coefficient does not rank the models.</strong> It is per dB of each
+model’s own loss, and the models charge different amounts for the
+same ridge. Longley-Rice charged the most in four of the five examples, and a
+model that charges more dB for the same paths gets a smaller
+coefficient per dB; its 0.087 is the smallest. Finding 3 turns this
+into a comparable figure by dividing by the free-space coefficient.</li>
+  <li><strong>The two coefficient columns</strong> differ only in the interval. The first
+resamples stations; the second resamples stations and repeaters
+together, as described under the top table, and is wider.</li>
+  <li><strong>Held-out log-loss</strong> is the average penalty per pair for the
+predicted chance of what happened, from the ten-group test above. A
+pair that was heard costs −ln(p), where p is the predicted chance of
+being heard; an unheard one costs −ln(1 − p). Smaller is better, and
+it has no units. For scale, predicting the overall 3.1% heard rate for
+every pair scores 0.138, and a perfect predictor scores 0.</li>
+  <li><strong>Compare each model’s log-loss with the first row</strong>, not with each
+other. Every model falls from 0.0794 to between 0.0705 and 0.0716,
+10 to 11% lower. The gaps among the five models, 0.001 at most, carry
+no interval and are not a ranking; the within-band comparison below
+ranks them.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Predictor</th>
+      <th>Terrain coefficient, log-odds per dB</th>
+      <th>Same, repeaters also resampled</th>
+      <th>Held-out log-loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Distance curve alone</td>
+      <td> </td>
+      <td> </td>
+      <td>0.0794</td>
+    </tr>
+    <tr>
+      <td>Distance curve plus Epstein-Peterson</td>
+      <td>0.098 (0.069 to 0.138)</td>
+      <td>0.050 to 0.193</td>
+      <td>0.0716</td>
+    </tr>
+    <tr>
+      <td>Distance curve plus Deygout</td>
+      <td>0.118 (0.087 to 0.165)</td>
+      <td>0.068 to 0.236</td>
+      <td>0.0705</td>
+    </tr>
+    <tr>
+      <td>Distance curve plus Bullington</td>
+      <td>0.116 (0.089 to 0.148)</td>
+      <td>0.074 to 0.203</td>
+      <td>0.0708</td>
+    </tr>
+    <tr>
+      <td>Distance curve plus Longley-Rice</td>
+      <td>0.087 (0.066 to 0.115)</td>
+      <td>0.056 to 0.162</td>
+      <td>0.0707</td>
+    </tr>
+    <tr>
+      <td>Distance curve plus Delta-Bullington</td>
+      <td>0.099 (0.070 to 0.132)</td>
+      <td>0.052 to 0.178</td>
+      <td>0.0713</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Ranked within distance bands, Deygout, Bullington and Longley-Rice beat
+distance when stations are resampled.</strong> That is the second row of the
+table at the top. Epstein-Peterson and delta-Bullington point the same
+way, +0.10 and +0.08, but their intervals include zero. Deygout clears
+zero by 0.01. With repeaters also resampled, no model’s advantage
+excludes zero, Bullington’s only just (−0.005). So the within-band
+advantage over distance is established for these repeaters, not for the
+network they were drawn from.</p>
+
+<p>Past 30 km, where only 15 pairs were heard, the models reach 0.75 to 0.85
+and distance 0.68, but the intervals there are 0.19 to 0.33 wide, too
+wide to rank anything.</p>
+
+<p><strong>The models are not all equal.</strong> Compared on the same resampled stations,
+these differences in within-band AUC have intervals that exclude zero:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Better</th>
+      <th>Worse</th>
+      <th>Difference in within-band AUC</th>
+      <th>Repeaters also resampled</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bullington</td>
+      <td>Epstein-Peterson</td>
+      <td>+0.061 (+0.027 to +0.093)</td>
+      <td>+0.008 to +0.117</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>Epstein-Peterson</td>
+      <td>+0.046 (+0.024 to +0.072)</td>
+      <td>+0.006 to +0.089</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>Delta-Bullington</td>
+      <td>+0.071 (+0.001 to +0.132)</td>
+      <td>−0.012 to +0.166</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each row compares two models.</strong> The value is the better model’s
+within-band AUC minus the worse model’s, computed on the same resampled
+stations each time so that their shared noise cancels. It has no units.</li>
+  <li><strong>Size.</strong> +0.06 means that out of every 100 heard-against-unheard
+comparisons within a distance band, the better model gets about 6 more
+right.</li>
+  <li><strong>Good and bad.</strong> A pair appears here only if its interval stays above
+0 with stations resampled, so each of these differences is established
+for these repeaters. Pairs whose interval crossed 0 are left out; those
+models cannot be told apart.</li>
+  <li><strong>The last column</strong> resamples repeaters too. If that interval also
+stays above 0, the difference holds with the repeaters treated as a
+sample from a larger network. If it crosses 0, as in the third row, it
+may depend on which repeaters happened to be in the data.</li>
+</ul>
+
+<p>Bullington and Longley-Rice rank better than Epstein-Peterson, and those
+two gaps survive resampling repeaters too. Longley-Rice’s edge over
+delta-Bullington only just excludes zero and does not survive it.
+Bullington and Longley-Rice cannot be told apart from each other, and
+Deygout cannot be told apart from any of the other four.
+Delta-Bullington has the lowest within-band AUC, 0.73, and
+Epstein-Peterson the next lowest, 0.76.</p>
+
+<p><strong>Checks on the data behind the ranking:</strong></p>
+
+<ul>
+  <li><strong>Repeaters that may have been silent.</strong> Keeping only unheard pairs whose
+repeater was active inside the observer’s window (4,142 of
+4,586) leaves every difference from distance within 0.005 of
+its value above.</li>
+  <li><strong>The filter.</strong> The table in the filter section shows the ranking under
+every variant.</li>
+  <li><strong>Repeaters known to be alive without being heard directly.</strong> The
+candidate rule counts a repeater as alive if any observer heard it,
+which slightly favors repeaters that are easy to hear. Keeping only the
+411 of 494 repeaters with other evidence, a relayed path or a received
+advertisement (4,138 pairs, 130 heard), every model beats distance,
+by +0.15 to +0.20, with intervals above zero.</li>
+  <li><strong>The 500-report cap.</strong> The 36 observers below the cap alone (2,044
+pairs, 32 heard) point the same way, +0.01 to +0.08, with every
+interval crossing zero; 32 heard pairs are too few to rank.</li>
+  <li><strong>Individual stations.</strong> Of the 19 stations with at least 3 heard and 10
+unheard pairs, every model ranks better than distance at 11 to 13 of
+them and worse at 4 to 6. Bullington (12 of 16 untied) and Longley-Rice
+(13 of 18) pass a one-sided sign test, p = 0.038 and 0.048. Two-sided,
+p = 0.077 and 0.096, and none passes. Suggestive, not established.</li>
+  <li><strong>Busy repeaters are heard more.</strong> Each tenfold increase in a
+repeater’s activity multiplies the odds of being heard by about 2.9.
+Activity does not change the ranking conclusions, but it is part of
+what “heard” measures.</li>
+</ul>
+
+<p><strong>Hypothesis and falsification.</strong> If terrain carried no information beyond
+distance, the terrain coefficients would include zero and the held-out
+log-loss would not fall. Neither happened for any model.</p>
+
+<h2 id="finding-3-every-estimate-puts-the-models-terrain-decibels-below-real-ones">Finding 3: every estimate puts the models’ terrain decibels below real ones</h2>
+
+<p>If a model’s terrain loss were in real decibels, one more dB of it would
+cost a pair as much as one more dB of free-space loss. Three fits measure
+that:</p>
+
+<ul>
+  <li><strong>From hearing or not.</strong> A logistic regression of heard on free-space
+loss and terrain loss, with a baseline per observer. The ratio is the
+terrain coefficient over the free-space coefficient, and 1 is correct.</li>
+  <li><strong>From hearing, conditioned per observer.</strong> The same, with each
+observer’s baseline removed by conditioning on how many pairs it heard,
+instead of being estimated. Observers that heard nothing drop out,
+leaving 40.</li>
+  <li><strong>From measured SNR.</strong> A censored regression on each pair’s best SNR.
+Heard pairs supply measured values; unheard pairs supply “below the
+−7.5 dB decoding limit”; pairs with a saturated reading supply “at least
+this much”. It uses the decibels the receivers report, not just the
+yes or no, and it does not throw away the failures. It gives both the
+ratio and the terrain slope in absolute terms, dB of SNR per dB of
+predicted terrain loss, where 1 is again correct.</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Ratio from hearing</th>
+      <th>Ratio from hearing, conditioned</th>
+      <th>Ratio from SNR</th>
+      <th>Terrain slope, dB of SNR per dB</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>0.51 (0.28 to 0.86)</td>
+      <td>0.55 (0.30 to 0.91)</td>
+      <td>0.30 (0.13 to 0.62)</td>
+      <td>0.41 (0.20 to 0.77)</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>0.73 (0.42 to 1.27)</td>
+      <td>0.80 (0.48 to 1.36)</td>
+      <td>0.45 (0.22 to 0.84)</td>
+      <td>0.56 (0.32 to 0.92)</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>0.63 (0.41 to 1.00)</td>
+      <td>0.67 (0.43 to 1.05)</td>
+      <td>0.50 (0.30 to 0.72)</td>
+      <td>0.61 (0.42 to 0.82)</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>0.46 (0.30 to 0.74)</td>
+      <td>0.49 (0.31 to 0.82)</td>
+      <td>0.34 (0.20 to 0.51)</td>
+      <td>0.43 (0.28 to 0.60)</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>0.54 (0.31 to 0.89)</td>
+      <td>0.58 (0.32 to 0.94)</td>
+      <td>0.36 (0.17 to 0.65)</td>
+      <td>0.47 (0.24 to 0.71)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each ratio</strong> says how many dB of free-space loss one dB of the
+model’s terrain loss is worth, judged by what it does to the chance of
+being heard or to the measured SNR. It is the terrain coefficient over
+the free-space coefficient from the same fit.</li>
+  <li><strong>1 is the target.</strong> At 1, the model’s terrain dB behave like real dB.
+Below 1, the receivers notice less terrain loss than the model
+charges: it overcharges. Above 1, it undercharges. Closer to 1 is
+better calibrated.</li>
+  <li><strong>The interval decides it.</strong> An interval that includes 1 cannot rule
+out a correct model. One entirely below 1 establishes, for that
+estimate, that the model overcharges.</li>
+  <li><strong>The first three columns</strong> are three ways of estimating the same
+ratio. Agreement across them makes a result sturdier than any one.</li>
+  <li><strong>The terrain slope</strong> is dB of SNR lost per dB of predicted terrain
+loss, read directly rather than as a ratio, so it does not depend on
+the free-space slope. 1 is again correct.</li>
+  <li><strong>Calibration is not ranking.</strong> A model can rank paths well, as in the
+top table, and still have a ratio below 1; the ratio says how far its
+dB would need scaling before they are added to a link budget.</li>
+</ul>
+
+<p><strong>What it shows.</strong></p>
+
+<ul>
+  <li><strong>Every point estimate is below 1.</strong> From hearing, Deygout’s and
+Bullington’s intervals reach 1. From SNR, every interval stays below 1.</li>
+  <li><strong>The free-space slope does not explain it.</strong> In the SNR fit it is 1.22
+to 1.37 dB of SNR per dB of free-space loss, and four of the five
+intervals include 1 (Deygout’s: 1.25, 0.90 to 1.68). A slope above 1
+would deflate every ratio. The absolute terrain slopes in the last
+column do not depend on it, and every one of them is below 1 with an
+interval that excludes 1.</li>
+  <li><strong>Conditioning on each observer changes little.</strong> The conditioned ratios
+are a little higher and each sits inside its unconditioned interval, so
+estimating a baseline for observers with few heard pairs is not what
+pulls the ratios down.</li>
+  <li><strong>Unheard pairs that may never have had a chance.</strong> The SNR fit counts
+every unheard pair as below the decoding limit, but a repeater that
+sent nothing during the window gives no reading. Keeping only
+unheard pairs whose repeater was active in that window, the SNR ratios
+are 0.30 to 0.51. Keeping, in addition, only repeaters at least as busy
+as the median, about one event a day (2,462 pairs, 116 heard), they
+are 0.39 to 0.56. Every interval stays below 1 in both.</li>
+  <li><strong>Best SNR rises with packet count.</strong> A busy repeater offers more
+packets, so its best reading is luckier. With each pair’s median SNR
+in place of its best, the ratios are 0.28 to 0.48, every interval below
+1.</li>
+  <li><strong>Repeaters resampled too</strong>, by the two-way draw described under the
+top table. The ratios from hearing widen: only
+Longley-Rice’s interval (0.21 to 0.93) stays below 1, and the others
+reach 1.2 to 1.9. From hearing alone, then, only Longley-Rice is shown
+to overcharge once the repeaters are treated as a sample.</li>
+  <li><strong>A baseline per repeater.</strong> Every repeater is assumed to transmit
+22 dBm into a 3 dBi antenna at 33 ft (10 m), and none of that is
+published. If repeaters with easy paths also radiate more, part of the
+low ratios belongs to the repeaters. Giving each repeater its own
+baseline removes anything constant about it (118 repeaters were heard
+by some stations and not others). These intervals come from the same
+bootstrap with repeaters in place of stations: draw repeaters at
+random with replacement, keep every pair of each drawn repeater, refit,
+300 times from hearing and 200 from SNR. The ratios are dB of SNR
+lost per dB of terrain loss, over dB lost per dB of free-space loss:</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Ratio from hearing, per repeater</th>
+      <th>Ratio from SNR, per repeater</th>
+      <th>Terrain slope, dB of SNR per dB</th>
+      <th>Free-space slope</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>0.64 (0.38 to 1.07)</td>
+      <td>0.48 (0.21 to 1.07)</td>
+      <td>0.57 (0.30 to 1.07)</td>
+      <td>1.20 (0.92 to 1.54)</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>0.75 (0.43 to 1.40)</td>
+      <td>0.61 (0.30 to 1.25)</td>
+      <td>0.68 (0.42 to 1.08)</td>
+      <td>1.11 (0.81 to 1.43)</td>
+    </tr>
+    <tr>
+      <td>Bullington</td>
+      <td>0.76 (0.44 to 1.51)</td>
+      <td>0.77 (0.44 to 1.61)</td>
+      <td>0.79 (0.56 to 1.20)</td>
+      <td>1.03 (0.72 to 1.33)</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>0.58 (0.34 to 1.09)</td>
+      <td>0.53 (0.30 to 1.05)</td>
+      <td>0.56 (0.38 to 0.83)</td>
+      <td>1.06 (0.72 to 1.37)</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>0.61 (0.37 to 1.02)</td>
+      <td>0.50 (0.23 to 1.01)</td>
+      <td>0.55 (0.33 to 0.92)</td>
+      <td>1.12 (0.84 to 1.49)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The columns read as in the table above, 1 being correct throughout.
+  The free-space slope is dB of SNR lost per dB of free-space loss;
+  above 1 means distant pairs arrive weaker than free space alone
+  predicts. The intervals are wider than before because only repeaters
+  heard by some stations and not others carry information here.</p>
+
+<p>Every ratio stays below 1, the SNR ratios 0.14 to 0.27 higher than with
+  a baseline per station, and every interval now reaches 1. The terrain
+  slope from SNR still excludes 1 for Longley-Rice and delta-Bullington.
+  Distant repeaters heard are also weaker than near ones by more than
+  free space accounts for, so the free-space slope falls to 1.03 to 1.20.
+  The data shows no sign of the feared pattern: repeaters whose paths
+  the models call lossy sit higher, not lower, though that is partly
+  because such a repeater is in the sample only if someone heard it.
+  Baselines for both stations and repeaters at once leave too few
+  contrasts to estimate anything.</p>
+<ul>
+  <li><strong>Deygout has the highest ratio from hearing, 0.73, but not from SNR.</strong>
+The SNR fit puts it at 0.45 (0.22 to 0.84), which excludes 1. Paired,
+Deygout’s ratio from hearing is higher than Epstein-Peterson’s,
+Longley-Rice’s and delta-Bullington’s, and not distinguishable from
+Bullington’s.</li>
+  <li><strong>The ITU correction is most of Bullington’s excess.</strong> Without the Eq 22
+correction, the same construction gives 0.89 (0.59 to 1.41) from hearing
+and 0.67 (0.39 to 1.00) from SNR, and both intervals reach 1. Its
+within-band AUC is the same to three decimals, 0.819: the correction
+rises steadily with the loss it corrects, and its 0.02 dB per km term
+barely varies within a distance band.</li>
+  <li><strong>Repeater activity does not explain the low ratios.</strong> Added to the
+hearing test, it lowers every ratio a little (Deygout to 0.57) and
+leaves each inside its interval.</li>
+</ul>
+
+<p><strong>Why every ratio is low.</strong> Three explanations fit, and this data cannot
+separate them:</p>
+
+<ul>
+  <li><strong>The models overcharge.</strong> Rounded, wooded ridges seen from low antennas
+may cost less than sharp edges do, at least in leaf-off season.</li>
+  <li><strong>The terrain loss is a noisy predictor.</strong> A wrong antenna height, a
+58 m grid and a misplaced station all add error to the terrain term and
+almost none to free-space loss. Error in a predictor pulls its fitted
+slope toward zero, and the measured SNR does not repair that, because
+the error is in the prediction, not the outcome.</li>
+  <li><strong>The repeaters differ.</strong> A baseline per repeater raises the SNR
+ratios by 0.14 to 0.27, so unknown transmit power, antennas, heights
+or positions may account for part of the gap, though no point estimate
+reaches 1.</li>
+</ul>
+
+<p>Either way, a model’s terrain decibels cannot be added to a link budget at
+face value. Scaling them by 0.5 to 0.8 is closer to what these receivers
+experienced. How much of the gap belongs to the repeaters’ unknown
+transmitters, rather than to the models, takes a measurement at a known
+repeater.</p>
+
+<h2 id="finding-4-the-tree-term-as-designed-made-the-model-worse">Finding 4: the tree term as designed made the model worse</h2>
+
+<p>The USDA Forest Service 2025 Tree Canopy Cover raster gives percent canopy
+on a 30 m grid for the whole contiguous US.</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/canopy_map.png" alt="Map of tree canopy cover from Lake Erie to Albany and south to Washington, shaded from near-white for open land to dark green for full cover. The ridge and valley country of central Pennsylvania shows as dark green bands along the ridges with lighter valleys between; the northern tier of Pennsylvania and the Adirondacks are mostly dark; farmland, the lake plains and the cities are light. Receiving stations and repeaters are overlaid" /></p>
+
+<p>The term walked inward from each antenna while the path stayed below an
+assumed 20 m (66 ft) canopy top. It added up the distance through trees,
+weighted by canopy cover, capped it at 400 m, and converted it to loss
+with Weissberger’s formula.</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/foliage_terms.png" alt="Two schematic panels of an antenna at an assumed 33 ft (10 m) among trees up to a 20 m canopy top. Top: the tested term. A path rising steeply toward a repeater on a nearby ridge clears the canopy within 200 m and counts 108 m of trees; a nearly flat path toward a distant repeater stays under the canopy past 500 m and counts 258 m. Bottom: the revised term, which counts only the canopy share within the first 100 m of the antenna, whatever the far end" /></p>
+
+<p>I wrote down three pass criteria before reading any canopy value. The
+first had two parts, both required, scored with Deygout:</p>
+
+<ul>
+  <li>the half-heard margin within 30 km should fall by at least 15 dB;</li>
+  <li>the detection AUC over all candidate pairs, at every distance together,
+should rise, and reach at least 0.89.</li>
+</ul>
+
+<p>The other two concerned links between repeaters, the hops packets take
+that Finding 6 explains. Of the 1,175 repeater-to-repeater links that
+carried packets, at most 20% should fall below 0 dB of predicted margin
+with the term added; 58% did. And at least 90% of the 712 observed
+connections the model made without the term should survive it; 22% did.
+The term failed all three. The first, with the margin in
+dB as in Finding 1 and AUC without units:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Without trees</th>
+      <th>With trees</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Half-heard margin within 30 km</td>
+      <td>49.6 dB</td>
+      <td>24.9 dB</td>
+    </tr>
+    <tr>
+      <td>AUC, all distances together</td>
+      <td>0.951</td>
+      <td>0.915</td>
+    </tr>
+    <tr>
+      <td>AUC within 30 km, reported only</td>
+      <td>0.908</td>
+      <td>0.849</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Both columns score the same Deygout predictions</strong>, without and with
+the tree term.</li>
+  <li><strong>The half-heard margin</strong> is in dB, as in Finding 1. Closer to 0 is
+better calibrated, and the criterion asked for a drop of at least
+15 dB.</li>
+  <li><strong>AUC</strong> runs from 0.5, a coin flip, to 1, never wrong. Higher is
+better. Here pairs are ranked by predicted margin, free-space and
+terrain loss together, not by terrain loss alone as in the top table.
+“All distances together” compares every heard pair with every unheard
+pair, so it credits a model for knowing far is harder than near and
+runs high. “Within 30 km” does the same on the close pairs
+only.</li>
+  <li><strong>An improvement needs both:</strong> the margin falling and the AUC rising.
+A term that adds dB to every path lowers the margin whether or not it
+puts them on the right paths; only the AUC shows whether it did. Here
+the margin fell and the AUC fell with it, so the term made the
+predictions worse.</li>
+</ul>
+
+<p>The margin fell by 25 dB, but the AUC fell instead of rising, so the
+criterion fails. This AUC pools every distance, so it credits a model for
+knowing that far is harder than near, which is why it runs well above the
+within-band AUCs in the top table. The same happened at assumed canopy
+heights of 15 and 25 m. The term’s design is the likely cause:</p>
+
+<ul>
+  <li><strong>The walk lengthens with the path.</strong> An antenna at the assumed 33 ft
+under a 66 ft canopy stays below it for a long way on any long, nearly
+flat path, as the top panel shows. The depth of trees grew with path
+length rather than with the trees around the antenna.</li>
+  <li><strong>The cap binds.</strong> Half the receiver ends reached the 400 m cap.</li>
+  <li><strong>The term is larger than the shortfall.</strong> Its median was 62 dB, larger
+than the whole 50 dB shortfall it was meant to explain.</li>
+  <li><strong>It carries no ranking information.</strong> Within distance bands its AUC is
+0.44 to 0.47, at or below chance.</li>
+  <li><strong>The season works against it.</strong> The canopy raster and Weissberger’s
+formula both describe leafed trees. This data is leaf-off.</li>
+</ul>
+
+<p>This shows that this canopy term failed. It does not show that trees are
+unimportant at 915 MHz, and it does not show that the canopy data is
+wrong. Fitted freely, the models in Finding 5 keep about 0.13 to 0.15 of
+the term. The bottom panel is a simpler term, tested in Finding 6. It is
+an exploratory simplification, not an established model of foliage loss:
+canopy within 100 m of an antenna says nothing about trees further along
+the path.</p>
+
+<h2 id="finding-5-calibrated-on-some-regions-and-tested-on-others-bullington-and-longley-rice-beat-one-offset">Finding 5: calibrated on some regions and tested on others, Bullington and Longley-Rice beat one offset</h2>
+
+<p>Each model was given a multiplier on its terrain loss, a multiplier on the
+tree term, a fixed loss at each end and a spread. Whether a pair is heard
+depends only on the two end losses added together, so this fit determines
+their sum, not how it splits between the ends. The fit used the
+Pennsylvania, Maryland and Virginia regions (3,140 pairs, 78 heard). The
+score is on the New York and Ohio regions (1,593 pairs, 69 heard), which
+the fit never saw. That split was written down before any model was
+fitted. Holding out whole regions is a harder test than holding out
+random pairs, because neighboring pairs share terrain and stations.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["4,733 pairs"] --&gt; B["Fit regions:&lt;br/&gt;Pennsylvania, Maryland, Virginia&lt;br/&gt;3,140 pairs, 78 heard"]
+  A --&gt; C["Test regions:&lt;br/&gt;New York, Ohio&lt;br/&gt;1,593 pairs, 69 heard"]
+  B --&gt; D["Fit each model's terrain multiplier,&lt;br/&gt;tree multiplier, end losses&lt;br/&gt;and spread"]
+  D --&gt; E["Predict every test pair's&lt;br/&gt;chance of being heard"]
+  C --&gt; E
+  E --&gt; F["Score: held-out log-loss"]
+  F --&gt; G["Intervals: resample the&lt;br/&gt;test-region stations,&lt;br/&gt;1,000 draws, paired&lt;br/&gt;against the baseline"]
+</code></pre>
+
+<p>The comparison includes two reference points:</p>
+
+<ul>
+  <li>Deygout at face value, with one offset fitted;</li>
+  <li>a small empirical model with eight parameters, built on terrain features
+(horizon angles, the main ridge’s Fresnel parameter, the number of
+obstructing ridges, terrain roughness and the tree term).</li>
+</ul>
+
+<p>The score is <strong>log-loss</strong>. A model that says 90% and is right scores well;
+one that says 1% and is wrong scores badly. Smaller is better. Each
+difference is paired against Deygout with one offset, on the same
+resampled test stations.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Held-out log-loss</th>
+      <th>Difference from Deygout with one offset</th>
+      <th>The same, offset refit on the test regions</th>
+      <th>Within-band AUC, held out</th>
+      <th>Fitted terrain multiplier</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Bullington</td>
+      <td>0.1127</td>
+      <td>−0.0084 (−0.0162 to −0.0025)</td>
+      <td>−0.0079 (−0.0150 to −0.0024)</td>
+      <td>0.749</td>
+      <td>0.44</td>
+    </tr>
+    <tr>
+      <td>Longley-Rice</td>
+      <td>0.1160</td>
+      <td>−0.0051 (−0.0096 to −0.0011)</td>
+      <td>−0.0047 (−0.0099 to −0.0006)</td>
+      <td>0.746</td>
+      <td>0.32</td>
+    </tr>
+    <tr>
+      <td>Delta-Bullington</td>
+      <td>0.1210</td>
+      <td>−0.0001 (−0.0059 to +0.0060)</td>
+      <td>−0.0003 (−0.0063 to +0.0049)</td>
+      <td>0.714</td>
+      <td>0.43</td>
+    </tr>
+    <tr>
+      <td>Deygout with one offset</td>
+      <td>0.1211</td>
+      <td> </td>
+      <td> </td>
+      <td>0.721</td>
+      <td>1 (fixed)</td>
+    </tr>
+    <tr>
+      <td>Deygout</td>
+      <td>0.1212</td>
+      <td>+0.0002 (−0.0067 to +0.0097)</td>
+      <td>−0.0016 (−0.0079 to +0.0041)</td>
+      <td>0.708</td>
+      <td>0.60</td>
+    </tr>
+    <tr>
+      <td>Empirical, 8 parameters</td>
+      <td>0.1215</td>
+      <td>+0.0004 (−0.0042 to +0.0055)</td>
+      <td>+0.0008 (−0.0049 to +0.0062)</td>
+      <td>0.734</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Epstein-Peterson</td>
+      <td>0.1237</td>
+      <td>+0.0026 (−0.0038 to +0.0094)</td>
+      <td>+0.0027 (−0.0040 to +0.0098)</td>
+      <td>0.734</td>
+      <td>0.48</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Rows run from best to worst</strong> held-out log-loss on the New York and
+Ohio pairs.</li>
+  <li><strong>Held-out log-loss</strong> is scored as in Finding 2. Smaller is better.
+For scale, predicting the test regions’ 4.3% heard rate for every pair
+scores 0.178.</li>
+  <li><strong>The difference column</strong> is each model’s log-loss minus the
+baseline’s, Deygout with one offset, on the same resampled test
+stations. Negative means better than the baseline. An interval
+entirely below 0 establishes the improvement; one that crosses 0 shows
+no demonstrated difference.</li>
+  <li><strong>The refit column</strong> repeats that after refitting each model’s offset
+on the test regions, which removes the difference in heard rates
+between regions. An advantage that came only from that difference
+would vanish here.</li>
+  <li><strong>Within-band AUC, held out</strong> ranks the held-out pairs as in the top
+table: 0.5 is chance, higher is better.</li>
+  <li><strong>The fitted terrain multiplier</strong> is the factor the fit applies to the
+model’s terrain dB. 1 is face value, fixed for the baseline. Below 1
+means the fit scaled the model’s terrain loss down, the same direction
+as Finding 3. The empirical model has no single terrain loss to scale.</li>
+</ul>
+
+<p><strong>What it shows.</strong></p>
+
+<ul>
+  <li><strong>Bullington and Longley-Rice beat the one-offset baseline</strong>, and no
+other model does. The gains are small, 4 to 7% of the log-loss.</li>
+  <li><strong>The base rates differ.</strong> 2.5% of fit-region pairs were heard against
+4.3% of test-region pairs, so an offset fitted on one is miscalibrated
+for the other. Refitting each model’s offset on the test regions moves
+it 3 to 4.5 dB and leaves every comparison as it was.</li>
+  <li><strong>The Cleveland relay station sits in the test regions.</strong> Without it
+(1,546 pairs, 60 heard), Bullington, Longley-Rice and Deygout beat the
+baseline, by 0.0039 to 0.0059; delta-Bullington, Epstein-Peterson and
+the empirical model still do not.</li>
+  <li><strong>Ranking held out does not separate them.</strong> No model’s within-band
+AUC differs from the baseline’s; Bullington’s difference is +0.027
+(−0.009 to +0.081). The log-loss gain comes from scaling terrain down,
+not from ranking held-out paths better.</li>
+  <li><strong>Every fitted multiplier is below 1</strong>, in line with Finding 3.</li>
+  <li><strong>The two end losses add up to 42 to 45 dB</strong> in the calibrated fits,
+against 50.6 dB for the one offset. Without links between repeaters
+the split between the ends is not identified; Finding 6 adds those
+links.</li>
+</ul>
+
+<p>These AUCs are for the held-out New York and Ohio pairs only, scored on
+calibrated margins; the top table uses all 4,733 pairs.</p>
+
+<h2 id="finding-6-the-tested-installation-ranges-cannot-reproduce-the-receiving-stations">Finding 6: the tested installation ranges cannot reproduce the receiving stations</h2>
+
+<p>The assumed 33 ft (10 m) antennas and the failed tree term were the two
+weakest inputs. The next fit replaced both, again with its pass criteria
+written down before it ran:</p>
+
+<ul>
+  <li><strong>Antenna height fitted separately</strong> for repeaters (10 to 98 ft, 3 to
+30 m) and receiving stations (10 to 49 ft, 3 to 15 m), with Deygout’s
+loss recomputed at each height;</li>
+  <li><strong>a multiplier on Deygout’s loss</strong>, 0.5 to 1.5;</li>
+  <li><strong>the revised tree term</strong> from the bottom panel of the tree figure, the
+canopy share within 100 m (330 ft) of each antenna, times a fitted
+loss;</li>
+  <li><strong>a fixed loss at each end</strong>, 0 to 15 dB for repeaters and 0 to 30 dB
+for receiving stations, for cable, small antennas, enclosures and
+walls.</li>
+</ul>
+
+<p>It ran on the same fit and test regions as Finding 5.</p>
+
+<p><strong>Why the fit also uses routes.</strong> Whether a station hears a repeater
+depends on the station’s end and the repeater’s end added together, so
+detections alone cannot say how the loss splits between them (Finding 5).
+Packets passed from repeater to repeater involve no receiving station,
+so they speak to the repeater end alone. The mesh records them:</p>
+
+<ul>
+  <li><strong>A packet’s path.</strong> When a MeshCore packet is flooded through the
+network, each repeater that relays it appends a short prefix of its key.
+A station that decodes the packet uploads that list with it. Where a
+prefix matches exactly one known repeater (prefixes of 2 bytes or more),
+two neighbors in the list are two repeaters that heard each other.</li>
+  <li><strong>Hops.</strong> The number of repeaters in a packet’s path is its hop count. A
+repeater’s advertisement that a station decodes directly has 0 hops;
+one relayed by two repeaters on its way has 2.</li>
+  <li><strong>Left out:</strong> packets that crossed a link longer than 150 km, too long
+to be a radio hop here and most likely carried over the internet,
+packets a station sent itself, and stations on other settings.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart LR
+  A["Origin repeater A&lt;br/&gt;sends its advertisement"] -- radio --&gt; B["Repeater B&lt;br/&gt;relays, adds B"]
+  B -- radio --&gt; C["Repeater C&lt;br/&gt;relays, adds C"]
+  C -- radio --&gt; S["Receiving station&lt;br/&gt;decodes it; path B, C:&lt;br/&gt;2 hops"]
+</code></pre>
+
+<p>That gives two more terms in the fit, both about the repeater end:</p>
+
+<ul>
+  <li><strong>Links between repeaters.</strong> 646 pairs of repeaters in the fit regions
+appear next to each other in at least one path. Each such link worked,
+so each adds the chance the model gives it of working, Φ(margin / s),
+with the repeater height, repeater loss and tree loss at both ends.</li>
+  <li><strong>Fewest hops.</strong> For each pair of an origin repeater and a station, the
+fewest hops over all of its packets is compared with the fewest the
+model needs. The model’s network has a link wherever two repeaters
+within 120 km of each other have a predicted margin of at least 0 dB.
+489 origin-station pairs are in the fit regions and 124 in the test
+regions.</li>
+</ul>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for each grid point (repeater height, Deygout multiplier, tree loss, repeater loss):
+    model links = every pair of repeaters within 120 km whose predicted margin is at least 0 dB
+    path cost = 0
+    for each (origin repeater, station) pair in the fit regions:
+        observed = fewest hops over that pair's packets
+        modeled  = fewest model links from the origin to any repeater
+                   the station hears directly; none if not connected
+        path cost += min(|modeled - observed|, 4)     # not connected counts 4
+    fit station height, station loss and spread to the detection pairs
+        and the 646 links, by likelihood
+    total = that fit's penalty + path cost
+choose the grid point with the lowest total
+</code></pre></div></div>
+
+<p>A path cost of 0 would mean the model needs exactly as many hops as the
+packets took for every pair. Each hop of disagreement costs as much as a
+factor of e (about 2.7) in likelihood, the same currency as the detection
+and link terms, so the three are added. A model that charges too much
+loss between repeaters breaks links and needs extra hops, or loses the
+connection; one that charges too little skips hops the packets needed.</p>
+
+<p><strong>Intervals.</strong> The repeater height, the Deygout multiplier, the tree loss
+and the repeater loss are searched on a grid of fixed values; the station
+height, the station loss and the spread are fitted continuously at each
+grid point. Intervals come from 200 refits on resampled stations:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>full fit: score every grid point; keep the 60 best
+repeat 200 times:
+    draw the fit-region stations at random, with replacement (whole stations)
+    weight each detection pair, and each (origin, station) path cost, by how
+        many times its station was drawn; the 646 links keep weight 1
+    for each of the 60 best grid points:
+        refit station height, station loss and spread on the weighted data
+        total = that fit's penalty + weighted path cost
+    keep the grid point with the lowest total
+interval for each parameter = its 2.5th and 97.5th percentiles over the 200 refits
+</code></pre></div></div>
+
+<p><strong>The baseline on routes</strong> is Deygout at 10 m with one offset on every
+link between repeaters, chosen from 0 to 30 dB in 2 dB steps for the best
+route agreement on the fit regions. It chose 26 dB.</p>
+
+<p>The criteria:</p>
+
+<ul>
+  <li><strong>The calibrated model is accepted</strong> if, on the test regions, its
+log-loss beats Deygout with one offset, its route agreement beats the
+route baseline, and every fitted parameter lies inside its range. Route
+agreement is the share of origin-station pairs whose modeled fewest
+hops is within one of the observed fewest; a pair the model cannot
+connect counts as a miss.</li>
+  <li><strong>The tree term is kept</strong> if its fitted loss has an interval excluding
+zero and it improves held-out log-loss.</li>
+  <li><strong>Receiving stations sit lower than repeaters</strong>, falsified if their
+height interval lies entirely above the repeaters’.</li>
+  <li><strong>The end losses are identified</strong>, each interval narrower than 10 dB and
+clear of its range bounds.</li>
+</ul>
+
+<p>The fixed losses are dB of path loss charged at that end of every path,
+on top of free space, terrain and trees; the tree loss is the dB charged
+at an end whose surroundings are fully wooded:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Fitted</th>
+      <th>95% interval</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Repeater antenna height</td>
+      <td>10 ft (3 m)</td>
+      <td>10 to 66 ft (3 to 20 m)</td>
+    </tr>
+    <tr>
+      <td>Multiplier on Deygout’s loss</td>
+      <td>0.75</td>
+      <td>0.5 to 1.0</td>
+    </tr>
+    <tr>
+      <td>Repeater fixed loss</td>
+      <td>6 dB</td>
+      <td>3 to 12 dB</td>
+    </tr>
+    <tr>
+      <td>Receiving-station antenna height</td>
+      <td>10 ft (3 m)</td>
+      <td>at the lowest allowed in every refit</td>
+    </tr>
+    <tr>
+      <td>Receiving-station fixed loss</td>
+      <td>30 dB</td>
+      <td>at the highest allowed in every refit</td>
+    </tr>
+    <tr>
+      <td>Tree loss at full canopy, per end</td>
+      <td>10 dB</td>
+      <td>0 to 20 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>“Fitted”</strong> is the value that best matches the detections; the
+interval comes from the 200 refits.</li>
+  <li><strong>Each parameter had an allowed range</strong>, set before the fit: heights
+3 to 15 m for receiving stations and 3 to 30 m for repeaters, fixed
+losses 0 to 30 dB and 0 to 15 dB, and the Deygout multiplier 0.5 to
+1.5, where 1 is Deygout at face value.</li>
+  <li><strong>A trustworthy fit</strong> lands inside its range with a narrow interval,
+as the repeater’s 6 dB (3 to 12) does. The multiplier’s 0.75 (0.5 to
+1.0) scales Deygout down, the same direction as Findings 3 and 5.</li>
+  <li><strong>A value pinned at a limit in every refit</strong> is not a measurement. The
+data is pushing past the range, and the number is the range’s edge.
+That is what the receiving station’s height and fixed loss do.</li>
+  <li><strong>An interval that includes 0</strong>, as the tree loss’s does, cannot tell
+the effect from none.</li>
+</ul>
+
+<p>Only the height ordering passed, and only because the receiving-station
+height sat on its floor. The acceptance criterion failed on detection and
+on the pinned parameters, though its route condition held.</p>
+
+<p><strong>Reading the route figures.</strong> Route agreement runs from 0% to 100%;
+100% would mean the model’s network reproduces every observed fewest hop
+count to within one. Higher is better. The baseline’s 22.6% is the
+reference, and “connected” counts every pair the model links, whether
+or not the hop count is right. Both are shares of the 124 held-out origin-station pairs,
+so one pair is about 0.8 percentage points.</p>
+
+<ul>
+  <li><strong>The repeater loss looks like a real installation.</strong> 6 dB of fixed
+loss fits a small enclosure, short cable and an antenna below its rated
+gain. The repeater height is not pinned down. The best fit sits on the
+3 m floor, but the refits range up to 20 m, so the data says little
+about it.</li>
+  <li><strong>The receiving end reaches both limits.</strong> Height sits at the bottom of
+its range and fixed loss at the top, at the best fit and in all 200
+refits.</li>
+  <li><strong>With the loss limit raised to 80 dB, the fit puts it at 38 dB</strong> (35 to
+49), and the repeater end at 9 dB (3 to 12). Together that is about
+47 dB, most of Finding 1’s shortfall. Across the sensitivity settings
+the receiving-station loss runs 38 to 46 dB. Height still sits at its
+3 m floor, the lowest height evaluated, with an interval of 3 to 10 m.</li>
+  <li><strong>Cable, connectors and an enclosure do not cost 38 dB.</strong> The fitted
+value is Finding 1’s shortfall placed at the receiving end, not a
+measurement of these stations’ antennas, and the fit cannot say what
+it is made of. Walls, a low antenna among houses and trees, a small
+antenna, wrong transmit powers or positions could all land there. The
+next section sets up a test of the first three.</li>
+  <li><strong>Held-out detection does not improve within the registered ranges.</strong>
+Log-loss is 0.1216, against 0.1211 for Deygout with one offset, so the
+first acceptance condition fails. With the wider limit it improves, to
+0.1157.</li>
+  <li><strong>Routes improve.</strong> Held out, the share of origin-station pairs within
+one hop of the observed fewest rises from 22.6% for the route baseline
+to 33.1%, and the share the model connects from 25.0% to 40.3%.
+That passes the route condition. It still leaves two thirds of held-out
+pairs more than a hop off and 60% not connected. The model’s network
+is missing links the packets used.</li>
+  <li><strong>Detection and routes pull against each other.</strong> Among the eight best
+grid points, the one that fits the detections and links best (a penalty
+of 412) has nearly the highest path cost, 935 against a low of 877, and
+the one with the lowest path cost fits the detections worst, 469. The
+chosen point, 454 and 884, is a compromise between the two, not the
+best fit to either. All four figures are in the same units, negative
+log-likelihood, where lower is better.</li>
+  <li><strong>The revised tree term is not established.</strong> With it, held-out
+log-loss is 0.1216; the same fit without it scores 0.1285, which is
+worse than Deygout with one offset, so the term recovers ground the fit
+lost rather than beating the simple baseline. Its interval, 0 to 20 dB,
+includes zero, with the wider limit too, so it fails the criterion and
+is not kept. Unlike the first tree term, it does not hurt ranking.</li>
+  <li><strong>The fit uses Deygout, with its 1 km skip.</strong> Terrain near the antenna
+is where a fitted height has the most leverage, and that is the
+terrain the skip ignores.</li>
+</ul>
+
+<h2 id="finding-7-the-stations-own-noise-reports-explain-about-3-db-of-it">Finding 7: the stations’ own noise reports explain about 3 dB of it</h2>
+
+<p>Every receiving station reports its own noise floor, the background noise
+its radio hears. The median report is −110 dBm, against the −120 dBm floor
+of a quiet receiver from the primer. A quarter of the stations report
+−96 dBm or higher, and the worst −74 dBm. A receiver 10 dB above the quiet
+floor needs a signal 10 dB stronger, so these reports looked like a
+measured explanation for the shortfall.</p>
+
+<p>I tested them in the Finding 6 fit, counting each station’s noise above
+−120 dBm as lost sensitivity, at face value. Everything else in that fit
+stayed the same, including the links between repeaters and the hop
+counts. Repeaters report no noise floor, so those terms do not change;
+the route searches from Finding 6 were reused as they were. The
+criteria, written down first:</p>
+
+<ul>
+  <li><strong>the receiving-station loss is identified</strong>: fitted below its 30 dB
+bound, with an interval narrower than 10 dB that stays clear of 30 dB;</li>
+  <li><strong>detection improves</strong>: held-out log-loss below both Deygout with one
+offset (0.1211) and the Finding 6 fit (0.1216);</li>
+  <li><strong>the reports carry information</strong>: refit with the coefficient on the
+reports free, its interval should exclude 0, and whether it includes 1
+is reported;</li>
+  <li><strong>the model is accepted</strong> if the first two hold, route agreement does
+not fall below Finding 6’s 33.1%, and every parameter is in range.</li>
+</ul>
+
+<p>Only the third held.</p>
+
+<ul>
+  <li><strong>At face value, the reports make the model worse.</strong> Held-out log-loss
+rises from 0.121 to 0.141, and AUC within distance bands falls from
+0.72 to 0.63. The receiving-station loss still sits at 30 dB, interval
+25 to 30.</li>
+  <li><strong>Routes get worse too</strong>, though the route terms are unchanged. Route
+agreement falls from 33.1% to 28.2%, and the share connected from
+40.3% to 34.7%. With the noise added, a different
+grid point wins, repeaters at 15 m with 9 dB of loss instead of 3 m
+with 6 dB, and its network reproduces fewer of the observed hop counts.
+The detection term pulled the shared repeater settings away from what
+the routes prefer, as in Finding 6.</li>
+  <li><strong>Fitted freely, each reported decibel is worth about a third of a
+decibel</strong>: 0.35, 95% interval 0.16 to 0.61. Stations that report more
+noise do hear less, so the reports mean something. The interval
+excludes 1, so they are not calibrated decibels.</li>
+  <li><strong>A self-consistent check agrees.</strong> Received power minus SNR, from each
+station’s own heard packets, gives the noise that receiver’s readings
+imply. Used instead of the reported floor, it gives 0.29 (0.10 to 0.48).</li>
+  <li><strong>At a third of face value, the median station’s 10 dB of excess noise
+is worth about 3 dB</strong>, against a shortfall of about 50 dB.</li>
+</ul>
+
+<p>Three explanations fit, and this data cannot separate them:</p>
+
+<ul>
+  <li><strong>Calibration.</strong> Each radio model and firmware reports noise with its
+own offset, so 10 dB on one station is not 10 dB on another.</li>
+  <li><strong>Timing.</strong> The report is a median over the month, not the noise present
+when a given packet arrived. Noise that comes and goes makes it
+overstate what a receiver faces during most packets, and understate the
+worst moments.</li>
+  <li><strong>What is measured.</strong> A floor read between packets is not the same thing
+as the interference present while one is being decoded.</li>
+</ul>
+
+<h2 id="finding-8-ordinary-installations-cover-the-shortfalls-size-only-with-low-antennas-at-both-ends">Finding 8: ordinary installations cover the shortfall’s size only with low antennas at both ends</h2>
+
+<p>Every earlier prediction puts both antennas at the assumed 33 ft (10 m),
+clear of the ground, with a 3 dBi antenna and 1 dB of cable. Four results
+suggest that picture is wrong at the receiving end in ways a model can
+describe:</p>
+
+<ul>
+  <li><strong>The fitted height goes to the floor.</strong> In Finding 6 the
+receiving-station height sits at the lowest value allowed, and with the
+loss limit raised the fixed loss settles near 38 dB.</li>
+  <li><strong>Loss grows faster than free space.</strong> In the SNR fit of Finding 3, each
+dB of free-space loss costs 1.22 to 1.37 dB of SNR. Low antennas
+produce that: near the ground, the wave reflected off it partly cancels
+the direct one, and beyond a break distance loss grows 40 dB per
+tenfold distance instead of 20. With a baseline per repeater the slope
+is 1.03 to 1.20, so part of that steepness lies between repeaters.</li>
+  <li><strong>The shortfall is full size on clear paths</strong> (Finding 1), where the
+terrain models charge little. Whatever causes it does not need a ridge.</li>
+  <li><strong>Three of the five models cannot see a low antenna.</strong>
+Epstein-Peterson, Deygout and Bullington charge only terrain that
+reaches into the path, with no term for the ground or for houses and
+trees beside the antenna. Fitting a height inside Deygout, whose 1 km
+skip ignores the terrain nearest the antenna, gave height almost no
+leverage.</li>
+</ul>
+
+<p>How much the ground alone costs at 910 MHz, in dB of path loss that a flat,
+reflecting ground adds beyond free space, from the plane-earth
+calculation of a direct and a reflected wave, with no ridges:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Antenna heights</th>
+      <th>5 km</th>
+      <th>10 km</th>
+      <th>20 km</th>
+      <th>30 km</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>33 ft and 33 ft (10 m and 10 m), as assumed</td>
+      <td>2 dB</td>
+      <td>8 dB</td>
+      <td>14 dB</td>
+      <td>18 dB</td>
+    </tr>
+    <tr>
+      <td>7 ft (2 m) and 33 ft (10 m)</td>
+      <td>16 dB</td>
+      <td>22 dB</td>
+      <td>28 dB</td>
+      <td>32 dB</td>
+    </tr>
+    <tr>
+      <td>7 ft (2 m) and 7 ft (2 m)</td>
+      <td>30 dB</td>
+      <td>36 dB</td>
+      <td>42 dB</td>
+      <td>46 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Each cell is extra path loss in dB; bigger means a weaker signal. Read
+down a column to see what lowering antennas costs at one distance. Every
+row grows with distance, and the gap to the first row stays the same: one
+antenna at 2 m costs about 14 dB more than the assumed pair at every
+distance, and two antennas at 2 m about 28 dB.</p>
+
+<p><strong>My impressions of mesh installations.</strong> They come from the start of my
+own look at the hobby, not from a survey, and they are what the test
+assumes, not something it has shown:</p>
+
+<ul>
+  <li><strong>Most stations:</strong> a small stock antenna, a rubber duck or a short
+coil-loaded whip, indoors.</li>
+  <li><strong>Some:</strong> the same kind of antenna outdoors, on a roof.</li>
+  <li><strong>A few:</strong> a 5 to 6 dBi commercial omni outside, at or above the roof.</li>
+</ul>
+
+<p>Amateur operators tend to put antennas high on masts. Mesh is a broader
+community, and most participants have no reason to.</p>
+
+<p><strong>How the test models them.</strong> Each receiving station is given one of
+three installations, fixed before any fit:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Installation</th>
+      <th>Antenna gain</th>
+      <th>Cable</th>
+      <th>Height</th>
+      <th>Walls</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Indoors, small antenna</td>
+      <td>0 dBi</td>
+      <td>0 dB</td>
+      <td>7 ft (2 m)</td>
+      <td>building entry loss</td>
+    </tr>
+    <tr>
+      <td>Rooftop, small antenna</td>
+      <td>0 dBi</td>
+      <td>1 dB</td>
+      <td>20 ft (6 m)</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td>Mast or roof, 5.5 dBi omni</td>
+      <td>5.5 dBi</td>
+      <td>2 dB</td>
+      <td>33 ft (10 m)</td>
+      <td>none</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>These are inputs fixed before the fit, not results. Higher antenna gain
+means more signal; cable loss and walls are dB lost, so lower is better;
+a higher antenna clears the houses and trees around it and loses less.
+The assumed station is 3 dBi, 1 dB of cable, 33 ft (10 m) and outdoors.</p>
+
+<p><img src="/hamradio/assets/images/terrain_models_915mhz_2026-12/installations.png" alt="Three schematic panels, each a house with a tree beside it and two dashed lines marking the clutter heights the ITU method uses, 10 m (33 ft) for houses and 15 m (49 ft) for trees. Indoors, small antenna: an antenna 2 m (7 ft) up inside the house, walls 14 dB; 0 dBi, no cable; clutter loss 18 dB among houses, 22 dB among trees; against the assumed station, 35 dB worse among houses and 39 dB among trees. Rooftop, small antenna: an antenna at the roof, 6 m (20 ft); 0 dBi, 1 dB cable; clutter loss 13 and 19 dB; 16 and 22 dB worse. Mast or roof, 5.5 dBi omni: an antenna on a short mast above the roof at 10 m (33 ft), level with the houses' clutter height and below the trees'; 5.5 dBi, 2 dB cable; clutter loss 0 and 14 dB; 2 dB better among houses and 13 dB worse among trees" /></p>
+
+<p>The figure adds up what each installation costs against the assumed
+station before any terrain, in dB of path loss. It sums the antenna gain
+and cable differences, P.2108’s loss for an antenna below the clutter,
+and walls for the indoor one.</p>
+
+<ul>
+  <li><strong>Path, terrain and trees as before</strong>, with Bullington and Longley-Rice,
+the two strongest models here.</li>
+  <li><strong>Houses and trees around a low antenna</strong> from ITU-R P.2108’s
+height-gain correction: the path is computed to the height of the
+surrounding clutter, then a loss is added for an antenna below it. The
+canopy share within 100 m of each antenna picks the clutter type,
+trees or suburban houses. That is where foliage enters.</li>
+  <li><strong>Walls</strong> from ITU-R P.2109’s median building entry loss for
+traditional construction.</li>
+  <li><strong>The ground, directly,</strong> as a check: Longley-Rice, which models the
+reflected wave, rerun at each installation’s height.</li>
+  <li><strong>Unknown stations.</strong> No station says which installation it has, so
+each is treated as a mix: 60% indoors, 30% rooftop and 10% mast, as
+the impressions above suggest, and in a second fit with those shares
+left free.</li>
+  <li><strong>Two routes.</strong> The clutter route adds P.2108’s correction to
+Bullington and Longley-Rice. The ground route runs Longley-Rice at
+each installation’s height, with no clutter term.</li>
+  <li><strong>The repeater end</strong> is run three ways: as assumed, every repeater on
+a rooftop with a small antenna, and every repeater on a mast with an
+omni.</li>
+</ul>
+
+<p>At 910 MHz, P.2108 charges an antenna 7 ft (2 m) up among houses 18 dB,
+and 13 dB at 20 ft (6 m). Among trees it charges 22 and 19 dB, and still
+14 dB at the mast’s 33 ft (10 m), because trees are taken as 49 ft
+(15 m) tall.
+P.2109’s median wall loss is 14 dB. By the canopy rule, 15% of receiving
+stations and 27% of repeaters sit among trees.</p>
+
+<p><strong>What would count, written down before the test ran:</strong></p>
+
+<ul>
+  <li><strong>The installations account for the shortfall</strong> if, with those shares
+and the models’ decibels at face value, the remaining offset is within
+15 dB of zero, against about 50 dB without them.</li>
+  <li><strong>They predict better</strong> if held-out regions score better than the same
+model with one offset.</li>
+  <li><strong>The installation types carry information</strong> if letting their shares
+float beats the best single installation on held-out regions.</li>
+  <li><strong>Stations differ as much as the types imply</strong> if the spread of
+per-station offsets is at least 15 dB between the quartiles. Below
+8 dB would rule the types out.</li>
+  <li><strong>The distance slope comes back toward 1</strong> once each station’s
+installation is included.</li>
+</ul>
+
+<p><strong>The remaining offset</strong>, with the impression shares and the models’
+decibels at face value, against 48 dB (Bullington) and 51 dB
+(Longley-Rice) with no installation terms.</p>
+
+<p><strong>Reading the table.</strong> Each cell is dB of path loss still unexplained:
+how much weaker the receiving stations behave, in what they hear, than
+the model predicts once the installations’ losses are included. It is the
+same kind of figure as Finding 1’s half-heard margin, refit with those
+losses added to every path.
+0 dB would mean the installations account for the whole shortfall; the
+pass mark was within 15 dB of 0. The rows are the two ways of charging
+the installations, described above, and the columns are the three
+assumptions about the repeater end. Parentheses hold the bootstrap
+interval over stations.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>Repeaters as assumed</th>
+      <th>Every repeater rooftop, small antenna</th>
+      <th>Every repeater on a mast, omni</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Clutter route, Bullington</td>
+      <td>20 dB (15 to 29)</td>
+      <td>3 dB (−1 to 11)</td>
+      <td>20 dB (16 to 29)</td>
+    </tr>
+    <tr>
+      <td>Clutter route, Longley-Rice</td>
+      <td>23 dB (17 to 31)</td>
+      <td>5 dB (0 to 15)</td>
+      <td>22 dB (17 to 31)</td>
+    </tr>
+    <tr>
+      <td>Ground route, Longley-Rice</td>
+      <td>35 dB (29 to 43)</td>
+      <td>31 dB (24 to 38)</td>
+      <td>37 dB (30 to 44)</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>The size is covered only with low antennas at both ends.</strong> With
+repeaters as assumed, the receiving-station installations take about
+28 dB and leave about 20. Only when every repeater is also a small
+rooftop antenna does the remainder fall within 15 dB of zero. Treating
+every site as suburban changes little: 6 and 8 dB with rooftop
+repeaters. The ground route,
+which models the reflected wave but not houses or trees, removes about
+16 dB; the other 12 dB of the clutter route is P.2108’s clutter term.</li>
+  <li><strong>The clutter route does not predict better.</strong> As losses fixed per
+station, the installations do not beat one offset on the held-out
+regions; every paired interval crosses 0.</li>
+  <li><strong>Low heights do.</strong> Longley-Rice run at the installation heights beats
+Longley-Rice at the assumed 33 ft (10 m) held out, by 0.004 in
+log-loss (0.0003 to 0.010) with its decibels at face value, and by
+0.010 (0.001 to 0.022) with them scaled. The fit sets that scale at
+0.5, as every earlier calibration did.</li>
+  <li><strong>The installation types are not identified.</strong> Letting the shares
+float never beats the best single installation held out. On the ground
+route the best single one is rooftop, Longley-Rice at 20 ft (6 m),
+which already beats the assumed 33 ft (10 m). The fitted shares
+disagree from one model and scenario to the next, rooftop-heavy in one
+and indoor-heavy in another, so the data
+neither confirm nor contradict the impressions.</li>
+  <li><strong>Stations spread 13 to 17 dB between the quartiles</strong>, from 23 stations
+with at least three heard pairs, with intervals from 8 to 25 dB. That
+is neither below the 8 dB that would rule the types out nor clearly
+above 15. Noise in per-station estimates from a few pairs widens it.</li>
+  <li><strong>The distance slope does not move.</strong> Each dB of free-space loss costs
+1.17 to 1.23 dB of SNR, against 1.22 to 1.27 before, with intervals
+0.6 to 0.9 wide. The receivers notice Longley-Rice’s extra loss at low
+heights at about 0.4 of face value, as they do its terrain loss.</li>
+</ul>
+
+<p>Ordinary installations are a sufficient explanation of the 50 dB in size,
+but only with low repeaters as well, and there the clutter correction does
+the work. Because those losses are fixed per station, the data cannot
+tell them from one constant. Nothing here says which station has which
+antenna, or that the repeaters are low.</p>
+
+<h2 id="conclusions">Conclusions</h2>
+
+<h3 id="what-we-know">What we know</h3>
+
+<p><strong>Terrain models carry information about which 915 MHz paths work beyond
+what distance gives.</strong> Every model adds to a smooth distance curve.
+Bullington and Longley-Rice do best here: they rank paths of similar
+length better than distance, better than Epstein-Peterson, and predict
+held-out regions better than one fixed offset. Those advantages are
+conditional on these repeaters, stations, regions and season. The data
+does not establish a generally superior model.</p>
+
+<p><strong>Every estimate says the models charge more for terrain than the
+receivers notice.</strong> From hearing, from hearing conditioned per station or
+per repeater, and from measured SNR, one model decibel is worth 0.3 to 0.8
+real decibels. With each repeater’s unknown transmitter taken out, every
+interval reaches 1, so the overcharge is not established for any single
+model; Longley-Rice’s terrain slope from SNR is the firmest, below 1
+either way. Rough terrain inputs may explain it as well as wrong
+physics.</p>
+
+<p><strong>The larger discrepancy is at the receiving stations.</strong> Within 30 km they
+need about 50 dB more margin than the assumed budget gives them, on clear
+paths at full size, and their measured SNR sits the same 50 dB below
+prediction. Fitted heights, installation losses, two tree terms and the
+stations’ own noise reports leave it unexplained. Ordinary indoor and
+rooftop installations, modeled from my impressions of the hobby, cover
+its size only if the repeaters are low as well, and add nothing to
+prediction as fixed losses per station. The data constrains
+each station’s total, not its parts. It is an effective shortfall, not a
+measurement of extra propagation loss.</p>
+
+<h3 id="what-we-dont-know">What we don’t know</h3>
+
+<ul>
+  <li><strong>Where the 50 dB goes.</strong> Low installations at both ends would account
+for its size; nothing here shows they are there.</li>
+  <li><strong>How much belongs to the repeaters.</strong> Their transmit power, antennas
+and heights are not published, and a baseline per repeater moves the
+terrain ratios by up to a quarter.</li>
+  <li><strong>Whether the models overcharge, or the inputs are rough.</strong> A 58 m
+bare-earth grid, owner-entered positions and assumed heights would
+produce the same low ratios.</li>
+  <li><strong>Absolute path loss</strong> at any receiver.</li>
+  <li><strong>Which method is best</strong> in general, in other regions, in leaf-on
+season, or at 146 MHz.</li>
+  <li><strong>Anything about the 2 m hill-pop contact.</strong> Different frequency,
+different antennas, and still no measurement on that path.</li>
+</ul>
+
+<h2 id="what-we-can-do-with-all-of-this">What we can do with all of this</h2>
+
+<ul>
+  <li><strong>Rank candidate paths and sites.</strong> Bullington or Longley-Rice, run
+from each candidate to the stations it should serve, favors the one
+with lower predicted loss. Among paths of similar length, these two put a heard
+path above an unheard one about four times in five, against two in
+three for distance alone.</li>
+  <li><strong>Write a rough budget that does not flatter.</strong> At 910 MHz with the
+assumed hardware: margin = 153.5 dB − free-space loss − 0.5 to 0.8 of
+the model’s terrain loss − about 50 dB for the receiving end. Half of
+paths at margin 0 are heard, with a spread of 15 to 18 dB. A clear
+20 km path comes out about 14 dB below that point, before any
+terrain loss. Here, one clear
+path in eight between 15 and 25 km was heard, fewer than that spread
+implies, so the formula is optimistic.</li>
+  <li><strong>Pick a better default height.</strong> Where the receiving antenna’s height
+is unknown, Longley-Rice at 20 ft (6 m) predicted these stations better
+than the assumed 33 ft (10 m).</li>
+  <li><strong>Screen signal reports before using them.</strong> A report stronger than
+free space allows between the posted positions is a relay or a
+misplaced station; 65 of 212 heard pairs here failed that check. A
+station’s history may also be truncated, as half of these were.</li>
+  <li><strong>Size the installation penalties.</strong> ITU-R P.2108 and P.2109 put an
+indoor antenna among houses or trees 35 to 39 dB behind the assumed
+one, and a small rooftop antenna 16 to 22 dB behind, before any
+terrain. These are
+the Recommendations’ medians, not measurements of any station.</li>
+  <li><strong>Reuse the code and data.</strong> Longley-Rice, delta-Bullington, P.2108 and
+P.2109 are checked against their reference implementations, and the
+anonymized pair table supports any of these tests rerun with another
+model.</li>
+  <li><strong>Know what to measure.</strong> The analysis names the unknowns that matter:
+the receiving installation (height, cable loss, noise floor) and each
+repeater’s radiated power. Those are the numbers worth the effort of a
+measured station.</li>
+</ul>
+
+<h2 id="what-we-cant-do-with-all-of-this-alone">What we can’t do with all of this alone</h2>
+
+<ul>
+  <li><strong>Say whether one particular link will work.</strong> A spread of 15 to 18 dB
+per pair makes any path within about 20 dB of the half-heard point
+uncertain either way.</li>
+  <li><strong>Give a calibrated budget for any one station</strong>, or the path loss in
+decibels on any one path.</li>
+  <li><strong>Tell any operator what an antenna change would gain them.</strong> The
+installation types are not identified at any station, and the ITU
+penalties above are medians, not measurements.</li>
+  <li><strong>Measure a repeater’s transmit power</strong>, or separate it from its
+antenna, cable and height.</li>
+  <li><strong>Name a best model</strong> outside these regions, this season and this band.</li>
+  <li><strong>Decide between model and input.</strong> Better terrain data, or a station
+with every part measured, is needed to say whether the models
+overcharge.</li>
+</ul>
+
+<p>Each of these needs at least one end of a path measured instead of
+assumed.</p>
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>The next step is not another model. It is a
+station where every receiving parameter is measured, which this data
+never had. Mine is being set up at home:</p>
+
+<ul>
+  <li><strong>A receiver with a measured installation</strong>: outdoor antenna at a
+recorded height, the feedline’s through loss measured on a NanoVNA at
+910.525 MHz with every adapter in place, and the receiver’s own noise
+floor logged every 15 minutes;</li>
+  <li><strong>every packet logged</strong>, with SNR and received power, so a weak packet
+and a missing one can be told apart;</li>
+  <li><strong>a step attenuator</strong>, each setting measured on the NanoVNA, to confirm
+the readings respond in step with the signal before they are trusted;</li>
+  <li><strong>two predictions written down first</strong>, frozen before the hardware
+arrived: one from the assumed budget, and one from the calibration in
+this article, for a station that behaves like the median one here;</li>
+  <li><strong>indoors against outdoors at the same house</strong>, two matched radios
+running at once, one on each antenna, to measure the installation
+penalty that Finding 8 could only model;</li>
+  <li><strong>signal reports in both directions</strong>, through round-trip traces, with
+the station’s own transmit power measured, so each traced repeater’s
+transmit power can be measured instead of assumed;</li>
+  <li><strong>portable tests afterward</strong>, with a repeater at a recorded mast height
+set up at chosen sites, so the transmitting end is known too.</li>
+</ul>
+
+<p>Paths with one end fully known turn detections into decibels and split
+the 50 dB between the station and everything else. Repeating them in
+leaf-on season, and comparing with 146 MHz over the same ground, would
+show which of these results are geometry and which are frequency.</p>
+
+<h2 id="appendix-methods">Appendix: methods</h2>
+
+<p><strong>Link budget.</strong> Assumed, not measured: 22 dBm transmit power, 3 dBi
+antennas and 1 dB of cable at each end. The receiver limit is thermal
+noise, −174 dBm/Hz plus 10·log10(62,500 Hz), plus a 6 dB noise figure,
+plus the spreading factor 7 decoding limit of −7.5 dB SNR: −127.5 dBm.
+The budget is 153.5 dB. Free-space loss is
+32.44 + 20·log10(d in km) + 20·log10(f in MHz), at 910.525 MHz. Predicted
+SNR is the margin minus 7.5 dB.</p>
+
+<p><strong>Terrain profiles.</strong> AWS Terrain Tiles (Terrarium encoding) at zoom 11,
+about 58 m per pixel at these latitudes, bare earth, read with bilinear
+interpolation. Samples every 60 m along the great circle, both endpoints
+included, with the earth’s bulge for an effective radius of 4/3 the real
+one. Antennas are at the assumed 10 m above the ground at each end,
+except in Finding 8. “Terrain line of
+sight” means every interior sample, with bulge, lies below the straight
+line between the antennas; it ignores the Fresnel zone.</p>
+
+<p><strong>Knife edge (P.526).</strong> For a ridge h meters above the line, at d1 and d2
+from its ends, v = h·√(2/λ·(1/d1 + 1/d2)), and
+J(v) = 6.9 + 20·log10(√((v − 0.1)² + 1) + v − 0.1) for v &gt; −0.78, else 0.</p>
+
+<p><strong>Epstein-Peterson.</strong> The upper convex hull of the profile from antenna to
+antenna. Corners closer than 1 km merge, keeping the higher. Each corner’s
+v is taken against the line between its two neighbors, and the J(v) values
+add.</p>
+
+<p><strong>Deygout.</strong> The sample with the largest v against the whole path is the
+main ridge; the same search then runs on each side of it, against the line
+from the end to the main ridge, to a depth of two. Samples within 1 km of a
+sub-path’s ends are skipped, and edges with v at or below −0.78 are not
+charged.</p>
+
+<p><strong>Bullington (P.526 / P.452 Eqs 14 to 22).</strong> If any terrain sample rises
+above the direct line, the path is blocked, and the steepest lines from each
+antenna over the terrain meet at the equivalent ridge, and Luc = J(v)
+there. Otherwise the path is clear, and Luc is J of the largest v of any
+sample against the direct line. Then
+L = Luc + (1 − e^(−Luc/6))·(10 + 0.02·d in km). The code matches the P.526
+implementation used for delta-Bullington on test profiles, clear and
+blocked.</p>
+
+<p><strong>Delta-Bullington.</strong> P.526 / P.452 Eq 40:
+Ld = Lbulla + max(Ldsph − Lbulls, 0), with Lbulla the Bullington loss over
+the real profile, Lbulls the same over the least-squares smooth-earth
+profile, and Ldsph the spherical-earth diffraction loss, vertical
+polarization, overland, effective radius 4/3.</p>
+
+<p><strong>Longley-Rice.</strong> <code class="language-plaintext highlighter-rouge">itmlogic</code> 1.2, a Python port of ITM 1.2.2, driven as
+NTIA’s <code class="language-plaintext highlighter-rouge">ITM_P2P_TLS</code> drives point-to-point mode. Surface refractivity 301
+N-units, scaled by the profile’s mean height; climate 5, continental
+temperate; ground permittivity 15 and conductivity 0.005 S/m; vertical
+polarization; variability mode 12; time, location and situation all at
+50%. The figure used is the excess loss over free space.</p>
+
+<p><strong>Installations (Finding 8).</strong> ITU-R P.2108 section 3.1 terminal
+correction, as P.2108-1 states it and its reference implementation
+computes it; P.2108-2 is in force and differences were not checked. For
+an antenna at h below the clutter’s representative height R, with
+h_dif = R − h, θ = atan(h_dif / 27 m) in degrees, and f in GHz,
+v = 0.342·√f·√(h_dif·θ), and the added loss is J(v) − 6.03. R is 10 m
+for suburban and 15 m for trees, chosen when canopy covers half or more
+of the 100 m around the antenna. Path loss is computed with the antenna
+at R. Building entry is P.2109’s median for traditional construction at
+horizontal incidence, 14.2 dB at 910.525 MHz. Each station’s likelihood
+is the mix, over installations, of the product over its pairs of
+Φ(margin / s) for heard and Φ(−margin / s) for unheard. Fitted are s,
+the offset, and in variants the scale on model decibels and the shares.
+The per-station spread is the interquartile range of the station
+intercepts in the censored SNR model with the slope fixed at 1, over the
+23 stations with at least three heard pairs; its interval resamples
+those 23 intercepts 1,000 times.</p>
+
+<p><strong>Implementation checks.</strong> These show the code reproduces the reference
+calculations. They say nothing about how well the models, fed 58 m
+bare-earth terrain, describe these paths.</p>
+
+<ul>
+  <li><strong>Longley-Rice</strong> matches the five point-to-point cases in
+<a href="https://github.com/NTIA/itm" target="_blank">NTIA’s reference implementation</a>
+to within 0.004 dB.</li>
+  <li><strong>Delta-Bullington</strong> matches 175 cases with no clutter from the ITU-R
+Study Group 3 validation examples for P.452, as distributed with
+<a href="https://github.com/eeveetza/Py452" target="_blank">Ivica Stevanovic’s reference implementation</a>,
+to within 0.001 dB.</li>
+  <li><strong>P.2108 and P.2109</strong> reproduce the validation values distributed with
+the reference implementations of
+<a href="https://github.com/eeveetza/p2108" target="_blank">P.2108</a> and
+<a href="https://github.com/eeveetza/p2109" target="_blank">P.2109</a>, and
+NTIA’s tabulated knife-edge values.</li>
+</ul>
+
+<p><strong>Software.</strong> Python 3.12, NumPy 2.5, SciPy 1.18, pandas 3.1.</p>
+
+<p><strong>Resampling.</strong> Every interval is a percentile interval from resampling
+the 72 observers with replacement, keeping each observer’s pairs
+together. Draws: 1,000 for AUC and the held-out log-loss comparisons, 300
+for the logistic regressions and half-heard margins, and 200 for the
+censored SNR regressions and the Finding 6, 7 and 8 fits. Fits with a
+baseline per repeater resample repeaters instead, 300 draws from hearing
+and 200 from SNR. Distance bands
+are fixed by distance, so they do not change between draws. Model
+comparisons use the same draws for both models. A second version
+resamples observers and repeaters independently and weights each pair by
+the product of their counts.</p>
+
+<p><strong>Within-band AUC.</strong> Within each band (0 to 5, 5 to 10, 10 to 20, 20 to
+30, 30 to 50 and 50 to 100 km), every heard pair is compared with every
+unheard pair. The comparisons from all bands are pooled, so each band
+counts in proportion to its heard × unheard pairs. A tie counts one half.</p>
+
+<p><strong>Half-heard margin.</strong> A probit fit by maximum likelihood,
+P(heard) = Φ((margin − offset) / spread), over pairs within 30 km. The
+offset is the margin at which a pair is heard half the time.</p>
+
+<p><strong>Regressions.</strong> The logistic models give each observer its own intercept
+(bounded at ±30 on the log-odds scale, for observers who heard nothing).
+The conditional version instead maximizes the exact likelihood of each
+observer’s heard set given how many it heard. The ratio in Finding 3 is
+the terrain coefficient over the free-space coefficient. The smooth
+distance curve in Finding 2 is a natural cubic spline in log10 distance
+with 4 degrees of freedom; its held-out log-loss uses ten folds of whole
+observers and no observer intercepts. The censored SNR model is a Tobit
+regression with an intercept per observer and one normal spread. Each
+pair’s best SNR is the outcome; an unheard pair counts as below −7.5 dB,
+and a pair with any reading at or above +10 dB, where the radios
+saturate, counts as at least its best reading. The
+offset in Finding 1 is the same model with the slope on predicted SNR
+fixed at 1 and one common intercept. The per-repeater versions in Finding
+3 are the same conditional fit and Tobit with repeaters in place of
+observers.</p>
+
+<p><strong>Filter.</strong> A heard pair is dropped when every one of its reports has
+received power more than 3 dB above the free-space prediction for the
+posted positions under the assumed budget.</p>
+
+<p><strong>Data.</strong> <a href="/hamradio/assets/terrain_models_915mhz_2026-12_pairs.csv">One row per pair, anonymized</a>:
+observer and repeater numbers, region, distance, heard, terrain line of
+sight, free-space loss and each model’s loss. It leaves out station names,
+keys and positions. The analysis scripts are <code class="language-plaintext highlighter-rouge">spiral1j.py</code>, <code class="language-plaintext highlighter-rouge">spiral1i.py</code> with
+<code class="language-plaintext highlighter-rouge">mesh_geo/itu_clutter.py</code>, <code class="language-plaintext highlighter-rouge">spiral1h.py</code>,
+<code class="language-plaintext highlighter-rouge">spiral1h_wide.py</code>, <code class="language-plaintext highlighter-rouge">spiral1g.py</code>, <code class="language-plaintext highlighter-rouge">spiral1d_compare.py</code>, <code class="language-plaintext highlighter-rouge">spiral1e.py</code>,
+<code class="language-plaintext highlighter-rouge">spiral1f.py</code> and <code class="language-plaintext highlighter-rouge">article_figures.py</code> in my mesh analysis repository,
+and the pass criteria for every test are recorded there before the test
+ran.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img');
+  </script>
+
+  
+  <!-- Mermaid diagrams: only on pages with "mermaid: true" in their front matter.
+       kramdown renders a ```mermaid fence as either <pre><code class="language-mermaid">
+       or, with Rouge highlighting, <div class="language-mermaid highlighter-rouge">.
+       Both are turned into <div class="mermaid"> before rendering. -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    document.querySelectorAll('div.language-mermaid, pre > code.language-mermaid').forEach(function (el) {
+      var code = el.matches('code') ? el : el.querySelector('code');
+      var block = el.matches('code') ? el.parentElement : el;
+      if (!code || !block) return;
+      var diagram = document.createElement('div');
+      diagram.className = 'mermaid';
+      diagram.textContent = code.textContent;
+      block.replaceWith(diagram);
+    });
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+    await mermaid.run({ querySelector: '.mermaid' });
+  </script>
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>
