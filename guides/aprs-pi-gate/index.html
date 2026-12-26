@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>APRS Pi-Gate with a Strict Transmit Whitelist | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="APRS Pi-Gate with a Strict Transmit Whitelist" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A pi-gate is a Raspberry Pi and a 2 m radio that join the local APRS network to the internet’s APRS-IS, in both directions, without transmitting for strangers. Every packet heard on 144.390 MHz goes up to APRS-IS, where it shows on maps such as aprs.fi. Only APRS messages addressed to whitelisted callsigns come back down on RF. The result: a handheld in the house or the yard can send a text message to a phone through an SMS gateway and get the reply, and the gateway adds nothing else to the shared frequency." />
+<meta property="og:description" content="A pi-gate is a Raspberry Pi and a 2 m radio that join the local APRS network to the internet’s APRS-IS, in both directions, without transmitting for strangers. Every packet heard on 144.390 MHz goes up to APRS-IS, where it shows on maps such as aprs.fi. Only APRS messages addressed to whitelisted callsigns come back down on RF. The result: a handheld in the house or the yard can send a text message to a phone through an SMS gateway and get the reply, and the gateway adds nothing else to the shared frequency." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/guides/aprs-pi-gate/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/guides/aprs-pi-gate/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-26T05:07:04+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="APRS Pi-Gate with a Strict Transmit Whitelist" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-26T05:07:04+00:00","datePublished":"2026-12-26T05:07:04+00:00","description":"A pi-gate is a Raspberry Pi and a 2 m radio that join the local APRS network to the internet’s APRS-IS, in both directions, without transmitting for strangers. Every packet heard on 144.390 MHz goes up to APRS-IS, where it shows on maps such as aprs.fi. Only APRS messages addressed to whitelisted callsigns come back down on RF. The result: a handheld in the house or the yard can send a text message to a phone through an SMS gateway and get the reply, and the gateway adds nothing else to the shared frequency.","headline":"APRS Pi-Gate with a Strict Transmit Whitelist","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/guides/aprs-pi-gate/"},"url":"https://hatandspecs.github.io/hamradio/guides/aprs-pi-gate/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>APRS Pi-Gate with a Strict Transmit Whitelist</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Last checked: December 23, 2026
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide.</strong>
+  Status: built and measured, last checked against its articles December 23, 2026.
+  Source articles: <a href="/hamradio/articles/aprs-igate-bidirectional-whitelist/">A Bidirectional APRS iGate with a Strict Whitelist</a>; <a href="/hamradio/articles/aprs-igate-check-in-2026-10/">iGate Check-In: a Taller Mast, and Eight Days of Log History</a>.
+</div>
+    <p>A pi-gate is a Raspberry Pi and a 2 m radio that join the local APRS
+network to the internet’s APRS-IS, in both directions, without
+transmitting for strangers. Every packet heard on 144.390 MHz goes up to
+APRS-IS, where it shows on maps such as aprs.fi. Only APRS messages
+addressed to whitelisted callsigns come back down on RF. The result: a
+handheld in the house or the yard can send a text message to a phone
+through an SMS gateway and get the reply, and the gateway adds nothing
+else to the shared frequency.</p>
+
+<p><img src="/hamradio/assets/images/aprs_igate_bidirectional_whitelist/ft5d-rx-sms-first-downlink-laptop-prototype.jpg" alt="An SMS from a phone, delivered over RF to an FT5DR: phone to the web to the gateway to RF to the radio. The phone number on the radio's screen is blacked out." width="40%" /></p>
+
+<p>The build is an SD card for a Raspberry Pi 3B+ that boots into Dire Wolf
+and the whitelist. The card is configured and built on a Linux computer,
+then the Pi is plugged in and left alone. The code, the full walkthrough
+and every command are in the project repository,
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist">aprs_igate_bidirectional_whitelist</a>;
+this guide is the order of work and the checks.</p>
+
+<p>How it was built, from a laptop prototype to the Pi, and why the
+whitelist exists:
+<a href="/hamradio/articles/aprs-igate-bidirectional-whitelist/">the iGate article</a>.
+How far it hears and what the antenna height changed:
+<a href="/hamradio/articles/aprs-igate-check-in-2026-10/">the October check-in</a>.</p>
+
+<p><strong>Where it stands.</strong> On the air as KD3CCO-10 on a Pi 3B+ with an FT-2900R,
+a Digirig Lite and a PiShop UPS HAT. A second card, built 2026-12-22 from
+the same configuration, is the spare. The UPS shutdown and unattended
+restart were verified with real plug pulls on 2026-10-12.</p>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/aprs_igate_bidirectional_whitelist/pi-gate-stool-2026-12.jpg" alt="The pi-gate as it runs: an FT-2900R tuned to 144.390 on a Yaesu bench supply, and the Pi in its black case with ferrite chokes on its cables, on a small wooden folding stool by a curtained window. The labels on the case are pixelated." width="45%" /></p>
+
+<h2 id="design-summary">Design summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Software</td>
+      <td>Dire Wolf, installed by the Pi’s first boot; the repository’s scripts and services around it</td>
+    </tr>
+    <tr>
+      <td>Receive</td>
+      <td>Every packet decoded on 144.390 MHz, gated to APRS-IS</td>
+    </tr>
+    <tr>
+      <td>Transmit</td>
+      <td>APRS messages to callsigns in <code class="language-plaintext highlighter-rouge">WHITELIST_CALLS</code> only; positions, telemetry and other traffic dropped</td>
+    </tr>
+    <tr>
+      <td>Computer</td>
+      <td>Raspberry Pi 3B+ (a 3A+ needs a powered USB hub for the Digirig)</td>
+    </tr>
+    <tr>
+      <td>Radio interface</td>
+      <td>Digirig Lite: USB sound card and PTT on a CM108 GPIO pin, no CAT</td>
+    </tr>
+    <tr>
+      <td>Radio</td>
+      <td>FT-2900R here; a VX-6R and a Radtel 880G work on the same Digirig profile; a Yaesu FTX-1 works over its own USB</td>
+    </tr>
+    <tr>
+      <td>Antenna</td>
+      <td>N9TAX 2 m slim jim outdoors, common-mode choke at the feedpoint</td>
+    </tr>
+    <tr>
+      <td>Power</td>
+      <td>5 V 2.5 A supply; optional PiShop UPS HAT for clean shutdown and restart</td>
+    </tr>
+    <tr>
+      <td>Access</td>
+      <td>SSH to <code class="language-plaintext highlighter-rouge">igate@aprs-igate.local</code>; web monitor on port 8080</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="materials">Materials</h2>
+
+<ul>
+  <li>Raspberry Pi 3B+, a case, and a 5 V 2.5 A supply</li>
+  <li>microSD card, 8 GB or more, a name brand (32 GB here)</li>
+  <li>Digirig Lite and the Digirig cable for the radio</li>
+  <li>A 2 m FM radio that takes external PTT</li>
+  <li>An outdoor 2 m antenna, coax as short as reaches, a common-mode choke at
+the feedpoint, and ferrite clamps for the USB and power leads</li>
+  <li>Optional: a PiShop UPS HAT, or an Adafruit PiRTC (product 4282) DS3231
+clock with a CR1220 cell</li>
+  <li>An amateur license and an APRS-IS passcode for the callsign</li>
+</ul>
+
+<p><img src="/hamradio/assets/images/aprs_igate_bidirectional_whitelist/ft2900r-pi-gate-tripod-antenna.jpg" alt="The FT-2900R pi-gate on a table: the mobile radio on a bench supply at 144.390, the Pi in its black case at right, and the antenna on a tripod behind." width="45%" />
+<img src="/hamradio/assets/images/aprs_igate_bidirectional_whitelist/ups-hat-installed.jpg" alt="A UPS HAT seated on the Pi's GPIO header inside its case, with a lithium cell, status LEDs and a ferrite choke on the USB lead" width="45%" /></p>
+
+<p>The reason for each part is in the repository’s
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist/blob/main/docs/build/hardware.md">hardware list</a>.</p>
+
+<h2 id="tools">Tools</h2>
+
+<ul>
+  <li>A Linux computer with <code class="language-plaintext highlighter-rouge">sudo</code>, <code class="language-plaintext highlighter-rouge">git</code>, and the tools the build checks for:
+<code class="language-plaintext highlighter-rouge">losetup</code>, <code class="language-plaintext highlighter-rouge">mount</code>, <code class="language-plaintext highlighter-rouge">rsync</code>, <code class="language-plaintext highlighter-rouge">openssl</code>, <code class="language-plaintext highlighter-rouge">curl</code>, <code class="language-plaintext highlighter-rouge">xz</code> and <code class="language-plaintext highlighter-rouge">dd</code></li>
+  <li>A microSD card reader</li>
+  <li>WiFi on the Pi’s network, for the first boot’s Dire Wolf install</li>
+</ul>
+
+<h2 id="steps">Steps</h2>
+
+<ol>
+  <li>
+    <p><strong>Clone the repository</strong> on the Linux computer:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist.git ~/git_repos/aprs_igate_bidirectional_whitelist
+</code></pre></div>    </div>
+  </li>
+  <li><strong>Make the station the operator’s own</strong> in <code class="language-plaintext highlighter-rouge">igate.conf</code>: <code class="language-plaintext highlighter-rouge">MYCALL</code> (the
+gateway’s call and SSID), <code class="language-plaintext highlighter-rouge">IGLOGIN_CALL</code>, <code class="language-plaintext highlighter-rouge">WHITELIST_CALLS</code>,
+<code class="language-plaintext highlighter-rouge">BEACON_GRID</code>, <code class="language-plaintext highlighter-rouge">BEACON_COMMENT</code>, <code class="language-plaintext highlighter-rouge">STATUS_TEXT</code>, <code class="language-plaintext highlighter-rouge">RADIO</code> (<code class="language-plaintext highlighter-rouge">digirig</code> or
+<code class="language-plaintext highlighter-rouge">ftx1</code>), and the self-test’s <code class="language-plaintext highlighter-rouge">SELFTEST_TO</code> and <code class="language-plaintext highlighter-rouge">SELFTEST_FROM</code>.</li>
+  <li><strong>Add the secrets.</strong> Copy <code class="language-plaintext highlighter-rouge">igate.secrets.example</code> to <code class="language-plaintext highlighter-rouge">igate.secrets</code>
+(the APRS-IS passcode) and <code class="language-plaintext highlighter-rouge">pi.secrets.example</code> to <code class="language-plaintext highlighter-rouge">pi.secrets</code> (the
+Pi’s password and each WiFi network, in order of preference). Both are
+gitignored.</li>
+  <li><strong>Set up the Pi in <code class="language-plaintext highlighter-rouge">pi.conf</code>:</strong> <code class="language-plaintext highlighter-rouge">PI_WIFI_COUNTRY</code> (required, or the
+Pi’s WiFi stays off), <code class="language-plaintext highlighter-rouge">PI_SSH_PUBKEY</code>, <code class="language-plaintext highlighter-rouge">PI_UPS</code> (<code class="language-plaintext highlighter-rouge">auto</code> if a UPS HAT
+might be fitted) and <code class="language-plaintext highlighter-rouge">PI_RTC</code> (<code class="language-plaintext highlighter-rouge">ds3231</code> with a clock or the HAT).</li>
+  <li>
+    <p><strong>Check, build and write the card.</strong> <code class="language-plaintext highlighter-rouge">flash</code> refuses anything that is
+not a removable disk and asks for the name twice. Find the card with
+<code class="language-plaintext highlighter-rouge">lsblk</code>, and put its name in place of the placeholder <code class="language-plaintext highlighter-rouge">/dev/sdX</code>:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs_igate_bidirectional_whitelist <span class="o">&amp;&amp;</span> ./build_pi_image.sh check
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs_igate_bidirectional_whitelist <span class="o">&amp;&amp;</span> ./build_pi_image.sh build
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs_igate_bidirectional_whitelist <span class="o">&amp;&amp;</span> ./build_pi_image.sh flash /dev/sdX
+</code></pre></div>    </div>
+  </li>
+  <li><strong>Set the radio’s time-out timer to three minutes</strong> and tune it to
+144.390 MHz FM. Nothing in software can unkey a stuck transmitter.</li>
+  <li><strong>Boot it.</strong> Card in, radio connected, power last. The first boot
+reboots once, then installs Dire Wolf over WiFi, which takes several
+minutes.</li>
+  <li>
+    <p><strong>Log in and check it:</strong></p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh igate@aprs-igate.local
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/aprs-igate <span class="o">&amp;&amp;</span> ./deploy_igate.sh status
+</code></pre></div>    </div>
+
+    <p>The web monitor, on port 8080 of the Pi, shows the same thing live:
+each packet and what the gateway did with it.</p>
+
+    <p><img src="/hamradio/assets/images/aprs_igate_bidirectional_whitelist/web-monitor-phone-live-feed.png" alt="The web monitor on a phone: state running, call KD3CCO-10, whitelist KD3CCO*, and a live feed of packets labeled RF RX, RF to IS UP, IS SERVER, TX LOCAL and IS DROP" width="40%" /></p>
+  </li>
+</ol>
+
+<p>The walkthrough with every check and fix, from a blank card to a gateway
+on the air, is the repository’s
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist/blob/main/docs/build/pi-gate-setup.md">pi-gate setup</a>.</p>
+
+<h2 id="tests">Tests</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>How</th>
+      <th>Target</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Service up</td>
+      <td><code class="language-plaintext highlighter-rouge">./deploy_igate.sh status</code></td>
+      <td><code class="language-plaintext highlighter-rouge">iGate running (bare-metal): direwolf pid N</code>, with <code class="language-plaintext highlighter-rouge">rigctld</code> only on a CAT radio</td>
+    </tr>
+    <tr>
+      <td>Receiving</td>
+      <td><code class="language-plaintext highlighter-rouge">./deploy_igate.sh monitor</code> for a few minutes</td>
+      <td><code class="language-plaintext highlighter-rouge">RF RX</code> lines while there is traffic on 144.390</td>
+    </tr>
+    <tr>
+      <td>Control ports shut</td>
+      <td><code class="language-plaintext highlighter-rouge">ss -tln \| grep -E '8000\|8001'</code></td>
+      <td>No output: Dire Wolf’s AGW and KISS ports authenticate nothing</td>
+    </tr>
+    <tr>
+      <td>Delivery round trip</td>
+      <td><code class="language-plaintext highlighter-rouge">./deploy_igate.sh selftest</code></td>
+      <td>The test message reaches the operator’s own phone</td>
+    </tr>
+    <tr>
+      <td>Web monitor</td>
+      <td><code class="language-plaintext highlighter-rouge">http://aprs-igate.local:8080/</code> on the local network</td>
+      <td>The page loads and shows recent packets</td>
+    </tr>
+    <tr>
+      <td>Survives a reboot</td>
+      <td><code class="language-plaintext highlighter-rouge">sudo reboot</code>, wait two minutes, <code class="language-plaintext highlighter-rouge">status</code> again</td>
+      <td>Running, with no manual step</td>
+    </tr>
+    <tr>
+      <td>UPS, if fitted</td>
+      <td>Pull mains with the Pi running</td>
+      <td>Clean shutdown 60 s into the outage; boots on its own when mains returns</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a check to run in order after the first
+boot, with the command and what a working gateway shows. The first three
+need nothing on the air; the round trip proves the whole path, from
+APRS-IS through the whitelist to RF and back to a phone.</p>
+
+<h2 id="known-failure-modes">Known failure modes</h2>
+
+<ul>
+  <li><strong>The transmitter keys and stays keyed.</strong> A 3-conductor plug in the
+Digirig’s 4-conductor socket bridges PTT to ground. Check the cable
+before the first boot; the radio’s time-out timer is the backstop.</li>
+  <li><strong>The sound card resets every other transmission at full power.</strong> RF on
+the USB cable. The cure on this station took the feedpoint choke, the
+ferrites and the outdoor antenna together; see
+<a href="/hamradio/articles/aprs-igate-bidirectional-whitelist/">the iGate article</a>.</li>
+  <li><strong>A mobile whip on an indoor tripod hears little and is heard less.</strong> It
+needs the feedline as its counterpoise. An end-fed half-wave such as the
+slim jim does not.</li>
+  <li><strong>A Pi 3A+ does not see the Digirig.</strong> Its one USB port has no hub chip
+behind it. Use a 3B+, or a powered hub.</li>
+  <li><strong>Packets are stamped with the wrong time after an outage.</strong> No clock.
+Fit the DS3231 or the UPS HAT and set <code class="language-plaintext highlighter-rouge">PI_RTC = ds3231</code>.</li>
+  <li><strong>Two cards with the same configuration run at once.</strong> Both use the
+hostname <code class="language-plaintext highlighter-rouge">aprs-igate</code> and the same callsign. Run only one.</li>
+</ul>
+
+  </main>
+
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

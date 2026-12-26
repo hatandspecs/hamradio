@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>First Light on an SDRplay RSPduo, with SDR++ on Fedora | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="First Light on an SDRplay RSPduo, with SDR++ on Fedora" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="How I got here" />
+<meta property="og:description" content="How I got here" />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/rspduo-first-light-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/rspduo-first-light-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-19T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="First Light on an SDRplay RSPduo, with SDR++ on Fedora" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-19T00:00:00+00:00","datePublished":"2026-12-19T00:00:00+00:00","description":"How I got here","headline":"First Light on an SDRplay RSPduo, with SDR++ on Fedora","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/rspduo-first-light-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/rspduo-first-light-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>First Light on an SDRplay RSPduo, with SDR++ on Fedora</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 19, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <h2 id="how-i-got-here">How I got here</h2>
+
+<p>I bought the SDRplay RSPduo as test equipment, a measurement front end
+for a 915 MHz MeshCore listener, and did not expect it to be fun. Until
+now I had not thought much about USB SDR receivers, and I did not see
+what the fun would be. I do have a lot of fun tuning my Yaesu FTX-1 and
+FT5DR to receive-only bands to listen to shortwave AM, broadcast FM and
+airband, and I do not know why I never connected that enjoyment to a
+receive-only SDR.</p>
+
+<p>Once the software was configured on Fedora and broadcast FM came in,
+this felt exciting. I worked out what the controls in SDR++ do, got the
+waterfall looking how I wanted, and watched how the picture changed
+with sample rate and bandwidth. What I had not appreciated is HF: the
+RSPduo tunes down to 40 m and demodulates SSB and CW. CW copied
+cleanly and SSB was readable, both on a 2 m and 70 cm whip about a
+twentieth of a wavelength long at 7 MHz. My FT5DR cannot do that, and
+unlike my FTX-1 the RSPduo is small and inexpensive enough to throw in
+a bag. Watching “the singing rainbows” (CW and broadcast music) and
+“the talking rainbows” (SSB and FM voice) scroll down the waterfall is
+delightful.</p>
+
+<h2 id="the-experiment---first-light-from-the-sdr">The Experiment - First light from the SDR</h2>
+
+<p>This article is first light: connect the RSPduo to a Fedora laptop,
+attach two antennas, install SDRplay’s API, SoapySDR and one graphical
+receiver program, and see what the radio hears. The program is SDR++,
+from Fedora’s repositories, reaching the radio through SoapySDR. None of
+Fedora’s SDR programs can see an SDRplay radio as packaged, so most of
+the install is one driver built from source. The scripts that do it, and
+the notes behind them, are in my
+<a href="https://github.com/hatandspecs/sdrplay-rspduo-fedora">sdrplay-rspduo-fedora</a>
+repository on GitHub.</p>
+
+<p>The RSPduo is a receive-only software-defined radio covering 1 kHz to
+2 GHz, with two tuners that can run separately or together. It sends raw
+samples over USB and the laptop does all the demodulating. The laptop
+runs Fedora 45, x86_64, kernel 7.3, with SELinux enforcing.</p>
+
+<p>The steps, in order:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Step</th>
+      <th>What</th>
+      <th>Done by</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Connect the RSPduo to the laptop</td>
+      <td>USB-B to USB-A cable</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Attach the two antennas</td>
+      <td>Signal Stick on tuner 2, 915 MHz whip on tuner 1</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Install SDRplay’s API</td>
+      <td><code class="language-plaintext highlighter-rouge">install_sdrplay_fedora.sh --system-only</code></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Install SoapySDR and the SDRplay driver for it</td>
+      <td><code class="language-plaintext highlighter-rouge">install_sdr_apps_fedora.sh</code></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Install SDR++</td>
+      <td><code class="language-plaintext highlighter-rouge">install_sdr_apps_fedora.sh</code> (same run)</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Run SDR++ and try it out</td>
+      <td>by hand</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Both scripts are in my
+<a href="https://github.com/hatandspecs/sdrplay-rspduo-fedora">sdrplay-rspduo-fedora</a>
+repository.</p>
+
+<h2 id="1-connecting-the-rspduo-to-the-laptop">1. Connecting the RSPduo to the laptop</h2>
+
+<p>The RSPduo has one USB-B socket and no power input: it runs from USB and
+comes without a cable. A USB-B to USB-A cable, the kind printers use,
+connects it to the laptop.</p>
+
+<p>Fedora recognizes the RSPduo by name before any SDRplay software is
+installed. These are the outputs with only the cable connected, on
+2026-12-19:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ lsusb -d 1df7:3020
+Bus 001 Device 018: ID 1df7:3020 SDRplay RSPduo
+
+$ lsusb -t
+/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/12p, 480M
+    |__ Port 003: Dev 018, If 0, Class=Vendor Specific Class, Driver=[none], 480M
+
+$ lsusb -v -d 1df7:3020 | grep -E 'bcdUSB|idVendor|idProduct|iSerial|MaxPower'
+  bcdUSB               2.00
+  idVendor           0x1df7 SDRplay
+  idProduct          0x3020 RSPduo
+  iSerial                 0
+    MaxPower              400mA
+
+$ ls -l /dev/bus/usb/001/018
+crw-rw-r--+ 1 root root 189, 17 Dec 19 14:04 /dev/bus/usb/001/018
+</code></pre></div></div>
+
+<p>(<code class="language-plaintext highlighter-rouge">lsusb -t</code> trimmed to the root hub and the RSPduo.)</p>
+
+<p><strong>Reading the output.</strong></p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">1df7:3020</code></strong> is the USB vendor ID (SDRplay) and product ID
+(RSPduo). The names come from Fedora’s own <code class="language-plaintext highlighter-rouge">hwdata</code> package, not from
+SDRplay’s installer.</li>
+  <li><strong>480M</strong> is USB 2.0 high speed, which is what the RSPduo uses
+(<code class="language-plaintext highlighter-rouge">bcdUSB 2.00</code>). A 12M here would mean a bad cable or hub, and the
+radio cannot stream at that speed.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">Driver=[none]</code> is normal.</strong> No kernel driver claims an SDR. The
+SDRplay API service opens it from user space through libusb.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">iSerial 0</code></strong> means the USB descriptor carries no serial number
+string. The SDRplay API reads the serial over its own protocol.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">MaxPower 400mA</code></strong> is what the radio asks of the port. The
+datasheet gives 180 mA with one tuner running and 280 mA with both,
+before the bias-T.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">crw-rw-r--+</code></strong>: the device node belongs to root, and the <code class="language-plaintext highlighter-rouge">+</code> marks
+an access control list that gives my login read and write access.
+systemd ships a list of software radios
+(<code class="language-plaintext highlighter-rouge">70-software-radio.hwdb</code>) that includes <code class="language-plaintext highlighter-rouge">1df7:3020</code>, and its
+<code class="language-plaintext highlighter-rouge">70-uaccess.rules</code> grants the logged-in user access to anything on
+that list. SDRplay’s installer adds its own rule opening <code class="language-plaintext highlighter-rouge">1df7:*</code>
+devices to all users; the API service runs as root and needs neither.</li>
+</ul>
+
+<p>The device number (018) changes with every replug; the ID does not.</p>
+
+<h2 id="2-attaching-the-two-antennas">2. Attaching the two antennas</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Socket label on the case</th>
+      <th>Name in SDR++</th>
+      <th>Antenna</th>
+      <th>Covers, for this session</th>
+      <th>Bias-T</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tuner 1, 50Ω</td>
+      <td><code class="language-plaintext highlighter-rouge">Tuner 1 50 ohm</code></td>
+      <td>Tenmory 915 MHz whip</td>
+      <td>902 to 928 MHz ISM band</td>
+      <td>none on this port</td>
+    </tr>
+    <tr>
+      <td>Tuner 2, 50Ω, BIAS</td>
+      <td><code class="language-plaintext highlighter-rouge">Tuner 2 50 ohm</code></td>
+      <td>SignalStuff Signal Stick, through an SMA adapter</td>
+      <td>88 to 450 MHz: FM broadcast, weather radio, 2 m, 70 cm</td>
+      <td>4.7 V, off by default</td>
+    </tr>
+    <tr>
+      <td>Tuner 1, HIGH Z (screw terminals)</td>
+      <td><code class="language-plaintext highlighter-rouge">Tuner 1 Hi-Z</code></td>
+      <td>not used</td>
+      <td>HF, high-impedance wires</td>
+      <td>none</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per input. The first column is what is
+printed on the top of the case, the second is the name SDR++ shows in
+its antenna list. In single-tuner mode SDR++ can switch between the two
+50 ohm ports in software while streaming, so both whips stay connected
+and nothing gets recabled.</p>
+
+<p><strong>Choosing the tuner for each antenna.</strong> The two 50 ohm ports have the
+same coverage (1 kHz to 2 GHz), the same eleven automatic front-end
+filters, and the same switchable FM and DAB broadcast notch filters,
+per the datasheet. The difference is the bias-T, a 4.7 V supply for a
+masthead preamplifier, which only tuner 2 has. So the antenna that will
+eventually share its line with something DC can destroy goes on tuner 1:</p>
+
+<ul>
+  <li><strong>915 MHz whip on tuner 1.</strong> A 915 MHz SAW band-pass filter will sit
+in this line for the MeshCore listener, and DC destroys it. Tuner 1
+cannot put DC on it by mistake.</li>
+  <li><strong>Signal Stick on tuner 2.</strong> A passive whip has no use for the bias-T,
+and nothing in this line can be damaged by a few volts left on by
+mistake. The bias-T stays off anyway: SDRplay’s API specification
+gives its default as off, the SoapySDR driver does not change it when
+the radio opens, and SDR++’s SoapySDR source has no control for it.</li>
+</ul>
+
+<p><strong>The broadcast FM notch costs 2 m signal.</strong> The datasheet rates the FM
+notch at more than 50 dB of rejection from 85 to 107 MHz, and at more
+than 3 dB of loss from 144 to 148 MHz. It is off by default in the API
+and SDR++ cannot turn it on, so it does not affect this session.</p>
+
+<p><strong>The 915 MHz whip is tuned low.</strong> I swept this whip on my NanoVNA on
+2026-12-16, lying flat on a surface: SWR 2.42 at 910.525 MHz, with its
+best match, 2.06, at 861 MHz. SWR 2.42 means a reflection coefficient
+of (2.42 − 1) / (2.42 + 1) = 0.415, so 17% of the power is reflected,
+a mismatch loss of 0.82 dB. For receiving, under 1 dB is a small
+penalty. It is good enough for first light. The sweep with the whip
+upright, as it stands here, has not been done.</p>
+
+<p>The setup is on my kitchen table: the RSPduo on a small tripod, both
+whips vertical on the top-panel sockets. Both antennas are indoors at
+table height, so anything not heard may be the location, not the radio.</p>
+
+<blockquote>
+  <p>The RSPduo on a tripod on the kitchen table, the Signal Stick on tuner 2 and the 915 MHz whip on tuner 1<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/kitchen-table-setup.jpg" alt="The RSPduo on a tripod on the kitchen table, the Signal Stick on tuner 2 and the 915 MHz whip on tuner 1" /></p>
+</blockquote>
+
+<blockquote>
+  <p>The RSPduo top panel up close: tuner 2 with its bias-T on the left, tuner 1 with its 50 ohm SMA and Hi-Z terminal block on the right<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/top-panel.jpg" alt="The RSPduo top panel up close: tuner 2 with its bias-T on the left, tuner 1 with its 50 ohm SMA and Hi-Z terminal block on the right" /></p>
+</blockquote>
+
+<p><strong>Reading the photos.</strong> The tall whip is the Signal Stick, on the
+socket marked <code class="language-plaintext highlighter-rouge">Tuner 2 50Ω BIAS</code>. The short one is the 915 MHz whip, on
+<code class="language-plaintext highlighter-rouge">Tuner 1 50Ω</code>, with a “915” tag on its base. The green terminal block is tuner 1’s <code class="language-plaintext highlighter-rouge">Hi-Z</code> input, the
+HF port, unused here.</p>
+
+<h3 id="keeping-strong-signals-out-of-the-input">Keeping strong signals out of the input</h3>
+
+<p>The RSPduo’s maximum input is 0 dBm continuous and 10 dBm for short
+bursts. A transmitter near a receive antenna can exceed that. Free-space
+path loss gives a rough level at the RSPduo’s input:</p>
+
+<p><em>P</em><sub>in</sub> = <em>P</em><sub>tx</sub> − (20 log<sub>10</sub> <em>d</em> + 20 log<sub>10</sub> <em>f</em> − 27.55)</p>
+
+<p>with <em>P</em> in dBm, <em>d</em> in meters and <em>f</em> in MHz, and both antennas taken
+as 0 dBi.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter</th>
+      <th>Power</th>
+      <th>Distance to the whip</th>
+      <th>Estimated input</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Handheld on 146 MHz</td>
+      <td>5 W (+37 dBm)</td>
+      <td>3 m</td>
+      <td>+12 dBm</td>
+    </tr>
+    <tr>
+      <td>Handheld on 146 MHz</td>
+      <td>5 W</td>
+      <td>10 m</td>
+      <td>+2 dBm</td>
+    </tr>
+    <tr>
+      <td>Handheld on 146 MHz</td>
+      <td>0.5 W (+27 dBm)</td>
+      <td>10 m</td>
+      <td>−8 dBm</td>
+    </tr>
+    <tr>
+      <td>APRS gateway on 144.39 MHz</td>
+      <td>5 W</td>
+      <td>10 m</td>
+      <td>+2 dBm</td>
+    </tr>
+    <tr>
+      <td>APRS gateway on 144.39 MHz</td>
+      <td>75 W (+49 dBm)</td>
+      <td>10 m</td>
+      <td>+14 dBm</td>
+    </tr>
+    <tr>
+      <td>MeshCore companion on 910.525 MHz</td>
+      <td>+22 dBm</td>
+      <td>1 m</td>
+      <td>−10 dBm</td>
+    </tr>
+    <tr>
+      <td>MeshCore companion on 910.525 MHz</td>
+      <td>+22 dBm</td>
+      <td>0.3 m</td>
+      <td>+1 dBm</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one transmitter at one distance from
+the receive whip. The last column estimates the power arriving at the
+RSPduo’s input, in dBm (decibels relative to one milliwatt). Anything
+above 0 dBm is over the continuous limit and anything above +10 dBm is
+over the short-term limit. Below about −20 dBm the input is comfortable.
+These are estimates, not measurements: they ignore antenna gain (a few
+dB either way), and inside a wavelength or two of the transmitting
+antenna (2 m on the 2 m band) the free-space formula no longer holds.
+Read them as orders of magnitude.</p>
+
+<p>My APRS gateway transmits on 144.39 MHz from an antenna at 27 ft, and
+its radio has run anywhere from 5 W to 75 W this autumn. A 5 W packet
+burst lasting a fraction of a second is under the 10 dBm short-term
+limit at 10 m; at 75 W it is not. For my own handheld or the gateway, a
+30 dB pad in the 2 m line takes every row in the table below 0 dBm. The
+MeshCore companion stays a meter or more from the 915 MHz whip.</p>
+
+<!-- BENCH: gateway power on the day, and the distance from its antenna
+to the bench. Pad in or out for the 2 m session. -->
+
+<h2 id="3-installing-sdrplays-api-on-fedora">3. Installing SDRplay’s API on Fedora</h2>
+
+<p>Every program that talks to an SDRplay radio goes through SDRplay’s API:
+a free but closed-source library (<code class="language-plaintext highlighter-rouge">libsdrplay_api.so.3</code>) and a service
+(<code class="language-plaintext highlighter-rouge">sdrplay_apiService</code>) that runs as root under systemd and owns the USB
+device. SDRplay distributes it as a Linux installer; Fedora does not
+package it.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/hatandspecs/sdrplay-rspduo-fedora.git <span class="se">\</span>
+    ~/git_repos/sdrplay-rspduo-fedora
+<span class="nb">cd</span> ~/git_repos/sdrplay-rspduo-fedora
+<span class="nb">mkdir</span> <span class="nt">-p</span> refs
+curl <span class="nt">-L</span> <span class="nt">-o</span> refs/SDRplay_RSP_API-Linux-3.15.2.run <span class="se">\</span>
+    https://www.sdrplay.com/software/SDRplay_RSP_API-Linux-3.15.2.run
+./install_sdrplay_fedora.sh <span class="nt">--system-only</span>
+</code></pre></div></div>
+
+<p>The script checks the installer’s SHA-256, then runs it. SDRplay’s
+installer is interactive: RETURN to show the license, <code class="language-plaintext highlighter-rouge">q</code> to leave the
+pager, <code class="language-plaintext highlighter-rouge">y</code> to accept it, <code class="language-plaintext highlighter-rouge">y</code> for the default paths, and my sudo
+password. It expects Debian: it asks <code class="language-plaintext highlighter-rouge">dpkg</code> for the machine
+architecture, and Fedora has no <code class="language-plaintext highlighter-rouge">dpkg</code>, so the script supplies a
+stand-in that answers that one question. The rest of the installer
+handles Fedora on its own. The script then labels the service binary
+<code class="language-plaintext highlighter-rouge">bin_t</code> for SELinux, restarts the service, and runs a C self-test that
+streams from one tuner and then both.</p>
+
+<!-- BENCH: the RSPduo serial number appears in the self-test and
+SoapySDR output; it stays out of the article and out of screenshots. -->
+
+<p><strong>Result, 2026-12-19.</strong> My first run was the script without
+<code class="language-plaintext highlighter-rouge">--system-only</code>, which also builds a conda environment for my own
+Python tools. Every check that matters for first light passed:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SDRplay API 3.15 installed, <code class="language-plaintext highlighter-rouge">sdrplay.service</code> running, SELinux label <code class="language-plaintext highlighter-rouge">bin_t</code></td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">libsdrplay_api.so.3</code> in the linker cache; self-test compiled</td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td>C self-test, one tuner at 100 MHz: 2,064,955 samples/s against 2,048,000 expected (+0.8%), 3,073 callbacks, 0 gaps, bias-T off</td>
+      <td>PASS</td>
+    </tr>
+    <tr>
+      <td>C self-test, both tuners at 100 MHz: 2,004,343 samples/s each against 2,000,000 (+0.2%), 15,908 callbacks, 0 gaps, the two tuners’ sample counts equal</td>
+      <td>PASS</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per check, in the order the script runs
+them. The sample rates are counted against the laptop’s clock over the
+test period, so a fraction of a percent either way is counting error,
+not a fault; the script’s tolerance is 5%. A gap is a block of samples
+whose sequence number does not follow on from the one before, meaning
+samples were lost between the radio and the program; 0 is the only good
+value. “Callbacks” is how many blocks the API delivered. Two later runs,
+one of them <code class="language-plaintext highlighter-rouge">--system-only</code>, gave +0.8% on one tuner and −0.2% and −0.6%
+on both, all with 0 gaps; the <code class="language-plaintext highlighter-rouge">--system-only</code> run reported “all checks
+passed”.</p>
+
+<p>The conda part of that run built and loaded its own SoapySDR driver and
+listed the radio, but a Python capture through it failed
+(<code class="language-plaintext highlighter-rouge">SoapySDR::Device::make() no match</code>), repeatably. That path is for
+controlling the radio from my own Python programs, which is a later
+project; SDR++ does not use it. <code class="language-plaintext highlighter-rouge">--system-only</code> skips it.</p>
+
+<p>Two lines in the installer’s output are not errors on Fedora:
+“Failed to restart udev.service: Unit udev.service not found” (Fedora’s
+unit is <code class="language-plaintext highlighter-rouge">systemd-udevd.service</code>; Fedora’s own database already names the
+radio) and “USB name database not found”. The installer also asks for a
+reboot; the service was already running and the hardware tests passed
+without one.</p>
+
+<p>SDRplay’s license, shown during the install, says in section 6 that the
+software “may, without further notification, transmit details of any
+radio device using the Software … to an SDRplay server, and may update
+data held on any such device”.</p>
+
+<h2 id="4-installing-soapysdr-and-the-sdrplay-driver-for-it">4. Installing SoapySDR and the SDRplay driver for it</h2>
+
+<p>SoapySDR is an open-source library that gives programs one interface to
+many radios, with one plug-in driver per radio family. Fedora packages
+SoapySDR 0.8.1. The SDRplay plug-in, SoapySDRPlay3, is open source but
+links against SDRplay’s closed API, so Fedora does not ship it; it gets
+built from source against Fedora’s SoapySDR.</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./install_sdr_apps_fedora.sh
+</code></pre></div></div>
+
+<p>The script installs <code class="language-plaintext highlighter-rouge">SoapySDR-devel</code> and the build tools with dnf,
+builds SoapySDRPlay3 0.5.3, and installs it to
+<code class="language-plaintext highlighter-rouge">/usr/local/lib64/SoapySDR/modules0.8</code>. Fedora’s SoapySDR searches that
+directory (<code class="language-plaintext highlighter-rouge">SoapySDRUtil --info</code> lists it), and dnf owns nothing in it.
+The build runs with conda removed from the <code class="language-plaintext highlighter-rouge">PATH</code>, because with my conda
+base environment active CMake finds conda’s copy of SoapySDR first and
+builds a driver Fedora’s SoapySDR cannot load.</p>
+
+<p>The stack, top to bottom, once steps 3 to 5 are done:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SDR++ (Fedora package sdrpp)
+  -&gt; SoapySDR (Fedora package)
+     -&gt; SoapySDRPlay3 driver (built from source, /usr/local)
+        -&gt; libsdrplay_api.so.3 (SDRplay installer, closed)
+           -&gt; sdrplay_apiService (systemd, closed)
+              -&gt; RSPduo on USB
+</code></pre></div></div>
+
+<p>The script’s last check asks Fedora’s SoapySDR to list the radio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SoapySDRUtil <span class="nt">--find</span><span class="o">=</span><span class="nv">driver</span><span class="o">=</span>sdrplay
+</code></pre></div></div>
+
+<p><strong>Result, 2026-12-19:</strong> all checks passed on the first run. dnf installed
+<code class="language-plaintext highlighter-rouge">SoapySDR-devel</code> and <code class="language-plaintext highlighter-rouge">sdrpp</code> 1.2.1 (with <code class="language-plaintext highlighter-rouge">rtaudio</code>, <code class="language-plaintext highlighter-rouge">libcorrect</code> and the
+Roboto fonts as dependencies), the driver built and installed, and
+Fedora’s SoapySDR listed the radio:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>$ SoapySDRUtil --find=driver=sdrplay
+Found device 0
+  driver = sdrplay
+  label = SDRplay Dev0 RSPduo &lt;serial&gt; - Single Tuner
+  mode = ST
+  serial = &lt;serial&gt;
+
+Found device 1
+  driver = sdrplay
+  label = SDRplay Dev1 RSPduo &lt;serial&gt; - Dual Tuner
+  mode = DT
+  serial = &lt;serial&gt;
+
+Found device 2
+  driver = sdrplay
+  label = SDRplay Dev2 RSPduo &lt;serial&gt; - Master
+  mode = MA
+  serial = &lt;serial&gt;
+
+Found device 3
+  driver = sdrplay
+  label = SDRplay Dev3 RSPduo &lt;serial&gt; - Master (RSPduo sample rate=8Mhz)
+  mode = MA8
+  serial = &lt;serial&gt;
+</code></pre></div></div>
+
+<p>(Serial number replaced with <code class="language-plaintext highlighter-rouge">&lt;serial&gt;</code>.) One radio appears four times,
+once per operating mode; step 6 picks one. Running the script a second
+time installed nothing new and passed again.</p>
+
+<p>dnf printed one warning, “A pending offline transaction … will be
+invalidated”: installing packages canceled a system update that had
+been downloaded and scheduled for the next reboot. It has nothing to do
+with the radio; the update needs scheduling again (dnf names
+<code class="language-plaintext highlighter-rouge">dnf5daemon-server</code>, the service that schedules it).</p>
+
+<h2 id="5-choosing-and-installing-sdr">5. Choosing and installing SDR++</h2>
+
+<p>The program had to use SoapySDR, tune the radio, show the spectrum and a
+waterfall, read signal levels, and demodulate. SoapySDR’s wiki lists the programs built on it. Of its
+graphical ones, four are in Fedora 45’s repositories with their SoapySDR
+input built in:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Program</th>
+      <th>Fedora package</th>
+      <th>Tunes, waterfall, demodulates</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SDR++</td>
+      <td><code class="language-plaintext highlighter-rouge">sdrpp</code> 1.2.1</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Gqrx</td>
+      <td><code class="language-plaintext highlighter-rouge">gqrx</code> 2.17.7, through gr-osmosdr</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>SDRangel</td>
+      <td><code class="language-plaintext highlighter-rouge">sdrangel</code> 7.27.1</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Quisk</td>
+      <td><code class="language-plaintext highlighter-rouge">quisk</code> 4.2.58</td>
+      <td>yes, aimed at HF transceivers</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per program that would work on this
+laptop without building it from source. CubicSDR and SigDigger, also on
+the wiki’s list, are in neither Fedora nor Flathub, so they would have
+to be built. Package versions are those in the Fedora 45 repositories
+on 2026-12-19.</p>
+
+<p>I picked SDR++: one window with the spectrum, waterfall and receiver
+together, the common demodulators (WFM, NFM, AM, USB, LSB, CW), a
+signal-to-noise meter, and a frequency manager, recorder and scanner.
+SDRangel does more and has more to learn. Fedora’s SDR++ has no native
+SDRplay source, only the SoapySDR one, which is why step 4 is needed.</p>
+
+<p>The same script installs it:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>dnf <span class="nb">install </span>sdrpp      <span class="c"># run by install_sdr_apps_fedora.sh</span>
+</code></pre></div></div>
+
+<h2 id="6-running-sdr-and-trying-it-out">6. Running SDR++ and trying it out</h2>
+
+<!-- BENCH: confirm these labels against SDR++ 1.2.1 as it runs, and
+note anything that differs. Screenshots go in
+assets/images/rspduo-first-light-2026-12/; check each for the RSPduo
+serial number, which SDR++ shows in its device list. -->
+
+<p><strong>Fedora’s SDR++ starts without a SoapySDR source.</strong> On my first start,
+SDR++ ran but showed no radio: <code class="language-plaintext highlighter-rouge">SoapySDR</code> was not in the Source list.
+Fedora’s <code class="language-plaintext highlighter-rouge">sdrpp</code> package ships the SoapySDR plugin (<code class="language-plaintext highlighter-rouge">soapy_source.so</code>),
+but the default config SDR++ writes on first start
+(<code class="language-plaintext highlighter-rouge">~/.config/sdrpp/config.json</code>) creates no source from it. The same
+default config lists 11 sources whose plugins Fedora does not ship,
+including “SDRplay Source”, which fail to load quietly. The fix is one
+entry in that file, <code class="language-plaintext highlighter-rouge">"SoapySDR Source": {"enabled": true, "module":
+"soapy_source"}</code>, added with SDR++ closed, because SDR++ rewrites the
+file while it runs. <code class="language-plaintext highlighter-rouge">sdrpp_enable_soapy.sh</code> in the repository does that
+with a backup, and <code class="language-plaintext highlighter-rouge">install_sdr_apps_fedora.sh</code> now calls it.</p>
+
+<ol>
+  <li>Start <code class="language-plaintext highlighter-rouge">sdrpp</code>. Open the menu (top left) and, under <strong>Source</strong>, pick
+<code class="language-plaintext highlighter-rouge">SoapySDR</code>.</li>
+  <li>In the device list, pick the entry ending <code class="language-plaintext highlighter-rouge">- Single Tuner</code>. The driver
+lists the RSPduo once per operating mode. On my laptop it showed four:
+Single Tuner, Dual Tuner, Master, and Master at an 8 MHz sample rate.
+Master and slave modes run the two tuners from two programs at once,
+and a Slave entry appears only while another program holds Master.</li>
+  <li><strong>Sample rate</strong> 2 MS/s. That shows 2 MHz of spectrum at a time, enough
+for most of the 2 m band or most of the 915 MHz ISM band at once.</li>
+  <li><strong>Antenna</strong> <code class="language-plaintext highlighter-rouge">Tuner 2 50 ohm</code> for the Signal Stick, <code class="language-plaintext highlighter-rouge">Tuner 1 50 ohm</code>
+for the 915 MHz whip.</li>
+  <li><strong>Gain.</strong> The two sliders are gain <em>reductions</em>: <code class="language-plaintext highlighter-rouge">IFGR</code> (20 to 59 dB)
+and <code class="language-plaintext highlighter-rouge">RFGR</code> (LNA state 0 to 9). A higher number means less gain. Start
+with automatic gain on, which sets <code class="language-plaintext highlighter-rouge">IFGR</code>, and <code class="language-plaintext highlighter-rouge">RFGR</code> at 4.</li>
+  <li>Press play (top left). The spectrum and waterfall start.</li>
+  <li><strong>Tune</strong> by clicking a station in the spectrum or waterfall: the
+receiver’s passband (the shaded band) jumps there, rounded to the
+<strong>Snap Interval</strong> in the Radio menu. Typing a frequency into the large
+display at the top, or scrolling over one of its digits, also works.</li>
+  <li><strong>Widen the view</strong> with the sample rate: the RSPduo’s driver offers
+62.5 kHz to 10 MS/s in single-tuner mode, and the span shown is about
+the sample rate. FM broadcast covers 20 MHz, so 8 MS/s shows 88 to
+96 MHz at once and a retune shows the rest. The ADC gives 14 bits up
+to 6.048 MS/s and fewer above, down to 8 bits above 9.216 MS/s.</li>
+  <li><strong>Demodulate</strong> from the <strong>Radio</strong> menu: WFM for FM broadcast, NFM for
+2 m, 70 cm and weather radio, AM for airband, USB or LSB for sideband.
+For US FM broadcast, set WFM’s bandwidth to 200000 and de-emphasis to
+75 µs (bench notes below).</li>
+</ol>
+
+<p><strong>SDR++’s first-start defaults, as I found them.</strong> Even after the
+SoapySDR source exists, SDR++ comes up on the <code class="language-plaintext highlighter-rouge">Audio</code> source (the
+laptop’s sound card, 48 kHz wide), because no source has been chosen
+and it takes the first in its list. Choosing SoapySDR then gives the
+driver’s first entry in every list:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Default</th>
+      <th>Changed to</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Source</td>
+      <td><code class="language-plaintext highlighter-rouge">Audio</code></td>
+      <td><code class="language-plaintext highlighter-rouge">SoapySDR</code>, <code class="language-plaintext highlighter-rouge">- Single Tuner</code></td>
+      <td>Audio is the sound card, not the radio</td>
+    </tr>
+    <tr>
+      <td>Sample rate</td>
+      <td>62.50 kHz</td>
+      <td>8 MHz</td>
+      <td>62.5 kHz is narrower than one FM station</td>
+    </tr>
+    <tr>
+      <td>Antenna</td>
+      <td><code class="language-plaintext highlighter-rouge">Tuner 1 50 ohm</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Tuner 2 50 ohm</code></td>
+      <td>Tuner 1 is the 915 MHz whip</td>
+    </tr>
+    <tr>
+      <td>AGC</td>
+      <td>off</td>
+      <td>on</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">IFGR</code>, <code class="language-plaintext highlighter-rouge">RFGR</code></td>
+      <td>20, 0</td>
+      <td>AGC, 4</td>
+      <td>20 and 0 are full gain, an overload risk near FM stations</td>
+    </tr>
+    <tr>
+      <td>WFM bandwidth</td>
+      <td>150237 Hz</td>
+      <td>200000 Hz</td>
+      <td>Loud stations’ peaks distorted at 150 kHz</td>
+    </tr>
+    <tr>
+      <td>De-emphasis</td>
+      <td>50 µs</td>
+      <td>75 µs</td>
+      <td>50 µs is the European standard; US FM uses 75 µs</td>
+    </tr>
+    <tr>
+      <td>Band plan</td>
+      <td><code class="language-plaintext highlighter-rouge">General</code> (worldwide)</td>
+      <td><code class="language-plaintext highlighter-rouge">USA</code></td>
+      <td><code class="language-plaintext highlighter-rouge">General</code> ends 40 m at 7.2 MHz, the Region 1 edge; the US band runs to 7.3 MHz</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per setting, in the order they appear in
+SDR++’s left-hand menu. “Default” is what SDR++ 1.2.1 showed on first
+use on 2026-12-19; “Changed to” is what worked. Gain reductions are in
+dB for <code class="language-plaintext highlighter-rouge">IFGR</code> and an LNA state for <code class="language-plaintext highlighter-rouge">RFGR</code>; higher means less gain.</p>
+
+<h3 id="what-to-look-at">What to look at</h3>
+
+<p>Each target was picked because it is on the air all the time or can be
+made to transmit on demand.</p>
+
+<p><strong>Signal Stick, <code class="language-plaintext highlighter-rouge">Tuner 2 50 ohm</code>:</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Target</th>
+      <th>Frequency</th>
+      <th>Mode in SDR++</th>
+      <th>Expected on the waterfall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>FM broadcast</td>
+      <td>88 to 108 MHz</td>
+      <td>WFM</td>
+      <td>Continuous blocks about 200 kHz wide, every few hundred kHz</td>
+    </tr>
+    <tr>
+      <td>NOAA Weather Radio</td>
+      <td>162.400, .425, .450, .475, .500, .525, .550 MHz</td>
+      <td>NFM</td>
+      <td>One or more continuous carriers, synthesized voice</td>
+    </tr>
+    <tr>
+      <td>APRS</td>
+      <td>144.390 MHz</td>
+      <td>NFM</td>
+      <td>Bursts of under a second with a buzzing tone, every few seconds to minutes; my gateway and the W3YA-1 digipeater among them</td>
+    </tr>
+    <tr>
+      <td>433 MHz ISM</td>
+      <td>433.92 MHz</td>
+      <td>AM</td>
+      <td>Short bursts: car key fobs, weather-station sensors</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>915 MHz whip, <code class="language-plaintext highlighter-rouge">Tuner 1 50 ohm</code>:</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Target</th>
+      <th>Frequency</th>
+      <th>Mode in SDR++</th>
+      <th>Expected on the waterfall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>902 to 928 MHz ISM band</td>
+      <td>center on 915 MHz, 2 MS/s</td>
+      <td>(none)</td>
+      <td>Short bursts scattered across the band from other ISM devices</td>
+    </tr>
+    <tr>
+      <td>My MeshCore companion</td>
+      <td>910.525 MHz, 62.5 kHz wide</td>
+      <td>(none)</td>
+      <td>A block 62.5 kHz wide and a fraction of a second tall when it sends an advert</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the tables.</strong> The “expected” column is what I expect to see
+before looking, so the bench notes can say whether it was there. Mode
+matters only for listening; the waterfall shows a signal whatever mode
+is selected. A MeshCore packet is a LoRa transmission, made of chirps
+about 2 ms long at this preset, which is too fast for individual chirps
+to show on a waterfall scrolling at tens of rows per second; it should
+appear as a filled block. A missing target does not mean the radio
+failed: a weather-radio station may be out of range of an indoor whip.
+FM broadcast is the one that should be there regardless.</p>
+
+<h3 id="bench-notes">Bench notes</h3>
+
+<!-- One dated entry per session: what was connected, settings, what
+showed up and what did not, with screenshots. Screenshots that show the
+SoapySDR device dropdown carry the RSPduo serial number: crop or blur
+it before adding. -->
+
+<p><strong>2026-12-19, FM broadcast on the Signal Stick.</strong> SDR++ 1.2.1, SoapySDR
+source, single tuner. FM stations received and demodulated. Audio was
+distorted on a loud station at the defaults; raising the WFM bandwidth
+from 150 kHz to 200 kHz and setting de-emphasis to 75 µs cleared it,
+with no change to the RF gain. So the distortion was in the demodulator
+settings, not the radio’s front end.</p>
+
+<blockquote>
+  <p>FM broadcast, 87 to 94.5 MHz, on the Signal Stick at 8 MS/s<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/fm-broadcast.png" alt="FM broadcast, 87 to 94.5 MHz, on the Signal Stick at 8 MS/s" /></p>
+</blockquote>
+
+<p><strong>Reading the screenshot.</strong> Frequency runs left to right. The spectrum
+above shows level on SDR++’s dB scale, and the waterfall below shows the
+last few seconds, newest at the top. Each bright vertical stripe is one
+FM station, about 200 kHz wide: seven clear ones between 88.3 and
+93.7 MHz, the wider and brighter stripes the stronger stations. Tuner 2,
+8 MS/s with the 8 MHz filter, AGC on, <code class="language-plaintext highlighter-rouge">RFGR</code> 4, WFM at 200 kHz with
+75 µs de-emphasis and stereo on. The RSPduo serial number is covered in
+the Source menu.</p>
+
+<p><strong>2026-12-19, 2 m APRS on 144.390 MHz.</strong> SoapySDR source, single tuner,
+6 MS/s, NFM, 12.5 kHz bandwidth, 2.5 kHz snap, de-emphasis off. Levels
+below are read by eye off SDR++’s spectrum scale, in its dB (relative to
+full scale, per FFT bin), so they compare with each other and not with
+anything outside this session.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Observation</th>
+      <th>Antenna</th>
+      <th>Gain</th>
+      <th>Level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>APRS packet heard, spectrum spread about 144.384 to 144.396 MHz</td>
+      <td>Signal Stick, tuner 2</td>
+      <td>AGC on, <code class="language-plaintext highlighter-rouge">RFGR</code> 4</td>
+      <td>peaks −47 to −55 dB</td>
+    </tr>
+    <tr>
+      <td>Steady narrow carrier, about 144.3842 MHz</td>
+      <td>Signal Stick, tuner 2</td>
+      <td>AGC on, <code class="language-plaintext highlighter-rouge">RFGR</code> 4</td>
+      <td>about −44 dB</td>
+    </tr>
+    <tr>
+      <td>Same carrier</td>
+      <td>915 MHz whip, tuner 1</td>
+      <td>AGC on, <code class="language-plaintext highlighter-rouge">RFGR</code> 4</td>
+      <td>about −60 dB</td>
+    </tr>
+    <tr>
+      <td>Same carrier</td>
+      <td>915 MHz whip, tuner 1</td>
+      <td>AGC off, <code class="language-plaintext highlighter-rouge">IFGR</code> 30, <code class="language-plaintext highlighter-rouge">RFGR</code> 4</td>
+      <td>about −70 dB, floor about −100 dB</td>
+    </tr>
+    <tr>
+      <td>Same carrier</td>
+      <td>Signal Stick, tuner 2</td>
+      <td>AGC off, <code class="language-plaintext highlighter-rouge">IFGR</code> 30, <code class="language-plaintext highlighter-rouge">RFGR</code> 4</td>
+      <td>about −46 dB, floor about −90 dB</td>
+    </tr>
+    <tr>
+      <td>Same carrier</td>
+      <td>nothing on tuner 2 (socket open)</td>
+      <td>AGC off, <code class="language-plaintext highlighter-rouge">IFGR</code> 30, <code class="language-plaintext highlighter-rouge">RFGR</code> 4</td>
+      <td>gone; floor about −100 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per observation, in the order made. The
+level is the peak height on SDR++’s spectrum scale. Within one row the
+useful number is how far the signal stands above the noise floor; between
+rows only differences mean anything, and only when one setting changed.</p>
+
+<blockquote>
+  <p>2 m around 144.390 MHz on the Signal Stick, the steady 144.3842 MHz carrier and APRS packets<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/2m-aprs-packet.png" alt="2 m around 144.390 MHz on the Signal Stick, the steady 144.3842 MHz carrier and APRS packets" /></p>
+</blockquote>
+
+<p><strong>Reading the screenshot.</strong> The steady orange line at the left of the
+gray passband is the 144.3842 MHz carrier. The short horizontal bursts
+are packets, each a second or less, spread a few kHz wide by their
+modulation. Tuner 2, 6 MS/s, AGC on, <code class="language-plaintext highlighter-rouge">RFGR</code> 4, NFM at 12.5 kHz. Serial
+number covered.</p>
+
+<ul>
+  <li><strong>With AGC on, the <code class="language-plaintext highlighter-rouge">IFGR</code> slider does not show what the AGC is doing.</strong>
+It read 20 throughout. On tuner 1, switching to fixed <code class="language-plaintext highlighter-rouge">IFGR</code> 30
+lowered the carrier and the floor together by about 10 dB, so the AGC
+had been near 20 there. On tuner 2 the same switch moved the carrier
+about 2 dB, so the AGC had been near 28. I first read the slider as
+the AGC’s setting; the two switches show it is not. Fixed gain is the
+setting for bursty APRS packets either way.</li>
+  <li><strong>At the same fixed gain, the Signal Stick raised the 144.3842 MHz
+carrier by about 24 dB and the noise floor by about 10 dB</strong>, so the
+carrier stands about 44 dB above the floor on the Signal Stick against
+about 30 dB on the whip. A signal that gains that much on the antenna
+made for the band is very likely arriving through the antenna. The two
+ports feed separate tuners, so the comparison alone does not rule out
+a spur. <strong>Unscrewing the Signal Stick settled it:</strong> the line vanished
+from the spectrum and the waterfall, so the 144.3842 MHz carrier is a
+real signal arriving through the antenna, not a spur. Its source is
+not identified. A steady, unmodulated carrier 44 dB above the floor on
+an indoor whip suggests something nearby.</li>
+  <li><strong>On the Signal Stick at <code class="language-plaintext highlighter-rouge">RFGR</code> 4, outside noise sets the floor.</strong> The
+floor rose 10 dB on the better antenna, so the antenna delivers more
+noise than the receiver adds, and more front-end gain on 2 m would
+raise signals and noise together. Removing the antenna confirmed it:
+the floor fell about 10 dB, to the same −100 dB the 915 MHz whip gave
+on tuner 1, so that whip adds about nothing above the receiver’s own
+noise at 144 MHz. An open socket is not a proper 50 ohm load; a
+terminator is the right reference for a number to quote.</li>
+  <li>
+    <p><strong>A steady line at 144.000 MHz exactly</strong>, about −50 dB at 6 MS/s, is
+6 × 24 MHz, the RSPduo’s reference clock frequency, so it is probably
+an internal spur. Not yet tested by moving the center frequency.</p>
+  </li>
+  <li><strong>Switching LED lights in the kitchen disturbed the carrier but did
+not remove it.</strong> Turning them off spread the narrow line into a skirt,
+about −50 dB at the peak falling to about −80 dB some 5 kHz either
+side, with regular horizontal striping in the waterfall, while the
+noise floor elsewhere barely moved. After about a minute it was a
+clean line again, with the lights still off. Turning them back on gave
+a few seconds of short streaks a kHz or two either side, then a clean
+line. A skirt centered on the carrier, with the floor unchanged, means
+the carrier itself was modulated; my guess is a device sharing power
+with the lights whose oscillator was jittered by the supply
+disturbance, but that is an interpretation. With every LED light in the
+house off, the carrier was unchanged, so the lights are not its
+source.</li>
+  <li><strong>With the laptop on battery the carrier was unchanged</strong> (about
+−46 dB), so it does not reach the receiver through the laptop’s
+charger.</li>
+</ul>
+
+<p>The carrier’s source is left unidentified. Finding it would mean
+carrying the receiver from room to room, or unplugging devices one at a
+time, and it does not affect anything else in this article.</p>
+
+<p><strong>2026-12-19, the 915 MHz ISM band.</strong> SoapySDR source, AGC off,
+<code class="language-plaintext highlighter-rouge">IFGR</code> 30, <code class="language-plaintext highlighter-rouge">RFGR</code> 2 (13 dB of LNA gain in the 420 to 1000 MHz range).
+Display set for short bursts: FFT size 8192, 50 frames a second,
+smoothing off, FFT Hold on. The band runs 902 to 928 MHz, 26 MHz wide,
+and the RSPduo shows at most 10 MS/s with an 8 MHz filter, so each view
+covers a slice of it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>View</th>
+      <th>Antenna</th>
+      <th>What showed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>6 MS/s, centered 914.065 MHz</td>
+      <td>915 MHz whip, tuner 1</td>
+      <td>Short bursts 50 to 100 kHz wide scattered across the view; one about 600 kHz wide at 913.6 MHz, peaking about −47 dB; a steady line at 912.000 MHz; brighter steady energy near 916.5 MHz; floor about −90 dB</td>
+    </tr>
+    <tr>
+      <td>10 MS/s, centered 914.065 MHz</td>
+      <td>915 MHz whip, tuner 1</td>
+      <td>A steady hump about 200 kHz wide at the center, peaking about −55 dB; floor about −95 dB; few bursts</td>
+    </tr>
+    <tr>
+      <td>10 MS/s, centered 908.700 MHz</td>
+      <td>915 MHz whip, tuner 1</td>
+      <td>The hump moved to 908.7 MHz with a spike at 908.700 MHz exactly; nothing at 906.875 or 910.525 MHz</td>
+    </tr>
+    <tr>
+      <td>10 MS/s, centered 908.700 MHz</td>
+      <td>Signal Stick, tuner 2</td>
+      <td>The same hump; floor about −95 dB, the same as the whip</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per view, in the order taken. Levels are
+read by eye off SDR++’s spectrum scale, as in the 2 m table, so only
+differences between rows mean anything. The two rows centered on
+908.700 MHz differ only in the antenna and tuner.</p>
+
+<blockquote>
+  <p>The 915 MHz ISM band on the whip at 6 MS/s, display set for short bursts<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/915-ism-bursts.png" alt="The 915 MHz ISM band on the whip at 6 MS/s, display set for short bursts" /></p>
+</blockquote>
+
+<p><strong>Reading the screenshot.</strong> Each short dash in the waterfall is one
+burst from some ISM device: its width is the signal’s bandwidth and its
+height its duration, about 20 ms per row at 50 frames a second. The
+yellow trace is FFT Hold, the peak at each frequency since it was last
+reset, so it marks where bursts landed after they scroll away. The
+steady vertical line at 912.000 MHz is the clock harmonic discussed
+below.</p>
+
+<blockquote>
+  <p>Centered on 908.7 MHz at 10 MS/s, the radio’s own hump and spike at the tuned center<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/915-center-hump.png" alt="Centered on 908.7 MHz at 10 MS/s, the radio's own hump and spike at the tuned center" /></p>
+</blockquote>
+
+<p><strong>Reading the screenshot.</strong> The bright stripe down the middle of the
+waterfall is not a signal. It sits wherever the center frequency is set:
+here 908.7 MHz, a few minutes earlier 914.065 MHz. The spike on top of
+the hump is at 908.700 MHz exactly. The rest of the view is empty,
+with nothing at 906.875 or 910.525 MHz. Serial number covered.</p>
+
+<ul>
+  <li><strong>The hump at the center belongs to the radio.</strong> It followed the
+center frequency from 914.065 to 908.7 MHz and looked the same on both
+tuners. At these sample rates the RSPduo receives at zero IF, so its
+own DC offset and low-frequency noise land at the tuned center. The
+practical rule is to keep a signal of interest away from the center:
+centered on 908.7 MHz, Meshtastic at 906.875 and MeshCore at 910.525
+each sit about 1.8 MHz to one side. <code class="language-plaintext highlighter-rouge">IQ Correction</code> was off throughout;
+whether it shrinks the hump is untested.</li>
+  <li><strong>The line at 912.000 MHz is 38 × 24 MHz</strong>, a multiple of the
+reference clock, like the 144.000 MHz line on 2 m. Probably internal
+as well, and also not tested by moving the center.</li>
+  <li><strong>At 915 MHz the receiver’s own noise sets the floor.</strong> The whip and
+the Signal Stick gave the same −95 dB floor, the reverse of 2 m, where
+the Signal Stick raised the floor 10 dB. With no signal on the air,
+the two antennas cannot be compared. A MeshCore advert received on
+each in turn is the comparison, and the companion radio was not
+connected for this session.</li>
+  <li><strong>Burst traffic varied from view to view.</strong> The 6 MS/s view was busy
+and the 10 MS/s views a few minutes later were nearly empty. ISM
+traffic comes and goes, so this does not show that the 8-bit samples
+above 9.216 MS/s cost sensitivity.</li>
+</ul>
+
+<p><strong>2026-12-19, 40 m voice on the Signal Stick.</strong> Tuner 2, 96 kHz sample
+rate, AGC on, <code class="language-plaintext highlighter-rouge">RFGR</code> 2, LSB with a 2800 Hz filter, tuned to 7.2221 MHz.
+SSB voice came through about 13 dB above the noise on its peaks (about
+−69 dB against a floor near −82 dB), barely readable. I would give it a</p>
+<ol>
+  <li>A broad band of noise crossed the whole waterfall once while I
+listened, the look of an impulse such as a static crash.</li>
+</ol>
+
+<p>The Signal Stick is a 2 m and 70 cm antenna, about a twentieth of a
+wavelength long at 7 MHz, so hearing 40 m voice on it at all says more
+about how strong the band was than about the antenna. The 40 m test
+that means something is a wire on the <code class="language-plaintext highlighter-rouge">Hi-Z</code> port, which is built for
+1 kHz to 30 MHz.</p>
+
+<p><strong>2026-12-19, 40 m CW on the Signal Stick.</strong> Tuner 2, 250 kHz sample
+rate, AGC off, <code class="language-plaintext highlighter-rouge">IFGR</code> 40, <code class="language-plaintext highlighter-rouge">RFGR</code> 2, CW with a 200 Hz filter and an
+800 Hz tone. A CW signal at 7.042 MHz peaked about 13 dB above the
+floor (about −87 dB against −100 dB) and copied cleanly, with the keying
+plain in the waterfall. A second signal near 7.045 MHz drifted upward
+in frequency as it sent, a slanted trail of dashes in the waterfall.</p>
+
+<ul>
+  <li><strong>SDR++’s center tuning mode puts the radio’s own DC spike in the
+passband.</strong> The button right of the frequency readout toggles it: ⇆ is
+normal tuning, ⌖ is center tuning. In center tuning, every frequency
+change moves the center frequency, so the VFO always sits on the zero
+IF spike, and in CW mode that spike becomes a steady 800 Hz tone that
+follows the VFO everywhere. Back in normal tuning, with the VFO 10 kHz
+or more from the center, the tone was gone.</li>
+</ul>
+
+<blockquote>
+  <p>Center tuning on 20 m, the VFO parked on the DC spike at the center<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/center-tuning-spike.png" alt="Center tuning on 20 m, the VFO parked on the DC spike at the center" /></p>
+</blockquote>
+
+<p><strong>Reading the screenshot.</strong> The ⌖ button right of the frequency readout
+means center tuning. The red VFO line sits exactly on the spike in the
+spectrum and the white stripe in the waterfall, both the radio’s own DC
+offset at zero IF. That spike is the 800 Hz tone. Serial number
+covered.</p>
+
+<blockquote>
+  <p>40 m CW around 7.042 MHz on the Signal Stick, about half a dozen stations in 7.5 kHz<br />
+<img src="/hamradio/assets/images/rspduo-first-light-2026-12/40m-cw.png" alt="40 m CW around 7.042 MHz on the Signal Stick, about half a dozen stations in 7.5 kHz" /></p>
+</blockquote>
+
+<p><strong>Reading the screenshot.</strong> Each column of dashes is one CW station,
+and each dash is one element of its Morse. The FFT size of 65536 at
+250 kHz gives bins about 4 Hz wide, which separates stations a few
+hundred Hz apart. The strongest, at 7.0432 MHz, peaks about 17 dB above
+the floor near −118 dB. My VFO, the gray band at 7.0420 MHz, is on one
+about 11 dB up. Normal tuning (⇆), with the center spike off screen.</p>
+
+<!-- BENCH, optional: 144.000 and 912.000 MHz spur tests (move the
+center frequency); IQ Correction on the center hump; MeshCore advert at
+910.525 MHz received on each tuner in turn, peak minus floor. -->
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>The 915 MHz listener needs two measurements this article does not make:
+the noise floor with the whip against a 50 ohm load, which decides
+whether an LNA would help, and the noise floor with the band-pass filter
+in and out, which decides whether the filter stays in line. Both are
+planned in my mesh-geo-analysis notes. Controlling the radio from my own
+Python programs, the path that failed in step 3, comes after that.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>APRS Channel Load on 144.390 MHz, Measured From My iGate | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="APRS Channel Load on 144.390 MHz, Measured From My iGate" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="From December 17 to 20, a packet my iGate could decode was on the air 5.73% of the time on 144.390 MHz. At that load, the standard collision math says between 4 and 11 packets in 100 are lost to collisions: about 4 if stations listen for a clear channel before they transmit, and about 11 if they cannot hear each other and transmit anyway." />
+<meta property="og:description" content="From December 17 to 20, a packet my iGate could decode was on the air 5.73% of the time on 144.390 MHz. At that load, the standard collision math says between 4 and 11 packets in 100 are lost to collisions: about 4 if stations listen for a clear channel before they transmit, and about 11 if they cannot hear each other and transmit anyway." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/aprs-channel-load-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/aprs-channel-load-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-20T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="APRS Channel Load on 144.390 MHz, Measured From My iGate" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-20T00:00:00+00:00","datePublished":"2026-12-20T00:00:00+00:00","description":"From December 17 to 20, a packet my iGate could decode was on the air 5.73% of the time on 144.390 MHz. At that load, the standard collision math says between 4 and 11 packets in 100 are lost to collisions: about 4 if stations listen for a clear channel before they transmit, and about 11 if they cannot hear each other and transmit anyway.","headline":"APRS Channel Load on 144.390 MHz, Measured From My iGate","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/aprs-channel-load-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/aprs-channel-load-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>APRS Channel Load on 144.390 MHz, Measured From My iGate</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 20, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>From December 17 to 20, a packet my iGate could decode was on the air 5.73% of
+the time on 144.390 MHz. At that load, the standard collision math says
+<strong>between 4 and 11 packets in 100 are lost to collisions</strong>: about 4 if
+stations listen for a clear channel before they transmit, and about 11 if
+they cannot hear each other and transmit anyway.</p>
+
+<p>My own logs show the load costing less than that:</p>
+
+<ul>
+  <li><strong>The two busiest digipeaters reaching my receiver:</strong> about 0.1 lost in 100
+because of the load, and at most 0.4. They are 42 and 56 km away and
+strong at my antenna.</li>
+  <li><strong>My own beacons reaching a digipeater:</strong> about 2 not repeated in 100
+because of the load, and at most about 5.</li>
+</ul>
+
+<p>Each “at most” is the top of a 95% range, and the bottom of each range
+includes no cost at all. Most lost packets here have other causes. Even on an
+empty channel, those two digipeaters would lose about 1.4 packets in 100 on
+the way to me, and my beacons would miss a digipeater about 19 times in 100.
+The two nearest digipeaters, 6 and 10 km away, are weak here: I decode about
+two thirds of their packets, and that share does not fall at higher load.</p>
+
+<p><strong>The worst day.</strong> The busiest day in 41 days was November 18: 12.7% for the
+whole day, and 22% in its busiest hour, 08:00 local time. It fell in a week my
+iGate beaconed every two minutes for a relay test, which added to the load.
+At 12.7% the models say 10 to 24 packets lost in 100, and at 22% they say 19
+to 39. What I measured that day:</p>
+
+<ul>
+  <li><strong>The two busiest digipeaters reaching my receiver:</strong> 3.9 lost in 100,
+against 1.3 on a typical day.</li>
+  <li><strong>My own beacons reaching a digipeater:</strong> 37 not repeated in 100, against
+22 over the whole log.</li>
+</ul>
+
+<p>Busy days are not the only bad days. The digipeaters’ worst day for losses
+was November 13, at 7.6% load, and December 14 lost 3.3 in 100 at 3.8%.
+Propagation and other day-to-day changes move these numbers as much as load
+does, so a single day says little about load by itself.</p>
+
+<p>Each step of 5 percentage points below is about one busy digipeater’s worth
+of traffic: KE4MHE-10 alone put 4.7 points on this channel in November.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Load</th>
+      <th>Seconds busy per minute</th>
+      <th>What it’s like</th>
+      <th>Lost per 100, stations cannot hear each other</th>
+      <th>Lost per 100, stations listen first</th>
+      <th>Lost per 100, measured: WO3T-1 and KE4MHE-10 reaching me</th>
+      <th>Not repeated per 100, measured: my beacons into a digipeater</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0.7%</td>
+      <td>0.4</td>
+      <td>One busy digipeater fewer</td>
+      <td>1.5</td>
+      <td>0.5</td>
+      <td>1.4</td>
+      <td>19.2</td>
+    </tr>
+    <tr>
+      <td>3.7%</td>
+      <td>2.2</td>
+      <td>Early December</td>
+      <td>7.3</td>
+      <td>2.5</td>
+      <td>1.5</td>
+      <td>20.1</td>
+    </tr>
+    <tr>
+      <td><strong>5.7%</strong></td>
+      <td><strong>3.4</strong></td>
+      <td><strong>Now</strong></td>
+      <td><strong>11.1</strong></td>
+      <td><strong>4.0</strong></td>
+      <td><strong>1.5</strong></td>
+      <td><strong>20.8</strong></td>
+    </tr>
+    <tr>
+      <td>9.0%</td>
+      <td>5.4</td>
+      <td>November</td>
+      <td>17.2</td>
+      <td>6.6</td>
+      <td>1.5</td>
+      <td>21.9</td>
+    </tr>
+    <tr>
+      <td>10.7%</td>
+      <td>6.4</td>
+      <td>One busy digipeater more</td>
+      <td>20.3</td>
+      <td>8.0</td>
+      <td>1.6</td>
+      <td>22.4</td>
+    </tr>
+    <tr>
+      <td>15.7%</td>
+      <td>9.4</td>
+      <td>Two more</td>
+      <td>29.0</td>
+      <td>12.5</td>
+      <td>1.6</td>
+      <td>24.2</td>
+    </tr>
+    <tr>
+      <td>20.7%</td>
+      <td>12.4</td>
+      <td>Three more; the busiest hour seen was 22%</td>
+      <td>37.2</td>
+      <td>17.5</td>
+      <td>1.7</td>
+      <td>26.1</td>
+    </tr>
+    <tr>
+      <td>25.7%</td>
+      <td>15.4</td>
+      <td>Four more</td>
+      <td>44.8</td>
+      <td>22.9</td>
+      <td>1.8</td>
+      <td>too rare here to measure</td>
+    </tr>
+    <tr>
+      <td>30.7% and up</td>
+      <td>18.4 and up</td>
+      <td> </td>
+      <td>52 and up</td>
+      <td>29 and up</td>
+      <td>too rare here to measure</td>
+      <td>too rare here to measure</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each row is a load</strong>, the share of time a packet is on the air, also
+given as seconds per minute. The bold row is now. Early December and
+November are loads this channel carried for one and four weeks.</li>
+  <li><strong>Each cell is packets lost out of 100.</strong> Smaller is better. Compare across
+a row.</li>
+  <li><strong>The two model columns</strong> count only collisions, so they reach 0 on an
+empty channel. They bracket what theory says: the first is stations that
+cannot hear each other, the second stations that listen before
+transmitting.</li>
+  <li><strong>The two measured columns</strong> include every other reason a packet goes
+missing, such as a weak signal, so they never reach 0. WO3T-1 and
+KE4MHE-10, the two busiest and strongest digipeaters here, lose about 1.5 in 100 even on a quiet channel, and my beacons miss a
+digipeater about 19 times in 100. What load adds is the change going down
+the column.</li>
+  <li><strong>A worked example.</strong> Adding one busy digipeater, from now to 10.7%, the
+first model loses 9 more packets per 100 and the second 4 more. Strong
+digipeaters into my receiver lost 0.1 more and my beacons 1.7 more.</li>
+  <li><strong>“Too rare here to measure”</strong> means too few moments that busy to fit
+anything: 20 strong-digipeater beacons out of 20,109 saw more than 25%. Past
+that point only the models can answer.</li>
+  <li><strong>How sure the measured columns are</strong> is covered in “What my logs show”
+below. For WO3T-1 and KE4MHE-10, every change in this table is smaller
+than the uncertainty around it.</li>
+</ul>
+
+<h2 id="what-channel-load-means-here">What “channel load” means here</h2>
+
+<p>Channel load is the share of time that at least one packet my iGate could
+decode was on the air. If two packets overlap, the overlap counts once. A load
+of 5.73% means an average minute had 3.4 seconds of packets in it.</p>
+
+<p><strong>How long one packet is on the air.</strong> A 1200 baud packet is a warm-up
+(the preamble, set by <code class="language-plaintext highlighter-rouge">TXDELAY</code>), then the data, then a short tail. The median
+packet my iGate heard was 89 bytes:</p>
+
+<ul>
+  <li><strong>Data:</strong> 89 bytes is 712 bits. A closing flag byte and one extra bit the
+protocol inserts to keep the receiver in step make 721 bits, or 0.601 s at
+1200 bits per second.</li>
+  <li><strong>Preamble and tail:</strong> 0.30 s and 0.03 s.</li>
+  <li><strong>Total:</strong> 0.931 s on the air. The average across all packets is 0.948 s.</li>
+</ul>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for each packet decoded or sent:
+    airtime = 0.30 s preamble + (bits after stuffing) / 1200 + 0.03 s tail
+    start   = logged time - airtime          (Dire Wolf logs the end of the packet)
+for each minute:
+    load = time covered by at least one packet / 60 s
+</code></pre></div></div>
+
+<p>The 0.30 s preamble is Dire Wolf’s default. Other stations’ settings are
+unknown to me. At 0.15 s for every station the current load would be 4.82%,
+and at 0.45 s it would be 6.61%.</p>
+
+<p><strong>What the log cannot see.</strong> A packet too weak to decode, or wiped out in a
+collision, still used the channel but is not in my log. So the figures are
+the load my receiver could see, which is a lower bound. They are also the load
+at my antenna. A digipeater on a hilltop hears stations I cannot.</p>
+
+<p><strong>The data.</strong> My iGate is a Raspberry Pi 3B+ running Dire Wolf with a Yaesu
+FT-2900R and a Digirig Lite, near State College, Pennsylvania. The antenna is
+a tall N9TAX monoband 2 m slim jim. The log runs
+from November 9 03:05 UTC to December 20 19:19 UTC: 298,216 packets decoded and
+8,732 sent. It has one gap, December 18 00:00 to 02:50 UTC, after a reboot.
+Two test windows from my station log are left out, because my own experiments
+were on the air: November 29 16:43 to 18:42 UTC and December 18 23:32 to
+00:33 UTC.</p>
+
+<h2 id="how-busy-the-channel-has-been">How busy the channel has been</h2>
+
+<p>The load fell from 9.02% in November to 3.71% when the digipeater KE4MHE-10
+stopped reaching me on December 7 (<a href="/hamradio/articles/aprs-quiet-digipeater-2026-12/">write-up</a>).
+It rose to 5.73% when four other digipeaters came back on December 17
+(<a href="/hamradio/articles/aprs-returning-digipeaters-2026-12/">write-up</a>).</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Period (local dates)</th>
+      <th>Packets decoded per day</th>
+      <th>Average load</th>
+      <th>Busiest hour (local time)</th>
+      <th>Hours at 10% or more</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nov 9 to Dec 6</td>
+      <td>8,911</td>
+      <td>9.02%</td>
+      <td>22.0% (Nov 18, 08:00)</td>
+      <td>154 of 669</td>
+    </tr>
+    <tr>
+      <td>Dec 8 to Dec 16</td>
+      <td>3,569</td>
+      <td>3.71%</td>
+      <td>8.7% (Dec 16, 13:00)</td>
+      <td>0 of 216</td>
+    </tr>
+    <tr>
+      <td>Dec 17 to Dec 20 (now)</td>
+      <td>5,526</td>
+      <td>5.73%</td>
+      <td>16.3% (Dec 17, 09:00)</td>
+      <td>8 of 81</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Average load</strong> is the load over every minute of the period.</li>
+  <li><strong>Busiest hour</strong> is the single clock hour with the highest load. An average
+can hide busy stretches, and collisions happen in the busy stretches.</li>
+  <li><strong>Hours at 10% or more</strong> counts clock hours with at least 55 minutes of log.</li>
+  <li><strong>Compare the rows</strong> to see what one digipeater does. The middle row is the
+top row with KE4MHE-10 gone.</li>
+  <li><strong>December 7 belongs to no period</strong> because it is the changeover day. The
+current period is 3.4 days, so its numbers will move.</li>
+</ul>
+
+<p>November’s busiest hour was in the week my iGate beaconed every two minutes
+for a relay test. The current busiest hour is the morning the four
+digipeaters came back.</p>
+
+<p><img src="/hamradio/assets/images/aprs_channel_load_2026-12/daily_load.png" alt="Stacked bar chart of daily channel load from November 9 to December 20, 2026, split by the transmitter that put the packets on the air. From November 9 to December 6 the bars stand at 8% to 14%, with KE4MHE-10 contributing about 4.5 points a day, WO3T-1 about 2.7, W3YA-1 about 1, and N3DXC-2 and my iGate the rest. The November 14 to 20 bars are tallest, 11% to 14%, with a visible slice from my iGate. From December 8 KE4MHE-10 is gone and bars drop to 3% to 4%, nearly all WO3T-1 and W3YA-1. From December 17 the bars rise to 5% to 7%." /></p>
+
+<p><strong>Reading the chart.</strong> Each bar is one day. Its height is the share of the day
+with a packet on the air, split by the station that transmitted it. A packet
+that WO3T-1 repeated counts toward WO3T-1, not toward the station that
+originated it. Here the overlaps are counted twice, so the slices add up to
+the bar; that makes each bar slightly taller than the load in the table. The
+three periods show as three levels.</p>
+
+<p>Digipeaters carry most of the airtime. 89.9% of the packets my iGate decoded
+were repeats, because one beacon is heard once from each digipeater that
+repeats it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Transmitter</th>
+      <th>Nov 9 to Dec 6</th>
+      <th>Dec 8 to Dec 16</th>
+      <th>Now</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>KE4MHE-10 (digipeater)</td>
+      <td>4.74</td>
+      <td>0.00</td>
+      <td>0.00</td>
+    </tr>
+    <tr>
+      <td>WO3T-1 (digipeater)</td>
+      <td>2.73</td>
+      <td>2.59</td>
+      <td>2.95</td>
+    </tr>
+    <tr>
+      <td>W3YA-1 (digipeater)</td>
+      <td>1.05</td>
+      <td>0.97</td>
+      <td>1.05</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2 (digipeater)</td>
+      <td>0.52</td>
+      <td>0.14</td>
+      <td>0.97</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3 (digipeater)</td>
+      <td>0.18</td>
+      <td>0.00</td>
+      <td>0.46</td>
+    </tr>
+    <tr>
+      <td>My iGate, KD3CCO-10</td>
+      <td>0.27</td>
+      <td>0.03</td>
+      <td>0.02</td>
+    </tr>
+    <tr>
+      <td>SANTAW (Santa tracker tests)</td>
+      <td>0.00</td>
+      <td>0.00</td>
+      <td>0.20</td>
+    </tr>
+    <tr>
+      <td>Everyone else</td>
+      <td>0.31</td>
+      <td>0.07</td>
+      <td>0.27</td>
+    </tr>
+    <tr>
+      <td><strong>Total</strong></td>
+      <td><strong>9.78</strong></td>
+      <td><strong>3.80</strong></td>
+      <td><strong>5.92</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each value is that transmitter’s airtime as percentage
+points of the period. Overlaps count twice here, which is why the totals sit
+slightly above the average loads.</p>
+
+<h2 id="moving-stations-and-smartbeaconing">Moving stations and SmartBeaconing</h2>
+
+<p>SmartBeaconing makes a moving radio beacon more often the faster it goes and
+whenever it turns, and rarely when it is parked. Fixed stations have no use
+for it, so I counted the stations that moved: those whose own position
+reports showed 10 km/h or more at least 10% of the time.</p>
+
+<p>About half the stations sending positions moved, and they used about a tenth
+of the airtime:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Period</th>
+      <th>Stations sending positions</th>
+      <th>Of those, seen moving</th>
+      <th>Moving stations’ share of airtime</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nov 9 to Dec 6</td>
+      <td>559</td>
+      <td>240 (43%)</td>
+      <td>8.4%</td>
+    </tr>
+    <tr>
+      <td>Dec 8 to Dec 16</td>
+      <td>209</td>
+      <td>109 (52%)</td>
+      <td>9.9%</td>
+    </tr>
+    <tr>
+      <td>Dec 17 to Dec 20 (now)</td>
+      <td>169</td>
+      <td>89 (53%)</td>
+      <td>9.3%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> The share of airtime includes the digipeater repeats
+of the moving stations’ packets. The Santa trackers are left out of that
+column because they were test runs; with them it is 11.1% in early December
+and 17.0% now.</p>
+
+<p>The gap between the two columns comes from fixed stations: digipeaters,
+weather stations and iGates beacon around the clock, and digipeaters repeat
+everything. A car beacons only while it is driving.</p>
+
+<p><img src="/hamradio/assets/images/aprs_channel_load_2026-12/hourly_mobile.png" alt="Two panels of stacked bars, load by hour of day. November 9 to December 6: fixed stations hold 8% to 10% in every hour; moving stations add about 0.3 points overnight and 1 to 1.5 points from 08:00 to 18:00. December 17 to 20: fixed stations hold 4% to 7%; moving stations add up to about 1.7 points in the early afternoon; the Santa tracker tests add about 4 points at 09:00 and 10:00, taking those hours to 11%." /></p>
+
+<p><strong>Reading the chart.</strong> Each bar is one hour of the day, averaged over the
+period. Its height is the load in that hour, split into fixed stations,
+moving stations and the Santa tracker tests. Overlaps count twice, as in the
+daily chart. The left panel is four weeks and the right panel is three and a
+half days, so the right one is noisier. In November, moving stations add about
+0.3 points overnight and 1.1 to 1.5 points from late morning through the
+afternoon. The tall bars at 09:00 and 10:00 on the right are the Santa
+tracker’s test runs on December 18 and 19, not commuters.</p>
+
+<p>SmartBeaconing matters to this analysis in four ways:</p>
+
+<ul>
+  <li><strong>It shifts load into daytime.</strong> The busiest hours are when people drive.</li>
+  <li><strong>Moving stations are the ones that cannot hear each other.</strong> A car and a
+handheld across town both reach a hilltop digipeater and not each other.
+That is the case the first model describes.</li>
+  <li><strong>I cannot measure their losses directly.</strong> My method counts beacons that
+should have arrived on a fixed timer and did not. A SmartBeaconing radio has
+no fixed timer, so there is no way to know how many it sent.</li>
+  <li><strong>Their timing is closer to random than the rest of the traffic.</strong> Many
+independent drivers add up to traffic that arrives at random, which is what
+both models assume. Digipeater repeats do not arrive at random.</li>
+</ul>
+
+<h2 id="why-a-busier-channel-loses-packets">Why a busier channel loses packets</h2>
+
+<p>When two packets reach a receiver at the same time, usually neither decodes.
+The busier the channel, the more often that happens. Two textbook models put
+a number on it.</p>
+
+<p><strong>Model 1: stations cannot hear each other</strong> (called pure ALOHA, after Norman
+Abramson’s 1970 radio network in Hawaii). Stations transmit whenever they
+like. A packet survives if nobody else starts within one packet length before
+or after it. Writing the load the way the models count it, with overlaps
+counted twice, as \(G\):</p>
+
+\[P_{\text{survive} } = e^{-2G}\]
+
+<p>At the current load, \(G\) is 5.90% and 88.9% of packets survive. In plain
+terms, each packet has a window two packets wide in which nobody else may
+start, and the busier the channel, the more likely someone does.</p>
+
+<p><strong>Model 2: stations listen first</strong> (CSMA, carrier sense multiple access,
+worked out by Leonard Kleinrock and Fouad Tobagi in 1975). A station waits
+while the channel is busy. Collisions only happen when two stations start
+within the short time it takes each to notice the other. I set that time to
+0.30 s, the preamble, which gives 96.0% surviving at the current load. A
+modern software modem may notice sooner; at 0.10 s it is 98.4%. The formula
+is longer. For anyone who wants it, with \(a\) the noticing time as a fraction
+of a packet length:</p>
+
+\[S = \frac{ G\left[1+G+aG\left(1+G+\frac{aG}{2}\right)\right] e^{-G(1+2a)} }{ G(1+2a) - \left(1-e^{-aG}\right) + (1+aG)\,e^{-G(1+a)} }, \qquad P_{\text{survive} } = \frac{S}{G}\]
+
+<p>Three things on a real APRS channel make both models too pessimistic:</p>
+
+<ul>
+  <li><strong>FM capture.</strong> An FM receiver locks onto the stronger of two signals, so
+a strong packet can survive a collision with a weak one.</li>
+  <li><strong>Random waits.</strong> Dire Wolf and most TNCs do not transmit the instant the
+channel clears. Every 100 ms they roll a die (<code class="language-plaintext highlighter-rouge">SLOTTIME</code> and <code class="language-plaintext highlighter-rouge">PERSIST</code>),
+which spreads out stations that were waiting for the same gap.</li>
+  <li><strong>Repeats are not random.</strong> 89.9% of what I decode is digipeater repeats.
+A digipeater repeats a packet after it ends, and after listening, so repeats
+collide less than random packets would.</li>
+</ul>
+
+<p>One thing makes the listening model too optimistic: stations that cannot hear
+each other gain nothing from listening. Tobagi and Kleinrock’s second 1975
+paper shows that pushes Model 2 back toward Model 1.</p>
+
+<p><strong>Packets decoded against packets sent.</strong> My log holds only packets that got
+through, while the models start from everything sent. Working backward from
+what got through, the first model gives 87.8% surviving at the current load
+instead of 88.9%. At these loads the difference is small.</p>
+
+<h2 id="what-my-logs-show">What my logs show</h2>
+
+<p>To measure losses I need packets whose number is known in advance, so that
+the missing ones can be counted. Two kinds have that property: beacons that
+digipeaters send on fixed timers, and my own iGate’s beacons.</p>
+
+<h3 id="the-digipeaters-near-me">The digipeaters near me</h3>
+
+<p>My iGate is in grid square FN10cs. These are the digipeaters that repeated
+packets to it, nearest first, with the distance from the middle of that grid
+square to the position each one beacons:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>Distance</th>
+      <th>Site</th>
+      <th>Packets it repeated to me, 41 days</th>
+      <th>Its own beacons usable for counting losses</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>W3TM-10</td>
+      <td>5.7 km</td>
+      <td>Residential fill-in, antenna height unknown</td>
+      <td>1,962</td>
+      <td>Yes, one 30-minute timer</td>
+    </tr>
+    <tr>
+      <td>W3YA-1</td>
+      <td>10.3 km</td>
+      <td>Mountaintop</td>
+      <td>40,811</td>
+      <td>Yes, one beacon, with its drifting clock followed</td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>26.1 km</td>
+      <td>Mountaintop</td>
+      <td>868</td>
+      <td>No, 103 heard in 41 days</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>41.9 km</td>
+      <td>Mountaintop</td>
+      <td>86,855</td>
+      <td>Yes, four timers</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>56.4 km</td>
+      <td>Mountaintop</td>
+      <td>113,333</td>
+      <td>Yes, four timers</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>59.5 km</td>
+      <td>Mountaintop</td>
+      <td>2,294</td>
+      <td>No, timing did not fit a timer</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>74.2 km</td>
+      <td>Mountaintop</td>
+      <td>5,652</td>
+      <td>No, timing did not fit a timer</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>99.2 km</td>
+      <td>Mountaintop</td>
+      <td>15,033</td>
+      <td>Yes, one timer</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><a href="/hamradio/assets/aprs_channel_load_2026-12_digipeaters_map.html" target="_blank" rel="noopener"><img src="/hamradio/assets/images/aprs_channel_load_2026-12/digipeaters_map.png" alt="OpenStreetMap of central Pennsylvania with my iGate at its grid-square center near State College and a thin line to each of eight digipeaters, each labeled with its distance and the packets it repeated to me. KE4MHE-10, 56 km northeast near Lock Haven, 113,333. WO3T-1, 42 km southwest near Huntingdon, 86,855. W3YA-1, 10 km southwest, 40,811. N3DXC-2, 99 km west, 15,033. N3SNN-3, 74 km north, 5,652. W3VO-1, 60 km southwest near Altoona, 2,294. W3TM-10, 6 km northwest in State College, 1,962. K3DNA, 26 km southeast near Lewistown, 868. W3TM-10 is the only orange dot, a residential fill-in; the rest are blue mountaintop sites." /></a></p>
+
+<p><strong>Reading the map.</strong> Blue dots are mountaintop sites and the orange dot is the
+residential fill-in. Each label gives the distance and how many packets that
+digipeater repeated to me in 41 days. The two biggest counts belong to
+digipeaters 42 and 56 km out, past two nearer ones. (<a href="/hamradio/assets/aprs_channel_load_2026-12_digipeaters_map.html" target="_blank">Interactive map</a>, where hovering a line shows its numbers.)</p>
+
+<p><strong>Reading the table.</strong> The packet count says how much each digipeater
+contributes to what I hear. The site column matters as much as the distance:
+a mountaintop antenna sees over the ridges, and a house-height antenna in a
+valley does not. The last column says whether its own beacons can
+be used to count missed packets, which needs beacons sent on a regular timer
+and enough of them. The two busiest digipeaters are 42 and 56 km away. The
+two nearest, W3TM-10 and W3YA-1, carry far less of my traffic, and both are
+weak signals at my antenna.</p>
+
+<h3 id="digipeater-beacons-reaching-my-receiver">Digipeater beacons reaching my receiver</h3>
+
+<p>Most digipeaters beacon on fixed timers. If a timer runs every 10 minutes and
+two decoded beacons are 30 minutes apart, two beacons in between went
+missing. For each beacon, sent or missed, I also measured the load from every
+other station in the two minutes around it.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for each station, for each kind of beacon (same type and length):
+    timer = typical gap between beacons
+    use the stream only if it keeps time: at least 80% of gaps within 20 s
+        of a whole number of timer periods
+    gap of k periods (k from 1 to 6)  -&gt; k - 1 missed beacons
+    gap that fits no whole number, or longer than 6 periods
+                                      -&gt; station was off; nothing counted
+W3YA-1 only: its controller's clock runs about 23% slow and wanders about
+    2% within a day, so its timer is the median of the 21 nearest one-period
+    gaps, and a gap fits if it is within 3% of a whole number of those
+</code></pre></div></div>
+
+<p><strong>How the effect of load is measured.</strong> For each digipeater I fitted a line
+that asks how the odds of decoding change with load. Odds are another way to
+write a chance: 98.5% decoded is 66 decoded for every 1 missed, and 64% is
+about 2 for every 1. The fit gives an <strong>odds ratio</strong>, the factor the odds get
+multiplied by for every 5 points of load. An odds ratio of 1 means load makes
+no difference; 0.9 would mean the odds shrink by a tenth per 5 points. Each
+comes with a 95% interval, the range the true value probably sits in. An
+interval that includes 1 cannot be told apart from no effect.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>Distance</th>
+      <th>Beacons decoded</th>
+      <th>Odds ratio per 5 points of load</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>W3TM-10</td>
+      <td>5.7 km</td>
+      <td>1,088 of 1,665 (65.3%)</td>
+      <td>1.28 (1.09 to 1.51)</td>
+    </tr>
+    <tr>
+      <td>W3YA-1</td>
+      <td>10.3 km</td>
+      <td>995 of 1,560 (63.8%)</td>
+      <td>1.05 (0.91 to 1.20)</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>41.9 km</td>
+      <td>14,680 of 14,898 (98.5%)</td>
+      <td>0.93 (0.73 to 1.18)</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-10</td>
+      <td>56.4 km</td>
+      <td>5,130 of 5,211 (98.4%)</td>
+      <td>1.07 (0.59 to 1.92)</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>99.2 km</td>
+      <td>226 of 365 (61.9%)</td>
+      <td>1.54 (1.11 to 2.13)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> “Beacons decoded” counts beacons my iGate heard out of
+those the timer says were sent. A collision effect would show as an odds
+ratio below 1. None of the five is clearly below 1. Three include 1, and two
+are above 1, meaning more beacons decoded when the channel was busier.</p>
+
+<p><img src="/hamradio/assets/images/aprs_channel_load_2026-12/decode_vs_load.png" alt="Four panels, nearest digipeater first, plotting beacons decoded against the load in the two minutes around each beacon, in 5-point bins from 0% to 30%. W3TM-10, 6 km: 61% at low load rising to 76% at 15-20% and 97% at 20-25%. W3YA-1, 10 km: 63% at low load, 71% at 10-15%, then 58%, 54% and 17% in the top three bins, which hold 45, 13 and 6 beacons. WO3T-1, 42 km, and KE4MHE-10, 56 km: 96% to 100% in every bin. In every panel a dashed listening-model curve and a dotted no-listening curve fall from the station's low-load rate." /></p>
+
+<p><strong>Reading the chart.</strong> One panel per digipeater, nearest first. Each dot is
+the decode rate for beacons sent at that load, with its 95% interval; the n
+along the bottom is how many beacons are in it. The lines are the two models,
+started at each station’s own rate on a quiet channel, showing what the dots
+would do if collisions behaved as the models say. In the two lower panels
+the dots stay level while the lines fall. In the upper two the dots start
+near 63% and scatter; W3YA-1’s top three bins dip, but they hold 64 beacons
+between them and the fit finds no trend.</p>
+
+<p><strong>The two nearest digipeaters are weak here.</strong> W3TM-10 and W3YA-1 are 6 and
+10 km away, and my iGate decodes about two thirds of their beacons. Distance
+is not the reason. W3YA-1 is the quietest digipeater in the area: its
+transmit deviation is low, and it arrives at a Dire Wolf audio level of about
+20 where about 50 is the target (the other digipeaters I hear arrive at 26 to
+48). Its misses come one at a time rather than in outages. W3TM-10 is a
+residential fill-in digipeater rather than a mountaintop site, and I do not
+know how high its antenna is. A low antenna 6 km away, with houses and terrain
+in between, can easily arrive weaker than a mountaintop 50 km away.</p>
+
+<p><strong>The strong, distant digipeaters set the measured column in the tables
+above.</strong> WO3T-1 and KE4MHE-10 together give 20,109 beacons, 98.5% decoded,
+and an odds ratio of 0.95 (0.74 to 1.22). In decode terms, 5 more points of
+load would move 98.5% to somewhere between 98.0% and 98.8%. Compared with an
+empty channel, today’s 5.7% costs these two digipeaters about 0.1 packets in
+100, somewhere between 0.5 fewer and 0.4 more.</p>
+
+<p>For these intervals each day counts as one unit, not each beacon, because
+beacons on the same day share the same propagation and the same stations on
+the air. One way to see it: rerun the whole fit 400 times, each time on a
+fresh random draw of days from the 43 in hand, and see how much the answer
+moves.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>repeat 400 times:
+    draw 43 days at random from the 43 days, allowing repeats
+    refit the line on those days' beacons; keep its slope
+interval = the middle 95% of the 400 slopes
+</code></pre></div></div>
+
+<p><strong>When KE4MHE-10 went quiet.</strong> The load around WO3T-1’s beacons fell from an
+average of 6.6% in November to 1.2% in early December. WO3T-1 decoded 9,886 of
+10,038 beacons before (98.49%) and 3,186 of 3,234 after (98.52%). A standard
+test for comparing two percentages (Fisher’s exact test) finds no difference.
+My receive audio gain rose about a third on December 9, which could hide a
+small loss.</p>
+
+<p><strong>The worst days.</strong> By day, the two strong digipeaters lost the most on
+November 13 (22 of 542 beacons, 4.1 in 100, at 7.6% load for the day) and
+November 18 (21 of 539, 3.9 in 100, range 2.6 to 5.9, at 12.7%, the busiest
+day). The typical day, the median, lost 1.3. December 14 lost 3.3 in 100 at
+3.8%. My own beacons had their worst day on November 18 too: 37 in 100 not
+repeated, range 33 to 40, out of 720. November 16, at 11.7% for the day,
+had 12 in 100 not repeated. Days this different at similar loads are why the
+intervals above treat each day as one unit, and why the fit for my own
+beacons compares only beacons sent on the same day and in the same hour.</p>
+
+<p><strong>Two weak stations decode better on a busy channel.</strong> W3TM-10 decoded 182 of
+296 beacons (61.5%) on a quiet channel and 35 of 36 (97.2%) at 20% to 25%.
+N3DXC-2, 99 km away, does the same. Collisions cannot raise a decode rate, so
+something else is moving both numbers. For N3DXC-2 my guess is propagation:
+on a day when distant signals come up, I hear more of a weak station and more
+traffic from everyone else. W3TM-10 is only 6 km away, but from a
+residential antenna that path is low to the ground and could vary with
+conditions in the same way; I have not confirmed that. W3YA-1, the other weak nearby station,
+shows no such rise. The same kind of hidden link could sit under any
+comparison in this article.</p>
+
+<h3 id="my-own-beacons-reaching-a-digipeater">My own beacons reaching a digipeater</h3>
+
+<p>A digipeater’s receiver is where Model 1 should apply. My iGate cannot hear
+most of the stations a hilltop digipeater hears, so my beacon can be stepped
+on there by a station I would never hear. When a digipeater repeats my
+beacon, my iGate hears the repeat a second or two later. No repeat within 10
+seconds means the beacon was lost on the way in, or repeated and then missed
+by me. Going by the results above, I miss about 1.5% of WO3T-1’s and
+KE4MHE-10’s transmissions and about 36% of W3YA-1’s, the nearest busy
+digipeater at 10 km.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>my beacons = position beacons my iGate sent with path WIDE1-1, 71 to 73 bytes
+repeated   = any digipeater's repeat of it decoded within 10 s
+load       = load in the 2 minutes around it, from everyone but my iGate
+</code></pre></div></div>
+
+<p>There are 5,191 beacons. 4,606 of them are from November 14 to 20, when the
+beacon ran every two minutes for a relay test. Overall 78.0% were repeated.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Load from other stations</th>
+      <th>Beacons</th>
+      <th>Repeated by any digipeater</th>
+      <th>By WO3T-1</th>
+      <th>By W3YA-1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0% to 5%</td>
+      <td>745</td>
+      <td>82.3%</td>
+      <td>54.8%</td>
+      <td>25.6%</td>
+    </tr>
+    <tr>
+      <td>5% to 10%</td>
+      <td>2,572</td>
+      <td>79.8%</td>
+      <td>52.6%</td>
+      <td>18.2%</td>
+    </tr>
+    <tr>
+      <td>10% to 15%</td>
+      <td>1,330</td>
+      <td>74.1%</td>
+      <td>45.0%</td>
+      <td>14.4%</td>
+    </tr>
+    <tr>
+      <td>15% to 20%</td>
+      <td>378</td>
+      <td>74.3%</td>
+      <td>45.5%</td>
+      <td>15.6%</td>
+    </tr>
+    <tr>
+      <td>20% and above</td>
+      <td>166</td>
+      <td>71.1%</td>
+      <td>27.7%</td>
+      <td>13.9%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is the beacons sent at that load. A beacon can
+be repeated by several digipeaters, so the per-digipeater columns do not add
+up to “any”. Going down, the repeat rate falls 11 points.</p>
+
+<p><img src="/hamradio/assets/images/aprs_channel_load_2026-12/own_relayed.png" alt="Line chart of the share of my iGate's beacons repeated by a digipeater against load, in five bins from 0-5% to 20% and above, with 95% intervals. Any digipeater: 82% falling to 71%. WO3T-1: 55% falling to 45% at 10-20% and 28% above 20%. W3YA-1: 26% at the lowest load, 14% to 18% elsewhere. Beacon counts are 745, 2,572, 1,330, 378 and 166." /></p>
+
+<p><strong>Reading the chart.</strong> Each dot is a row of the table, with its 95% interval.
+All three lines slope down, which is what collisions would look like.</p>
+
+<p><strong>Is it the load, or the day?</strong> Load and propagation both change from day to
+day and hour to hour, and most of these beacons come from one week. So I
+refitted, comparing only beacons sent on the same day and in the same hour of
+the day. If load is the cause, the effect should survive that. If it was
+riding along with good and bad days, it should shrink.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeated by</th>
+      <th>Odds ratio per 5 points, all beacons compared</th>
+      <th>Same day and hour only</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Any digipeater</td>
+      <td>0.84 (0.76 to 0.92)</td>
+      <td>0.91 (0.78 to 1.05)</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>0.80 (0.64 to 1.01)</td>
+      <td>0.92 (0.78 to 1.09)</td>
+    </tr>
+    <tr>
+      <td>W3YA-1</td>
+      <td>0.78 (0.69 to 0.87)</td>
+      <td>0.90 (0.84 to 0.96)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each value is an odds ratio, as above, with its 95%
+interval. Below 1 means more load, fewer repeats. An interval that includes 1
+cannot be told apart from no effect. Moving right, every effect shrinks
+toward 1. For “any digipeater” and WO3T-1 the interval then includes 1; for
+W3YA-1 it does not. The 0.91 is where the first table’s 1.7 points per 5
+points of load comes from. Applied to today’s 5.7% against an empty channel,
+it gives about 2 beacons in 100 not repeated because of the load, somewhere
+between 1 more repeated and 5 fewer.</p>
+
+<p>Two more checks point the same way:</p>
+
+<ul>
+  <li><strong>The test week against ordinary days.</strong> The test-week beacons saw an
+average load of 9.7% and ordinary days 6.5%. Both were repeated about 78%
+of the time.</li>
+  <li><strong>Against Model 1.</strong> Model 1 predicts 8.2 fewer repeats per 100 for 5 more
+points of load. The measured range is 4.1 fewer to 0.8 more, which rules
+that out. The listening model predicts 3.3 fewer, inside the range.</li>
+</ul>
+
+<p>My reading is that more load does cost my beacons some repeats at W3YA-1,
+about a tenth off the odds per 5 points. The loss is more likely at W3YA-1’s
+receiver than at mine: W3YA-1’s own beacons reach me just as often on a busy
+channel as on a quiet one (odds ratio 1.05, above). WO3T-1’s effect is too
+small for this data to separate from none. Either way it is smaller than Model 1
+predicts. One possible reason is that the load I measure is not the load at
+the digipeater.</p>
+
+<h2 id="the-full-range-from-an-empty-channel-to-half-full">The full range, from an empty channel to half full</h2>
+
+<p>The models can be run at any load, so this table carries them on to 50%. It
+also adds a faster-listening version of the second model.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Load</th>
+      <th>Seconds busy per minute</th>
+      <th>Lost per 100, cannot hear each other</th>
+      <th>Lost per 100, listen first (0.3 s)</th>
+      <th>Lost per 100, listen first (0.1 s)</th>
+      <th>Lost per 100, measured: WO3T-1 and KE4MHE-10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0% (empty)</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>1.4</td>
+    </tr>
+    <tr>
+      <td>0.7%</td>
+      <td>0.4</td>
+      <td>1.5</td>
+      <td>0.5</td>
+      <td>0.2</td>
+      <td>1.4</td>
+    </tr>
+    <tr>
+      <td>3.7% (early December)</td>
+      <td>2.2</td>
+      <td>7.3</td>
+      <td>2.5</td>
+      <td>0.9</td>
+      <td>1.5</td>
+    </tr>
+    <tr>
+      <td><strong>5.7% (now)</strong></td>
+      <td><strong>3.4</strong></td>
+      <td><strong>11.1</strong></td>
+      <td><strong>4.0</strong></td>
+      <td><strong>1.6</strong></td>
+      <td><strong>1.5</strong></td>
+    </tr>
+    <tr>
+      <td>9.0% (November)</td>
+      <td>5.4</td>
+      <td>17.2</td>
+      <td>6.6</td>
+      <td>2.8</td>
+      <td>1.5</td>
+    </tr>
+    <tr>
+      <td>10.7%</td>
+      <td>6.4</td>
+      <td>20.3</td>
+      <td>8.0</td>
+      <td>3.5</td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>15.7%</td>
+      <td>9.4</td>
+      <td>29.0</td>
+      <td>12.5</td>
+      <td>6.1</td>
+      <td>1.6</td>
+    </tr>
+    <tr>
+      <td>20.7%</td>
+      <td>12.4</td>
+      <td>37.2</td>
+      <td>17.5</td>
+      <td>9.2</td>
+      <td>1.7</td>
+    </tr>
+    <tr>
+      <td>25.7%</td>
+      <td>15.4</td>
+      <td>44.8</td>
+      <td>22.9</td>
+      <td>12.9</td>
+      <td>1.8</td>
+    </tr>
+    <tr>
+      <td>30.7%</td>
+      <td>18.4</td>
+      <td>52.0</td>
+      <td>28.6</td>
+      <td>17.1</td>
+      <td>too rare here to measure</td>
+    </tr>
+    <tr>
+      <td>35.7%</td>
+      <td>21.4</td>
+      <td>58.7</td>
+      <td>34.6</td>
+      <td>21.9</td>
+      <td>too rare here to measure</td>
+    </tr>
+    <tr>
+      <td>40.7%</td>
+      <td>24.4</td>
+      <td>64.9</td>
+      <td>40.8</td>
+      <td>27.1</td>
+      <td>too rare here to measure</td>
+    </tr>
+    <tr>
+      <td>45.7%</td>
+      <td>27.4</td>
+      <td>70.6</td>
+      <td>47.2</td>
+      <td>32.8</td>
+      <td>too rare here to measure</td>
+    </tr>
+    <tr>
+      <td>50.7%</td>
+      <td>30.4</td>
+      <td>75.7</td>
+      <td>53.7</td>
+      <td>38.9</td>
+      <td>too rare here to measure</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each cell is packets lost out of 100</strong>, as in the first table. Smaller is
+better.</li>
+  <li><strong>The two listening columns</strong> differ only in how fast a station notices
+another has started: 0.3 s is the full preamble, 0.1 s is closer to a
+modern software modem.</li>
+  <li><strong>The measured column’s uncertainty grows with load.</strong> At 20.7% the true
+figure could be anywhere from 0.7 to 3.3 lost per 100; near today’s load it
+is pinned within a few tenths.</li>
+  <li><strong>A worked example.</strong> At 15.7%, two busy digipeaters above now, the first
+model loses 29 per 100 against 11 now, and the slower listening model 12.5
+against 4.</li>
+</ul>
+
+<p>Smaller steps, such as 5% of today’s load (0.29 points), change the models
+by about half a point and are below what my data can measure.</p>
+
+<p><img src="/hamradio/assets/images/aprs_channel_load_2026-12/scenarios.png" alt="Line chart of packets lost out of 100 against load from 0% to 51%. The no-listening model rises from 0 to 76, the 0.3 s listening model to 54, and the 0.1 s listening model to 39. The measured line for WO3T-1 and KE4MHE-10 stays near 1.5 from 0% to 26%, with a shaded interval widening to about 0.5 to 4 at its right end. Vertical lines mark early December at 3.7%, now at 5.7% and November at 9.0%. Loads above 26% are shaded and labeled too rare here to measure." /></p>
+
+<p><strong>Reading the chart.</strong> Each dot is a row of the table. The gray lines are the
+models, the green line and its shading are my measurement and its 95%
+interval, and the vertical lines mark the three loads this channel has
+carried. The shaded area on the right is where the data run out. The models
+rise steadily; the measured line stays close to its quiet-channel level.</p>
+
+<h2 id="what-others-count-as-a-congested-channel">What others count as a congested channel</h2>
+
+<p>I found no agreed figure. The sources I read:</p>
+
+<ul>
+  <li><strong>Abramson (1970).</strong> Without listening, a channel’s useful throughput peaks
+when packets are offered 50% of the time, and only 36.8% of them get
+through there. Past that, more traffic delivers fewer packets.</li>
+  <li><strong>Kleinrock and Tobagi (1975), Parts I and II.</strong> Listening first raises
+that ceiling, unless stations cannot hear each other (Part II).</li>
+  <li><strong>Marco Bersani IK2PIH, “APRS Performance and Limits,” TAPR 2020.</strong> Applies
+both models to APRS. Without listening, 15% load gives 74.1% success, and he
+designs his proposals around that load. With listening, he writes that “to
+increase the reliability of communications to 72% it is necessary to halve
+the traffic offered (G = 40%)”. He also chains hops: at 15% load in every
+area, a packet crossing three digipeaters arrives 40.7% of the time. He
+names FM capture and non-random traffic as things the models leave out.</li>
+  <li><strong>Bob Bruninga WB4APR, “The ALOHA Circle” (2003, revised 2011).</strong> “1200 baud
+can handle about 60 packets per minute or 1800/30mins,” which he calls a
+“100% full channel”. At this channel’s average packet length, 60 a minute
+is about 95% of the time. My iGate decoded 3.8 packets a minute now and 6.2
+in November. His figure counts packets sent in an area, which is a
+different quantity from what one receiver decodes.</li>
+  <li><strong>Bruninga on APRSSIG, November 2010.</strong> “The number #1 problem with
+congestion on 144.39 is collisions on the inputs of the digipeaters,”
+because “each user’s initial input packet has to compete with 95% of
+packets that are not other inputs, but are digi outputs.”</li>
+</ul>
+
+<p>They disagree mainly on which model fits. A digipeater hearing cars and
+handhelds that cannot hear each other behaves more like Model 1. Stations that
+hear each other behave more like Model 2. My measurements fit Bruninga’s
+point that digipeater inputs are where losses happen, at a smaller size than
+Model 1 predicts.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>It does not measure load at a digipeater.</strong> A hilltop digipeater hears
+more stations than I do, so its load is probably higher.</li>
+  <li><strong>It does not count packets nobody decoded.</strong> The load is a lower bound.</li>
+  <li><strong>It does not measure moving stations’ losses.</strong> SmartBeaconing has no fixed
+timer, so missing beacons cannot be counted. Moving stations are also the
+ones most likely to be weak and hidden from each other.</li>
+  <li><strong>The flat result is firmest for strong signals.</strong> WO3T-1 and KE4MHE-10
+give 20,109 beacons. The two weak nearby digipeaters also show no fall, on
+about 1,600 beacons each, and a weak packet overlapping a strong one is the
+case most likely to be lost.</li>
+  <li><strong>The measurements stop at 25%</strong> for strong digipeaters and 20% for my
+beacons. Above that, the numbers are models only.</li>
+  <li><strong>Load and propagation move together.</strong> Comparing within the same day and
+hour removes some of that, not all.</li>
+  <li><strong>The current period is 3.4 days</strong>, and the preamble length is assumed.</li>
+</ul>
+
+<h2 id="whats-next">What’s next</h2>
+
+<ul>
+  <li><strong>Keep logging.</strong> No extra airtime is needed; the digipeaters’ timers and my
+iGate’s beacons are the probes. The Santa tracker run on December 24 will add
+an evening of tracker traffic.</li>
+  <li><strong>A receiver at a digipeater-like site</strong> would measure the load where Model
+1 is supposed to apply.</li>
+  <li><strong>A weak-signal reference.</strong> A low-power beacon on a fixed timer under one
+of my own SSIDs, sent from my bench and received by my iGate through an
+attenuator, is planned and not yet run. It would show whether weak packets
+lose more to collisions than strong ones. At one 0.8 s packet every 10
+minutes it would use about 0.13% of the channel.</li>
+</ul>
+
+<h2 id="code-and-data">Code and data</h2>
+
+<p>Three scripts in my iGate repository: <code class="language-plaintext highlighter-rouge">channel_load.py</code> reads the Dire Wolf
+logs and computes airtime and speed, <code class="language-plaintext highlighter-rouge">channel_load_decode.py</code> builds the
+beacon table, and <code class="language-plaintext highlighter-rouge">channel_load_report.py</code> produces every number, table and
+figure here. All three only read the logs. The analysis was written and run
+with Claude Code.</p>
+
+<h2 id="references">References</h2>
+
+<ul>
+  <li>N. Abramson, “The ALOHA System: Another Alternative for Computer
+Communications,” <em>Proceedings of the AFIPS Fall Joint Computer Conference</em>,
+1970, pp. 281 to 285.</li>
+  <li>L. Kleinrock and F. A. Tobagi, “Packet Switching in Radio Channels: Part
+I, Carrier Sense Multiple-Access Modes and Their Throughput-Delay
+Characteristics,” <em>IEEE Transactions on Communications</em>, vol. COM-23,
+no. 12, December 1975, pp. 1400 to 1416.</li>
+  <li>F. A. Tobagi and L. Kleinrock, “Packet Switching in Radio Channels: Part
+II, The Hidden Terminal Problem in Carrier Sense Multiple-Access and the
+Busy-Tone Solution,” <em>IEEE Transactions on Communications</em>, vol. COM-23,
+no. 12, December 1975, pp. 1417 to 1433.</li>
+  <li>M. Bersani IK2PIH, “APRS Performance and Limits,” rev. 1.02, August 2020,
+TAPR Digital Communications Conference 2020,
+<a href="https://web.tapr.org/meetings/DCC_2020/IK2PIH/IK2PIH_APRS-Performance_and_limits-rev_1_02.pdf">PDF</a>.</li>
+  <li>R. Bruninga WB4APR, “The ALOHA Circle (or local reliable APRS network
+size),” 2003, revised 2011,
+<a href="https://www.aprs.org/aloha/ALOHAcir.txt">aprs.org</a>.</li>
+  <li>APRSSIG mailing list, “Thoughts on relieving APRS congestion on 144.39,”
+November 2010,
+<a href="https://aprssig.tapr-0rg.narkive.com/nxh5yf8y/thoughts-on-relieving-aprs-congestion-on-144-39">archive</a>.</li>
+</ul>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

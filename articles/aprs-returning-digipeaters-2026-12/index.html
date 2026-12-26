@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Santa&#39;s APRS Elves Have Been Testing, and Four Digipeaters Came Back | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Santa’s APRS Elves Have Been Testing, and Four Digipeaters Came Back" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="The packets my iGate hears have climbed since December 8, and KE4MHE-10 is not why. It has relayed nothing to my station since 16:36 UTC on December 7. The rise comes from three other sources: a new station, KC3DES-10, adding about 500 packets a day from December 11; a Santa tracker’s test run on December 16; and four digipeaters, N3DXC-2, N3SNN-3, W3VO-1 and K3DNA, that stopped reaching me in late November and came back at about 08:30 local time on December 17." />
+<meta property="og:description" content="The packets my iGate hears have climbed since December 8, and KE4MHE-10 is not why. It has relayed nothing to my station since 16:36 UTC on December 7. The rise comes from three other sources: a new station, KC3DES-10, adding about 500 packets a day from December 11; a Santa tracker’s test run on December 16; and four digipeaters, N3DXC-2, N3SNN-3, W3VO-1 and K3DNA, that stopped reaching me in late November and came back at about 08:30 local time on December 17." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/aprs-returning-digipeaters-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/aprs-returning-digipeaters-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-17T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Santa’s APRS Elves Have Been Testing, and Four Digipeaters Came Back" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-17T00:00:00+00:00","datePublished":"2026-12-17T00:00:00+00:00","description":"The packets my iGate hears have climbed since December 8, and KE4MHE-10 is not why. It has relayed nothing to my station since 16:36 UTC on December 7. The rise comes from three other sources: a new station, KC3DES-10, adding about 500 packets a day from December 11; a Santa tracker’s test run on December 16; and four digipeaters, N3DXC-2, N3SNN-3, W3VO-1 and K3DNA, that stopped reaching me in late November and came back at about 08:30 local time on December 17.","headline":"Santa’s APRS Elves Have Been Testing, and Four Digipeaters Came Back","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/aprs-returning-digipeaters-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/aprs-returning-digipeaters-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Santa's APRS Elves Have Been Testing, and Four Digipeaters Came Back</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 17, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>The packets my iGate hears have climbed since December 8, and KE4MHE-10 is
+not why. It has relayed nothing to my station since 16:36 UTC on December 7.
+The rise comes from three other sources: a new station, KC3DES-10, adding
+about 500 packets a day from December 11; a Santa tracker’s test run on
+December 16; and four digipeaters, N3DXC-2, N3SNN-3, W3VO-1 and K3DNA, that
+stopped reaching me in late November and came back at about 08:30 local time
+on December 17.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>UTC day</th>
+      <th>All packets</th>
+      <th>Through KE4MHE-10</th>
+      <th>Relayed by the four</th>
+      <th>KC3DES-10’s own</th>
+      <th>SANTAE</th>
+      <th>Everything else</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Dec 8</td>
+      <td>3,078</td>
+      <td>0</td>
+      <td>2</td>
+      <td>0</td>
+      <td>0</td>
+      <td>3,076</td>
+    </tr>
+    <tr>
+      <td>Dec 9</td>
+      <td>2,804</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+      <td>2,804</td>
+    </tr>
+    <tr>
+      <td>Dec 10</td>
+      <td>3,301</td>
+      <td>0</td>
+      <td>21</td>
+      <td>0</td>
+      <td>0</td>
+      <td>3,280</td>
+    </tr>
+    <tr>
+      <td>Dec 11</td>
+      <td>3,524</td>
+      <td>0</td>
+      <td>1</td>
+      <td>102</td>
+      <td>0</td>
+      <td>3,421</td>
+    </tr>
+    <tr>
+      <td>Dec 12</td>
+      <td>3,715</td>
+      <td>0</td>
+      <td>0</td>
+      <td>440</td>
+      <td>0</td>
+      <td>3,275</td>
+    </tr>
+    <tr>
+      <td>Dec 13</td>
+      <td>3,277</td>
+      <td>0</td>
+      <td>20</td>
+      <td>469</td>
+      <td>0</td>
+      <td>2,790</td>
+    </tr>
+    <tr>
+      <td>Dec 14</td>
+      <td>3,545</td>
+      <td>0</td>
+      <td>6</td>
+      <td>457</td>
+      <td>0</td>
+      <td>3,082</td>
+    </tr>
+    <tr>
+      <td>Dec 15</td>
+      <td>4,940</td>
+      <td>0</td>
+      <td>884</td>
+      <td>480</td>
+      <td>0</td>
+      <td>3,608</td>
+    </tr>
+    <tr>
+      <td>Dec 16</td>
+      <td>3,658</td>
+      <td>0</td>
+      <td>131</td>
+      <td>447</td>
+      <td>406</td>
+      <td>2,680</td>
+    </tr>
+    <tr>
+      <td>Dec 17</td>
+      <td>5,908</td>
+      <td>0</td>
+      <td>2,401</td>
+      <td>566</td>
+      <td>0</td>
+      <td>3,063</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Each value is a count of packets</strong> my station decoded in one UTC day,
+which runs from 19:00 to 19:00 local time (EST).</li>
+  <li><strong>“Relayed by the four”</strong> counts packets from other stations that my station
+copied from the transmitter of N3DXC-2, N3SNN-3, W3VO-1 or K3DNA.</li>
+  <li><strong>“Everything else”</strong> is the total minus the three columns to its left. It
+is the part of my traffic that owes nothing to the new sources. A packet
+relayed by one of the four that also came from KC3DES-10 or SANTAE is
+counted once, under KC3DES-10 or SANTAE.</li>
+  <li><strong>How to compare.</strong> Read “Everything else” down the column. It stays between
+2,680 and 3,608 with no trend, so the rise in “All packets” is the three
+middle columns.</li>
+</ul>
+
+<p>KE4MHE-10 has not come back. The four digipeaters that did had been reaching
+me only at night through most of November, and both their disappearance and
+their return are unexplained. Neither the weather I can measure nor anything
+in my station log lines up with them.</p>
+
+<h2 id="the-data">The data</h2>
+
+<p>My iGate is a Raspberry Pi 3B+ running Dire Wolf with a mobile radio on
+144.390, a slim jim on a 27 ft mast. It writes one CSV per UTC day with every
+packet it decodes, the station it copied the packet from, and an audio level.
+This article uses those files from November 1 to December 17, 47 UTC days.
+December 18 was three hours old when I pulled them and is left out.</p>
+
+<p>The station a packet was copied from is the log’s <code class="language-plaintext highlighter-rouge">heard</code> column, so “relayed
+by X” means <code class="language-plaintext highlighter-rouge">heard</code> is X and the packet’s source is someone else. X’s own
+beacons are counted separately. Dire Wolf marks some <code class="language-plaintext highlighter-rouge">heard</code> entries with a trailing <code class="language-plaintext highlighter-rouge">?</code>, its guess
+when the path is ambiguous. Those are counted as the named station; dropping
+them would have cut KE4MHE-10’s December 5 count from 4,007 to 685.</p>
+
+<p>The weather comes from two places. N3DXC, a weather station about 95 km away,
+puts pressure, temperature, humidity and wind in every packet, and my station
+keeps the raw packets in its console-log archive from November 9 on. Upper-air
+data comes from the radiosondes launched twice a day at Pittsburgh and at
+Sterling, Virginia, downloaded from the Iowa Environmental Mesonet archive.</p>
+
+<p>One script produces every number and figure here, <code class="language-plaintext highlighter-rouge">returning_digis.py</code> in my
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist">iGate repository</a>.
+The analysis was done with Claude Code.</p>
+
+<h2 id="ke4mhe-10-is-unchanged">KE4MHE-10 is unchanged</h2>
+
+<p>KE4MHE-10 relayed nothing to my station from December 8 to December 17, the
+same as in the week after its restart
+(<a href="/hamradio/articles/aprs-quiet-digipeater-2026-12/">the write-up of that</a>).
+It is still transmitting. My station copied 27 of its own beacons in that
+time: 2 through W3YA-1, on December 13 and 16, and 25 on December 17 after
+13:00 UTC, 24 through N3SNN-3 and 1 through K3DNA, two of the digipeaters that
+came back that morning.</p>
+
+<p>So N3SNN-3 hears KE4MHE-10 and I hear N3SNN-3. That says nothing new about
+KE4MHE-10’s own coverage. Its telemetry on aprs.fi is still the way to see
+that.</p>
+
+<h2 id="kc3des-10-is-new">KC3DES-10 is new</h2>
+
+<p>KC3DES-10 first appeared at 18:26 UTC on December 11 and has sent 440 to 566
+packets a day since. It is about 104 km from my station. Its own beacon uses
+the digipeater symbol, and most of its traffic is objects advertising
+repeaters: 146.940, 145.3900 and 145.2100, with comments such as “DMR and
+Analog -600 pl 123”, “Cambria South” and “CRC repeater”. 2,782 of its 2,961
+packets to December 17 reached me through WO3T-1, and the rest through
+N3DXC-2, N3SNN-3, W3YA-1, W3VO-1 and K3DNA.</p>
+
+<p>My station has not copied any packet relayed by KC3DES-10, so whether it
+digipeats, and for whom, is not visible from here. What it adds to my count is
+its own traffic, carried mostly by WO3T-1.</p>
+
+<h2 id="the-santa-trackers">The Santa trackers</h2>
+
+<p><em>Updated December 19 with SANTAW’s two test runs and December 22 with
+SANTAA’s, then combined into this one section on December 22. The December
+19 update also corrected SANTAE’s transmission count from about 209 to 242,
+by grouping copies into one transmission only when they arrive within 8
+seconds rather than 60.</em></p>
+
+<p>Three trackers, SANTAE, SANTAW and SANTAA, will follow Santa riding with a
+local fire company on December 24. Between December 16 and 22 they made four
+test runs, and my station copied 2,723 of their packets. All times are UTC;
+subtract 5 hours for EST.</p>
+
+<ul>
+  <li><strong>SANTAE, December 16, 12:36 to 19:02.</strong> From State College down I-99 past
+Tyrone and Altoona to Hollidaysburg, about 63 km out, and back.</li>
+  <li><strong>SANTAW, December 18, 13:55 to 16:04, and December 19, 12:15 to 15:49.</strong>
+In and around State College, parked for most of both mornings.</li>
+  <li><strong>SANTAA, December 22, 12:47 to 13:57 and 17:43 to 19:43.</strong> SANTAE’s route
+to Hollidaysburg, about 65 km out, twice.</li>
+</ul>
+
+<p>I plan to look at the December 24 event the same way, as a receive-reach
+survey around my station, and will write that up separately.</p>
+
+<p><a href="/hamradio/assets/aprs_returning_digipeaters_2026-12_santa_map.html" target="_blank" rel="noopener"><img src="/hamradio/assets/images/aprs_returning_digipeaters_2026-12/santa_trackers_map.png" alt="OpenStreetMap from Clearfield to Hollidaysburg with every Santa tracker position my iGate decoded in four test runs, colored by the path each copy arrived by: circles for SANTAE, squares for SANTAW, diamonds for SANTAA. Red marks, copied directly, cluster in State College near my iGate's pentagon. The route along I-99 past Tyrone and Altoona to Hollidaysburg is green, through W3YA-1, and orange, through WO3T-1, with no red. Triangles mark W3TM-10, W3YA-1, WO3T-1 and W3VO-1. A layer tree at top right lists each tracker and day." /></a></p>
+
+<p><strong>Reading the map.</strong> Each mark is one decoded copy of a position report. Color
+is the path it reached my station by, and shape is the tracker. The same
+report often arrived more than once, directly and through one or two
+digipeaters, so marks are drawn in different sizes, largest for direct
+copies, and a position heard several ways shows as rings. Clicking the map
+opens the interactive version, where the layer tree at top right switches a
+tracker, a day or a single path on and off; + opens a day to show its paths.
+Status messages carry no position and are not on the map, which is why the
+layer counts run a few below the copy counts in the table.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Copies</th>
+      <th>Copied directly</th>
+      <th>Through W3YA-1</th>
+      <th>Through WO3T-1</th>
+      <th>Through others</th>
+      <th>Transmissions</th>
+      <th>Copied directly</th>
+      <th>Only through a digipeater</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SANTAE, Dec 16</td>
+      <td>406</td>
+      <td>110</td>
+      <td>124</td>
+      <td>163</td>
+      <td>9</td>
+      <td>242</td>
+      <td>110 (45%)</td>
+      <td>132 (55%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 18</td>
+      <td>849</td>
+      <td>415</td>
+      <td>241</td>
+      <td>191</td>
+      <td>2</td>
+      <td>439</td>
+      <td>415 (95%)</td>
+      <td>24 (5%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 19</td>
+      <td>841</td>
+      <td>355</td>
+      <td>265</td>
+      <td>221</td>
+      <td>0</td>
+      <td>478</td>
+      <td>355 (74%)</td>
+      <td>123 (26%)</td>
+    </tr>
+    <tr>
+      <td>SANTAA, Dec 22</td>
+      <td>627</td>
+      <td>184</td>
+      <td>203</td>
+      <td>209</td>
+      <td>31</td>
+      <td>390</td>
+      <td>184 (47%)</td>
+      <td>206 (53%)</td>
+    </tr>
+    <tr>
+      <td><strong>All four runs</strong></td>
+      <td><strong>2,723</strong></td>
+      <td><strong>1,064</strong></td>
+      <td><strong>833</strong></td>
+      <td><strong>784</strong></td>
+      <td><strong>42</strong></td>
+      <td><strong>1,549</strong></td>
+      <td><strong>1,064 (69%)</strong></td>
+      <td><strong>485 (31%)</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> The first five number columns count copies: every
+decoded packet, so a transmission heard directly and through two
+digipeaters counts three times. “Through others” is W3TM-10 (24 in all),
+N3DXC-2 (17, 16 of them SANTAA’s) and W3VO-1 (1). The last three columns
+count transmissions: each packet the tracker sent that my station decoded
+at least once, by any path. A transmission copied directly counts there
+once, however many relays of it also arrived. Each row’s two percentages add
+to 100% of the transmissions decoded; transmissions nobody decoded are in
+neither. A higher share copied directly means more of the run was within
+direct range of my station.</p>
+
+<p>The share copied directly says more about where a tracker went than about
+the tracker. The two that drove to Hollidaysburg split almost identically, 45%
+and 47% direct, six days apart. SANTAW, which stayed in town, was copied
+directly 95% and 74% of the time. Nearly every relay came through W3YA-1 or
+WO3T-1: 1,617 of the 1,659 copies that did not arrive directly.</p>
+
+<p><strong>Direct reach by distance.</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Under 10 km</th>
+      <th>10 to 20 km</th>
+      <th>20 to 40 km</th>
+      <th>40 km and beyond</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SANTAE, Dec 16</td>
+      <td>104 of 124 (84%)</td>
+      <td>5 of 15 (33%)</td>
+      <td>0 of 18</td>
+      <td>0 of 83</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 18</td>
+      <td>342 of 363 (94%)</td>
+      <td>72 of 75 (96%)</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 19</td>
+      <td>188 of 196 (96%)</td>
+      <td>166 of 281 (59%)</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>SANTAA, Dec 22</td>
+      <td>173 of 188 (92%)</td>
+      <td>11 of 31 (35%)</td>
+      <td>0 of 30</td>
+      <td>0 of 141</td>
+    </tr>
+    <tr>
+      <td><strong>All four runs</strong></td>
+      <td><strong>807 of 871 (93%)</strong></td>
+      <td><strong>254 of 402 (63%)</strong></td>
+      <td><strong>0 of 48</strong></td>
+      <td><strong>0 of 224</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the distance table.</strong> Each cell counts the transmissions decoded
+at that distance from my iGate, by any path, and how many of them my iGate
+heard with no digipeater. Read across a row to see direct reach fall with
+distance, and down a column to compare runs at the same distance. A blank
+cell means the run never went that far. SANTAW’s December 18 run reached
+only 10.8 km, so its 10 to 20 km cell is a narrow band just past 10 km.</p>
+
+<p>Under 10 km, 84% to 96% of each run’s transmissions arrived directly. Past
+20 km, none did: all 272 transmissions decoded out there came through a
+digipeater. The farthest direct copies were 17.0 km (SANTAA, 294 degrees),
+15.4 km (SANTAE, 295 degrees) and 15.2 km (SANTAW, 293 degrees), all
+west-northwest. That puts the edge of my station’s direct reach to these
+trackers at 15 to 17 km on that bearing.</p>
+
+<p><strong>Parked, a tracker becomes a fixed test transmitter.</strong> Its interval holds
+steady while it sits still: every 15 seconds for SANTAW, about every 17 for
+SANTAE and about every 11 for SANTAA. The gaps therefore show how many
+packets were sent, and the decodes show how many arrived. Every stop of at
+least 30 transmissions, nearest first:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Stop, from my iGate</th>
+      <th>Bearing</th>
+      <th>Time there</th>
+      <th>Sent (estimated)</th>
+      <th>Decoded, any path</th>
+      <th>Copied directly</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SANTAW, Dec 18</td>
+      <td>4.7 km</td>
+      <td>west-northwest</td>
+      <td>9 min</td>
+      <td>38</td>
+      <td>35 (92%)</td>
+      <td>35 (92%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 19</td>
+      <td>4.7 km</td>
+      <td>west-northwest</td>
+      <td>33 min</td>
+      <td>132</td>
+      <td>127 (96%)</td>
+      <td>127 (96%)</td>
+    </tr>
+    <tr>
+      <td>SANTAA, Dec 22</td>
+      <td>6.2 km</td>
+      <td>west-northwest</td>
+      <td>10 min</td>
+      <td>54</td>
+      <td>54 (100%)</td>
+      <td>54 (100%)</td>
+    </tr>
+    <tr>
+      <td>SANTAE, Dec 16</td>
+      <td>6.5 km</td>
+      <td>west-northwest</td>
+      <td>11 min</td>
+      <td>39</td>
+      <td>36 (92%)</td>
+      <td>34 (87%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 18</td>
+      <td>6.5 km</td>
+      <td>west-northwest</td>
+      <td>70 min</td>
+      <td>282</td>
+      <td>258 (91%)</td>
+      <td>247 (88%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 18</td>
+      <td>10.6 km</td>
+      <td>west-northwest</td>
+      <td>13 min</td>
+      <td>54</td>
+      <td>48 (89%)</td>
+      <td>48 (89%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW, Dec 19</td>
+      <td>15.2 km</td>
+      <td>west-northwest</td>
+      <td>137 min</td>
+      <td>548</td>
+      <td>267 (49%)</td>
+      <td>160 (29%)</td>
+    </tr>
+    <tr>
+      <td>SANTAA, Dec 22</td>
+      <td>62.7 km</td>
+      <td>southwest</td>
+      <td>38 min</td>
+      <td>206</td>
+      <td>32 (16%)</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the stops.</strong> “Sent” counts the tracker’s own interval slots
+between the first and last packet decoded at the stop, so a packet lost at
+the very start or end of a stop is missed. Percentages are of “Sent”.
+“Decoded, any path” counts a transmission copied directly, through a
+digipeater, or both. “Copied directly” is the share my iGate heard with no
+digipeater. Read across a row to see what the digipeaters added at that
+stop. The first seven stops lie between 290 and 297 degrees, so down the
+last column they form a distance series along one bearing, not a comparison
+of directions.</p>
+
+<p>From 4.7 to 10.6 km, 87% to 100% of transmissions were copied directly. At
+15.2 km, 29% were, and the digipeaters brought the total decoded to 49%.
+Three trackers parked about 6 km out on three different days were copied
+directly 87% to 100% of the time, which is consistent with the stops
+measuring the path rather than the day or the tracker, though each stop is
+one afternoon. The 62.7 km stop is at Hollidaysburg, southwest. Nothing
+arrived directly there, and the digipeaters delivered one transmission in
+six: WO3T-1 and W3YA-1 carried 29 of the 32, and N3DXC-2 the other 3.</p>
+
+<h2 id="the-four-digipeaters">The four digipeaters</h2>
+
+<p>All four relayed hundreds to thousands of packets a day to my station in early
+November, stopped or thinned to a trickle at different times between November
+19 and 29, and came back between December 15 and 17.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Station</th>
+      <th>Distance from my station</th>
+      <th>Relayed Nov 1 to Dec 17</th>
+      <th>Last hour with 10 or more relays</th>
+      <th>First day over 100 relays after the gap</th>
+      <th>Own beacons through other digipeaters, per day, Nov 30 to Dec 16</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>K3DNA</td>
+      <td>26 km</td>
+      <td>1,197</td>
+      <td>Nov 19, 07Z</td>
+      <td>Dec 17 (111)</td>
+      <td>53 to 126</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>60 km</td>
+      <td>4,096</td>
+      <td>Nov 21, 05Z</td>
+      <td>Dec 17 (187)</td>
+      <td>48 to 99</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>74 km</td>
+      <td>8,156</td>
+      <td>Nov 22, 07Z</td>
+      <td>Dec 17 (687)</td>
+      <td>115 to 326</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>99 km</td>
+      <td>23,701</td>
+      <td>Nov 29, 16Z</td>
+      <td>Dec 15 (884)</td>
+      <td>92 to 423</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Distance</strong> is from my station’s grid-square center to the position in
+each digipeater’s beacon.</li>
+  <li><strong>“Relayed”</strong> counts other stations’ packets my station copied from that
+digipeater’s transmitter, over the whole 47 days.</li>
+  <li><strong>“Last hour with 10 or more relays”</strong> is the end of that digipeater’s
+regular contribution in November. A few stray packets came later and are
+not counted as a return. N3DXC-2 never went fully quiet: it relayed 0 to 95
+packets a day from December 1 to 14.</li>
+  <li><strong>“First day over 100”</strong> gives the day and that day’s count.</li>
+  <li><strong>The last column</strong> is each digipeater’s own beacon reaching me through some
+other digipeater during the gap. A count above zero on every day means the
+digipeater was on the air the whole time.</li>
+</ul>
+
+<p><a href="/hamradio/assets/aprs_returning_digipeaters_2026-12_digis_map.html" target="_blank" rel="noopener"><img src="/hamradio/assets/images/aprs_returning_digipeaters_2026-12/digipeaters_map.png" alt="OpenStreetMap of central Pennsylvania with my iGate at its grid-square center east of State College and lines to the digipeaters in this article, each labeled with its distance. Purple, the four that came back: K3DNA 26 km to the southeast near Lewistown, W3VO-1 60 km to the southwest near Altoona, N3SNN-3 74 km to the north in Cameron County, and N3DXC-2 99 km to the west. Orange, WO3T-1 42 km to the southwest on Tussey Mountain. Green, W3YA-1 10 km to the southwest on Pine Grove Mountain. A dashed blue line runs to KE4MHE-10, 56 km northeast near Lock Haven, and a dashed magenta line to KC3DES-10, 104 km southwest near Johnstown." /></a></p>
+
+<p>The four sit in different directions, from 26 to 99 km out: K3DNA to the
+southeast, N3SNN-3 to the north, W3VO-1 to the southwest and N3DXC-2 to the
+west. The two digipeaters that carried my traffic throughout, W3YA-1 and
+WO3T-1, are the nearest ones after K3DNA, and both are on ridges southwest of
+my station. (<a href="/hamradio/assets/aprs_returning_digipeaters_2026-12_digis_map.html" target="_blank">Interactive map</a>.)</p>
+
+<p>The first relays of the return were W3VO-1 at 13:25 UTC on December 16 (2
+packets that day), N3SNN-3 at 13:26 UTC and K3DNA at 13:29 UTC on December 17.
+Across all four, December 17 brought 16 packets in the 07:00 local hour, 198
+in the 08:00 hour and 465 in the 09:00 hour.</p>
+
+<p><img src="/hamradio/assets/images/aprs_returning_digipeaters_2026-12/daily_by_path.png" alt="Line chart of packets my iGate heard per UTC day, November 1 to December 17 2026. All packets runs 7,000 to 13,000 a day through November 21, about 7,500 from November 23 to December 6, and about 3,000 from December 8, rising to 5,900 on December 17. KE4MHE-10 runs about 4,000 a day until December 7 and zero after. The line for packets relayed by N3DXC-2, N3SNN-3, W3VO-1 and K3DNA swings between 0 and 3,900 through November 21, is near zero from November 22 to December 14, and rises to 884 on December 15 and 2,401 on December 17. WO3T-1 holds near 2,000 to 3,000 and W3YA-1 near 1,000 throughout. KC3DES-10's own packets appear from December 11 at about 450 to 550. A gray band marks my mast down on November 5 and 6." /></p>
+
+<p>The chart shows two drops in my total. The first is the four
+digipeaters: from November 7 to 18 they relayed an average of 1,484 packets a
+day to my station, and from November 23 to December 6 an average of 46. My
+total fell from 9,773 to 7,497 a day across the same two windows. The second
+is KE4MHE-10 on December 7.</p>
+
+<p><strong>They were never off the air.</strong> Every one of them kept reaching me through
+other digipeaters every day of the gap, 48 to 423 beacons a day. What stopped
+was my station copying them directly.</p>
+
+<p><strong>In November this was a nighttime path.</strong> Of the 33,004 packets the four
+relayed to me from November 1 to 22, 68% (22,323) arrived between 21:00 and
+06:00 local time and 15% (4,830) between 09:00 and 18:00.</p>
+
+<p><img src="/hamradio/assets/images/aprs_returning_digipeaters_2026-12/relays_by_hour.png" alt="Heat map of packets relayed to my iGate by N3DXC-2, N3SNN-3, W3VO-1 and K3DNA, with UTC day across, November 1 to December 17, and local hour up. Through November 21 the dark cells sit mostly between 21:00 and 06:00, with lighter daytime cells on some days. From November 22 to December 14 the map is nearly empty. December 15 shows a light band through the day, and December 17 a dark band from 08:00 to about 15:00 local, darkest at 09:00." /></p>
+
+<p>Each column of the heat map is one UTC day and each row one hour of local
+time. Darker is more packets, on a square-root scale so the quiet hours stay
+visible. The November columns are dark at the top and bottom, which is night.
+The December 17 column is darkest in the morning and stays shaded all
+afternoon, which is the opposite pattern.</p>
+
+<h2 id="weather">Weather</h2>
+
+<p>VHF signals normally fade out a little past the horizon. On a calm, clear
+night the ground cools faster than the air above it, which leaves a layer of
+warm air over cold air, a temperature inversion. An inversion bends VHF
+signals back toward the ground and can carry them well past the usual range.
+A path that works at night and fails by day is what that would produce.</p>
+
+<p><strong>Hypothesis:</strong> the four digipeaters reach me on nights with a strong low
+inversion, and the November gap was a run of nights without one.</p>
+
+<p><strong>What would falsify it:</strong> strong-inversion nights after November 22 with
+nothing relayed.</p>
+
+<p><strong>The measure:</strong> inversion strength from each morning’s 12Z (07:00 local)
+radiosonde, at Pittsburgh and at Sterling, averaged. Inversion strength here
+is the warmest temperature in the lowest 2 km above the ground minus the
+temperature at the ground. Zero means the air cooled with height all the way
+up, as it usually does. 5 °C means a layer aloft was 5 °C warmer than the
+ground. Both launch sites are about 200 km from my station, in opposite
+directions, so this is a regional measure, not one taken on my paths.</p>
+
+<p><img src="/hamradio/assets/images/aprs_returning_digipeaters_2026-12/inversion_vs_overnight.png" alt="Scatter plot of packets relayed by the four digipeaters between 21:00 and 06:00 local time against the next morning's inversion strength in degrees Celsius. Filled purple points for nights of November 1 to 21 spread from 0 to about 2,200 relays at every inversion strength from 0 to 14 degrees. Open gray points for nights of November 22 to December 15 all sit below 300 relays, including six at 5 degrees or more. A dashed line marks 5 degrees." /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Nights with a morning inversion of 5 °C or more</th>
+      <th>Nights</th>
+      <th>Nights with more than 300 relays</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>November 1 to 21</td>
+      <td>9</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <td>November 22 to December 15</td>
+      <td>6</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>A night</strong> runs from 21:00 to 06:00 local time, and its inversion is the one
+measured at 07:00 the next morning.</li>
+  <li><strong>More than 300 relays</strong> is a cut I chose to separate a working night from a
+dead one. The nine early nights had 399 to 2,195 relays; the six later ones
+had 0 to 71. Any cut between 72 and 398 gives the same table.</li>
+  <li><strong>How to compare.</strong> The two rows are the same weather, strong inversions,
+before and after November 22. If the inversion were what opened the path,
+both rows would show mostly working nights.</li>
+</ul>
+
+<p>Fisher’s exact test asks how often, if the 15 strong-inversion nights had been equally
+likely to work before and after November 22, the nine working nights would
+all land in the first group by luck. The answer is 1 in 5,005, p = 0.0002.
+The dividing date comes from the dropout times. The 5 °C threshold I chose
+after seeing the soundings, so I checked others: 4, 6 and 7 °C give the same
+complete split (9 of 9 against 0 of 7, 7 of 7 against 0 of 4, 7 of 7 against
+0 of 1), and 3 °C gives 9 of 11 against 0 of 9.</p>
+
+<p>So the hypothesis fails. After November 22, nights at least as strongly
+inverted as the November nights that worked produced next to nothing. The
+scatter also shows the other direction: in November, many nights with no
+inversion at either launch site still brought 300 to 2,000 relays. Within
+November 1 to 21 alone, the Spearman rank correlation between a night’s
+inversion and its relays is 0.28. A rank correlation runs from -1 to 1, where
+0 means no relationship and 1 means the nights rank in exactly the same order
+on both measures. With 21 nights, 0.28 cannot be told apart from 0 (p = 0.22).</p>
+
+<p><strong>Surface weather at N3DXC shows no pattern either.</strong></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>UTC day</th>
+      <th>Low and high (°F)</th>
+      <th>Mean pressure (hPa)</th>
+      <th>Peak gust (mph)</th>
+      <th>Relayed by the four</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Nov 17</td>
+      <td>30, 51</td>
+      <td>1,033.7</td>
+      <td>12</td>
+      <td>1,720</td>
+    </tr>
+    <tr>
+      <td>Nov 19</td>
+      <td>28, 62</td>
+      <td>1,031.0</td>
+      <td>15</td>
+      <td>3,420</td>
+    </tr>
+    <tr>
+      <td>Nov 22</td>
+      <td>46, 61</td>
+      <td>1,019.8</td>
+      <td>15</td>
+      <td>67</td>
+    </tr>
+    <tr>
+      <td>Nov 24</td>
+      <td>29, 39</td>
+      <td>1,026.9</td>
+      <td>17</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Nov 25</td>
+      <td>26, 40</td>
+      <td>1,033.8</td>
+      <td>22</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Dec 15</td>
+      <td>36, 56</td>
+      <td>1,002.0</td>
+      <td>23</td>
+      <td>884</td>
+    </tr>
+    <tr>
+      <td>Dec 16</td>
+      <td>30, 36</td>
+      <td>1,010.4</td>
+      <td>23</td>
+      <td>131</td>
+    </tr>
+    <tr>
+      <td>Dec 17</td>
+      <td>23, 37</td>
+      <td>1,020.2</td>
+      <td>14</td>
+      <td>2,401</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per UTC day from N3DXC’s packets, about 95 km
+from my station, chosen to show the days around the dropouts and the return.
+High pressure goes with settled weather. November 17 and November 25 were
+both cold and at about 1,034 hPa, and one brought 1,720 relays while the other
+brought 1. December 15 and 17 worked at 1,002
+and 1,020 hPa. No column separates the working days from the dead ones.</p>
+
+<p>On the morning of December 17, N3DXC read 23 °F at 96% humidity with no wind
+at 07:00 local. By 09:00, when the relays peaked, it was 29 °F, 85% and
+southerly at 9 mph. That is a morning warming up, the time of day the
+November path was closing.</p>
+
+<h2 id="other-causes-i-checked">Other causes I checked</h2>
+
+<ul>
+  <li><strong>My own beacons coming back to me.</strong> From November 14 to 21 my iGate
+beaconed every 2 minutes by mistake, and a distant digipeater relaying my
+own beacons would inflate its count. It does not explain these: 227 of
+N3SNN-3’s 8,156 relays were my own packets, and 18 of K3DNA’s 1,197.</li>
+  <li><strong>The digipeaters going off the air.</strong> Ruled out by their own beacons, which
+kept arriving through other digipeaters every day.</li>
+  <li><strong>Something at my station.</strong> Every change I made in this period is in my
+station log: stop collars fitted November 13, the beacon interval fixed
+00:15 UTC November 21, two-hop messaging and a new audio sample rate
+November 28, test sweeps November 29, the receive volume turned back up
+December 9. None falls on November 19, 21, 22 or 29, or on December 15
+to 17. WO3T-1 and W3YA-1 carried their usual amounts throughout, and their
+audio levels at my station were flat from December 14 to 18.</li>
+</ul>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>Why the four stopped, or why they came back.</strong> The weather I can measure
+does not explain it, and the soundings are 200 km away, so an inversion on
+my paths that the launch sites did not see is not ruled out. A change at
+each digipeater is possible. It would take four separate changes within ten
+days, and four reversals within two days of each other.</li>
+  <li><strong>Whether something at my station changed on the morning of December 17.</strong>
+My log has no entry, but a log only records what someone noticed.</li>
+  <li><strong>That the return will last.</strong> It is a day and a half old.</li>
+  <li><strong>What KC3DES-10 does as a digipeater.</strong> I have not copied anything it
+relayed.</li>
+</ul>
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>My station keeps logging, so whether the four hold through the coming nights
+and days will show in the same files. The question I most want answered is
+whether they reach me at night again, the November pattern, or keep coming in
+by day, which would say the path itself is different from what it was.</p>
+
+<p>SANTAE, SANTAW and SANTAA will be on the air on December 24.
+Whether the four digipeaters are still with me that evening changes which
+routes a tracker’s packets can take to my station, so that analysis will
+start by checking it.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

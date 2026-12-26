@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Keeping the iGate Up for Santa: SANTAE and SANTAW on Christmas Eve 2026 | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Keeping the iGate Up for Santa: SANTAE and SANTAW on Christmas Eve 2026" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="On Christmas Eve, Santa rode Alpha Fire Company’s trucks through the Centre Region with two APRS trackers aboard, SANTAE and SANTAW, and my iGate, KD3CCO-10, copied 4,407 of their packets between 3:49 and 11:23 pm. Santa’s routes stayed within 14 km of my station, and it heard 88% of the transmissions it decoded straight off the air, with no digipeater in between. It was one station among many: digipeaters on the mountains and in town relayed the trackers to me, and other iGates around the valley gated them to aprs.fi as well." />
+<meta property="og:description" content="On Christmas Eve, Santa rode Alpha Fire Company’s trucks through the Centre Region with two APRS trackers aboard, SANTAE and SANTAW, and my iGate, KD3CCO-10, copied 4,407 of their packets between 3:49 and 11:23 pm. Santa’s routes stayed within 14 km of my station, and it heard 88% of the transmissions it decoded straight off the air, with no digipeater in between. It was one station among many: digipeaters on the mountains and in town relayed the trackers to me, and other iGates around the valley gated them to aprs.fi as well." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/aprs-santa-eve-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/aprs-santa-eve-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-25T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Keeping the iGate Up for Santa: SANTAE and SANTAW on Christmas Eve 2026" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-25T00:00:00+00:00","datePublished":"2026-12-25T00:00:00+00:00","description":"On Christmas Eve, Santa rode Alpha Fire Company’s trucks through the Centre Region with two APRS trackers aboard, SANTAE and SANTAW, and my iGate, KD3CCO-10, copied 4,407 of their packets between 3:49 and 11:23 pm. Santa’s routes stayed within 14 km of my station, and it heard 88% of the transmissions it decoded straight off the air, with no digipeater in between. It was one station among many: digipeaters on the mountains and in town relayed the trackers to me, and other iGates around the valley gated them to aprs.fi as well.","headline":"Keeping the iGate Up for Santa: SANTAE and SANTAW on Christmas Eve 2026","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/aprs-santa-eve-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/aprs-santa-eve-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Keeping the iGate Up for Santa: SANTAE and SANTAW on Christmas Eve 2026</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 25, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>On Christmas Eve, Santa rode Alpha Fire Company’s trucks through the Centre
+Region with two APRS trackers aboard, SANTAE and SANTAW, and my iGate,
+KD3CCO-10, copied 4,407 of their packets between 3:49 and 11:23 pm. Santa’s
+routes stayed within 14 km of my station, and it heard 88% of the
+transmissions it decoded straight off the air, with no digipeater in between.
+It was one station among many: digipeaters on the mountains and in town
+relayed the trackers to me, and other iGates around the valley gated them to
+aprs.fi as well.</p>
+
+<h2 id="a-request-from-the-north-poles-radio-department">A request from the North Pole’s radio department</h2>
+
+<p>Every December, one of Santa’s chief elves takes on a side job in State
+College. He is Carmine Prestia, K3CWP, and among his many duties he works
+with <a href="https://alphafire.com/">Alpha Fire Company</a>, the all-volunteer fire
+company downtown. Alpha drives Santa around town on its fire trucks every
+Christmas Eve, and K3CWP puts APRS trackers on the trucks so families can
+watch Santa’s progress on <a href="https://aprs.fi">aprs.fi</a>.</p>
+
+<p>Alpha describes the evening this way:</p>
+
+<blockquote>
+  <p>Santa Claus is coming to town . . . on an Alpha Fire Truck!</p>
+
+  <p>The Alphas are excited to take Santa Claus on an early reconnaissance
+mission through the Centre Region this Christmas Eve.</p>
+</blockquote>
+
+<p>The trucks leave the station between 4:00 and 4:30 pm and travel until
+about 9:30 to 10:30 pm. Alpha’s instructions for following along:</p>
+
+<blockquote>
+  <p>In the ‘Track Callsign’ block enter either SANTAE or SANTAW depending on
+whether you are on the North/East or West/South side of State College.</p>
+</blockquote>
+
+<p>and, for anyone whose map opens somewhere unexpected:</p>
+
+<blockquote>
+  <p>The map might say you are in Helsinki Finland (kids there want to see
+Santa too!) but that’s OK.</p>
+</blockquote>
+
+<p>Alpha credits “the special equipment that allows you to see Santa” to
+K3CWP and Elwood Brem, K3YV, of the Nittany Amateur Club.</p>
+
+<p>K3CWP contacted me over the radio. He had seen on the air that I run an
+iGate, and asked whether I would keep it running on Christmas Eve, so the
+trackers’ positions would make it from the valley to the internet. When
+Santa’s chief elf asks for an iGate, the iGate stays up. It was also a good
+experiment: two transmitters driving all over town for six
+hours is the best survey of my receive coverage I could ask for.</p>
+
+<h2 id="getting-the-igate-ready-for-santa">Getting the iGate ready for Santa</h2>
+
+<p>The trackers spent the week before testing, and my station copied 2,723 of
+their packets on four runs between December 16 and 22. Those runs are written
+up in <a href="/hamradio/articles/aprs-returning-digipeaters-2026-12/">the returning-digipeaters article</a>.
+They set the expectation for Christmas Eve: inside 10 km, my station copied more
+than 9 in 10 of the trackers’ transmissions directly.</p>
+
+<p>Before the big night, I:</p>
+
+<ul>
+  <li><strong>Measured the iGate and ran its diagnostics</strong>, to confirm it was hearing
+and gating normally.</li>
+  <li><strong>Built a backup iGate.</strong> A second gateway on a second receiver, set up
+and waiting, so a failure of the first would not take Santa off the map.</li>
+  <li><strong>Arranged a way to switch the backup on remotely.</strong> I was out of town
+when the trucks rolled, so the backup had to be startable from wherever I
+was.</li>
+</ul>
+
+<p>The backup was not needed. The primary decoded packets all evening, and its
+log never went more than 48 seconds without one.</p>
+
+<h2 id="santa-on-the-map">Santa on the map</h2>
+
+<p>SANTAE came on the air at 3:49 pm, went quiet for 16 minutes, and was back
+by about 4:06 pm. SANTAW started at 3:50 pm. SANTAW’s last packet reached my
+station at 9:58 pm, and SANTAE’s at 11:23 pm, parked back at the fire
+station.</p>
+
+<p style="text-align: center"><em>Click the map to open the live, interactive version in a new tab.</em></p>
+
+<p><a href="/hamradio/assets/aprs_santa_eve_2026-12_map.html" target="_blank" rel="noopener"><img class="no-zoom" src="/hamradio/assets/images/aprs_santa_eve_2026-12/lights_map.png" alt="OpenStreetMap of State College and the surrounding townships with the Christmas Eve 2026 routes of both Santa trackers drawn as strings of Christmas lights: SANTAE on a green line through the east side, Lemont and Houserville, SANTAW on a white line through the west side and out past Interstate 99, each dotted with small red, green, yellow, blue, purple and orange bulbs. A pentagon marks my iGate, a hexagon W3TM-10, a diamond W3SWL-2 and a triangle W3YA-1 at the bottom edge, with light dashed lines toward the digipeaters my iGate heard Santa through. A layer tree at top right lists each tracker, its lights route and its paths, and the APRS network that carried Santa." /></a></p>
+
+<p><strong>Reading the map.</strong> Each string of lights is one tracker’s route, joined
+from the positions my iGate decoded, in the order they were sent: green for
+SANTAE, white for SANTAW. The bulbs are spaced evenly along the route and
+carry no data of their own; hovering over one shows the time of the nearest
+position, in Eastern time. A straight stretch means the trackers’ reports
+were far apart there, not that the fire truck drove in a straight line. The
+line breaks across SANTAE’s 16-minute silence. The other stations in
+view are W3TM-10, W3SWL-2 and, at the bottom edge, W3YA-1; the rest of the
+network is farther out, in the next section’s view. In the interactive map, the layer
+tree at top right adds every decoded copy, colored by the station that
+relayed it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tracker</th>
+      <th>Copies</th>
+      <th>Transmissions</th>
+      <th>Copied directly</th>
+      <th>Only through a digipeater</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SANTAE</td>
+      <td>2,407</td>
+      <td>1,213</td>
+      <td>1,081 (89%)</td>
+      <td>132 (11%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW</td>
+      <td>2,000</td>
+      <td>1,036</td>
+      <td>908 (88%)</td>
+      <td>128 (12%)</td>
+    </tr>
+    <tr>
+      <td><strong>Both</strong></td>
+      <td><strong>4,407</strong></td>
+      <td><strong>2,249</strong></td>
+      <td><strong>1,989 (88%)</strong></td>
+      <td><strong>260 (12%)</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> “Copies” counts every decoded packet, so a
+transmission heard directly and through two digipeaters counts three times.
+“Transmissions” counts each packet a tracker sent that my station decoded at
+least once, by any path, grouping copies of the same content that arrive
+within 8 seconds. The two percentages in each row are shares of that
+transmission count and add to 100%. “Copied directly” means my iGate heard
+the tracker itself, whether or not a relay also arrived; a higher share
+means more of the route was within my station’s own range. Transmissions
+that never reached my station are in neither column; the section on
+direct copies and relays below estimates how many there were.</p>
+
+<h2 id="the-network-that-carried-santa">The network that carried Santa</h2>
+
+<p>Santa reaches aprs.fi through volunteer-built amateur infrastructure:
+digipeaters on mountaintops and in homes that hear a tracker and retransmit
+it on the radio, and iGates that hear either one and pass the packet to the
+internet. They are separate jobs. A digipeater’s retransmission reaches
+aprs.fi only when an iGate hears it; W3YA-1, for example, is a digipeater
+and not an iGate, while W3TM-10 does both. Each station fills gaps the
+others leave, and several hear most packets at once.</p>
+
+<p>Zoomed out, with every path layer switched on, the live map shows the
+whole network that carried Santa:</p>
+
+<p style="text-align: center"><em>Click the map to open the live, interactive version in a new tab.</em></p>
+
+<p><a href="/hamradio/assets/aprs_santa_eve_2026-12_map.html" target="_blank" rel="noopener"><img class="no-zoom" src="/hamradio/assets/images/aprs_santa_eve_2026-12/santa_eve_map.png" alt="OpenStreetMap of central Pennsylvania with every station that carried a Santa packet on Christmas Eve 2026. Triangles mark the digipeaters W3YA-1, WO3T-1, W3VO-1, K3DNA, N3SNN-3 and NJ3T-4; hexagons the digipeaters that are also iGates, W3TM-10, KB3KPP-1, KE4MHE-1 and N3DXC-2; a diamond the receive-only iGate W3SWL-2; a pentagon my iGate. Light dashed lines run from my iGate to W3YA-1, WO3T-1, W3TM-10, N3SNN-3, W3VO-1, N3DXC-2 and K3DNA. Santa's decoded positions form a small colored cluster around State College. A layer tree at top right lists each tracker, its paths and the network." /></a></p>
+
+<p><strong>Reading the map.</strong> Shape is the station’s role: triangles for
+digipeaters, hexagons for digipeaters that are also iGates, a diamond for
+the receive-only iGate, and a pentagon for mine. A light dashed line joins
+my iGate to each digipeater whose own transmission of a Santa packet it
+decoded; KB3KPP-1 and NJ3T-4 have none, because their relays reached my
+station only after another digipeater passed them on. Hovering over a
+station gives its role, distance and what my log saw it do that evening.
+The cluster around State College is Santa’s decoded copies, one mark each.
+Color is the last station to transmit a copy before my station heard it,
+and shape is the tracker: circles for SANTAE, squares for SANTAW. The same report often arrived more
+than once, directly and through one or two digipeaters, so direct copies are
+drawn largest and relays smaller on top, and a position heard several ways
+shows as rings. These are the layers under each tracker in the interactive
+map’s layer tree, switched off when it opens; tick them and zoom in to see
+the routes. Hovering over a mark shows the time it was decoded, in Eastern
+time.</p>
+
+<p><strong>Digipeaters.</strong> Every relayed packet carries the calls of the digipeaters
+that handled it, in order, so each copy my station decoded shows who heard
+the tracker first-hand and who passed that relay on. On Christmas Eve:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digipeater</th>
+      <th>Site</th>
+      <th>Heard the trackers first-hand</th>
+      <th>Passed on another digipeater’s relay</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>W3YA-1</td>
+      <td>Pine Grove Mountain, 8.8 km southwest</td>
+      <td>2,068</td>
+      <td>105</td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>Fill-in station in State College, 4.2 km northwest</td>
+      <td>202</td>
+      <td>49</td>
+    </tr>
+    <tr>
+      <td>K3DNA</td>
+      <td>Mifflin County, 26.3 km south-southeast</td>
+      <td>141</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>KB3KPP-1</td>
+      <td>Near Stormstown, 19.5 km west</td>
+      <td>7</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>WO3T-1</td>
+      <td>Tussey Mountain, 40.5 km southwest</td>
+      <td>0</td>
+      <td>947</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>Cameron County, 73.5 km north-northwest</td>
+      <td>0</td>
+      <td>177</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>Wopsy Mountain near Altoona, 57.7 km west-southwest</td>
+      <td>0</td>
+      <td>36</td>
+    </tr>
+    <tr>
+      <td>N3DXC-2</td>
+      <td>Kinter Hill, 97.3 km west</td>
+      <td>0</td>
+      <td>17</td>
+    </tr>
+    <tr>
+      <td>NJ3T-4</td>
+      <td>Mount Davis, 157 km southwest</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each count is a number of decoded copies, as my
+station logged them, read from the calls in each packet’s path. “Heard the
+trackers first-hand” means the digipeater was the first in the path: it
+heard the truck itself. “Passed on another digipeater’s relay” means it
+came second or later, retransmitting a copy another digipeater had already
+sent; W3YA-1’s relays carried on by WO3T-1 are most of that column. Both
+columns count only what reached my receiver, so each is a floor on what
+the digipeater did, not a measure of its coverage. A digipeater with zeros
+in the first column may still have heard the trucks; my station simply
+never decoded a copy showing it.</p>
+
+<p>WO3T-1, on the Loop Tower on Tussey Mountain, is a dedicated digipeater
+running UIDIGI firmware, and like W3YA-1 it is not an iGate. Its height
+shows in who hears it: in December, through Christmas Eve, aprs.fi lists 19
+stations that heard it directly, among them N3TJJ-13, 93 miles northeast,
+994 times. aprs.fi estimates its normal receive range at 124 miles. On
+Christmas Eve it passed on 947 copies of W3YA-1’s and K3DNA’s relays from
+its mountaintop, the second-largest share of Santa’s packets to reach my
+station by relay.</p>
+
+<p>W3VO-1, on Wopsy Mountain above Altoona, is also a dedicated UIDIGI
+digipeater and not an iGate. It covered the far end of the test runs: in
+December aprs.fi credits it with hearing 25 stations directly, among them
+SANTAE 58 times on the December 16 run and SANTAA 76 times on December 22,
+both on the I-99 route toward Hollidaysburg, beyond my station’s reach.
+N3DXC-2 heard W3VO-1 itself 1,714 times.</p>
+
+<p>K3DNA, a Kantronics KPC-3 digipeater in Mifflin County, 26 km
+south-southeast of my station, is not an iGate either. It copied SANTAW
+directly at 8:27 pm from 35.7 km (22.2 miles) away, by aprs.fi’s grid-square
+measure, the longest of the evening after KE4MHE-1’s single copy below. It
+heard SANTAE directly 5 times on Christmas Eve and SANTAW 11 times from
+December 18 on, and 47 stations directly in December, through Christmas
+Eve.</p>
+
+<p>N3SNN-3, a Microsat WX3in1 Mini digipeater in Cameron County, 73.5 km
+north-northwest, is not an iGate. It reaches far: in December, through
+Christmas Eve, aprs.fi credits it with hearing 48 stations directly and
+estimates its normal receive range at 186 miles, and KB3AWQ-10 and
+N3TJJ-13 heard it 688 and 630 times. All 177 Santa copies my station took
+from it on Christmas Eve were W3YA-1’s or K3DNA’s relays passed on, which
+is how a station that far north joins a route in State College.</p>
+
+<p>KE4MHE-1, near Avis in Clinton County, about 61 km northeast, describes
+itself as a “Fill in DigiGate” and does both jobs: aprs.fi keeps iGate
+statistics for it, and other stations hear it transmit, N3TJJ-13 93 times
+and KB3AWQ-10 253 times in December. On Christmas Eve at 8:01 pm it copied
+SANTAW once from 64.9 km (40.3 miles). That is a single packet, and aprs.fi
+notes that some long hops come from digipeaters that do not mark themselves
+in the path, so it may have had help along the way. In December, through
+Christmas Eve, it heard 18 stations directly and sent 313 position packets
+to APRS-IS.</p>
+
+<p><strong>iGates.</strong> W3SWL-2 and W3TM-10 in State College are workhorse iGates for
+this valley all year, and both were on duty on Christmas Eve.</p>
+
+<p>W3SWL-2, about 4.5 km west of my station, is a receive-only iGate: it passes
+what it hears to the internet and does not transmit. Every packet it gates
+carries the marker <code class="language-plaintext highlighter-rouge">qAO</code>, which the <a href="https://www.aprs-is.net/q.aspx">APRS-IS
+specification</a> says “Receive-only IGates will
+use this exclusively for all packets gated to APRS-IS”, and my station has
+never decoded a packet from it on the radio. In December, through Christmas
+Eve, aprs.fi credits it with hearing 16 stations directly, among them SANTAE
+397 times and SANTAW 307 times, and with sending 2,024 position packets to
+APRS-IS. It heard my own iGate’s beacon directly 184 times. It also
+delivered SANTAW’s last position of the evening, from the fire station at
+9:58 pm:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>SANTAW&gt;APT3A2 via WIDE1-1,WIDE2-1,qAO,W3SWL-2
+</code></pre></div></div>
+
+<p>W3TM-10, about 4 km northwest of my station, does both jobs. It is a
+CSN Technologies iGateMini, and its telemetry counts both: in the last
+report of Christmas Eve, 232 packets received on the radio, 230 gated to
+APRS-IS and 195 repeated as a digipeater. In December, through Christmas
+Eve, aprs.fi credits it with hearing 16 stations directly, SANTAE among them
+96 times, and with sending 560 position packets to APRS-IS.</p>
+
+<p>KB3KPP-1, about 20 km west of my station near Stormstown, also does both
+jobs: its own comment calls it a “Local Digi-Gate”, aprs.fi keeps iGate
+statistics for it, and W3YA-1 heard it transmit 271 times in December. It
+covers the west end of the valley, past the reach of my station, which has
+heard it only through W3YA-1. In December, through Christmas Eve, aprs.fi
+credits it with hearing 17 stations directly, SANTAW among them 41 times,
+out to 10.8 km on Christmas Eve, and with sending 566 position packets to
+APRS-IS.</p>
+
+<p>N3DXC-2, the Kinter Hill iGate 97 km west, is the widest-reaching station in
+this list. In December, through Christmas Eve, aprs.fi credits it with
+hearing 65 stations directly and sending 16,699 position packets to APRS-IS,
+and estimates its normal receive range at 75 miles. It digipeats too: 17
+Santa copies reached my station as W3YA-1’s relays passed on by N3DXC-2,
+one of them by way of NJ3T-4 on Mount Davis as well.</p>
+
+<p>aprs.fi lists the stations, digipeaters and iGates both, that heard each
+tracker directly. For SANTAW, over December 18 to 24, test runs included,
+in aprs.fi’s order:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Station</th>
+      <th>Packets credited</th>
+      <th>Longest direct copy</th>
+      <th>When</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>K3DNA</td>
+      <td>11</td>
+      <td>35.7 km (22.2 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>W3YA-1</td>
+      <td>283</td>
+      <td>26.7 km (16.6 mi)</td>
+      <td>Dec 19</td>
+    </tr>
+    <tr>
+      <td>KB3KPP-1</td>
+      <td>41</td>
+      <td>10.8 km (6.7 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>W3SWL-2</td>
+      <td>307</td>
+      <td>8.5 km (5.3 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>KE4MHE-1</td>
+      <td>1</td>
+      <td>64.9 km (40.3 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>KD3CCO-10 (my iGate)</td>
+      <td>520</td>
+      <td>15.3 km (9.5 mi)</td>
+      <td>Dec 19</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>For SANTAE, over December 16 to 24, test runs included, in aprs.fi’s
+order:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Station</th>
+      <th>Packets credited</th>
+      <th>Longest direct copy</th>
+      <th>When</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>K3DNA</td>
+      <td>5</td>
+      <td>32.0 km (19.9 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>W3YA-1</td>
+      <td>80</td>
+      <td>40.6 km (25.2 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+    <tr>
+      <td>W3PHB-1</td>
+      <td>5</td>
+      <td>21.6 km (13.4 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+    <tr>
+      <td>K3ARL-6</td>
+      <td>7</td>
+      <td>44.3 km (27.5 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+    <tr>
+      <td>W3VO-1</td>
+      <td>58</td>
+      <td>23.0 km (14.3 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+    <tr>
+      <td>KB3KPP-1</td>
+      <td>7</td>
+      <td>5.0 km (3.1 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+    <tr>
+      <td>W3SWL-2</td>
+      <td>397</td>
+      <td>8.4 km (5.2 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>W3TM-10</td>
+      <td>96</td>
+      <td>5.5 km (3.4 mi)</td>
+      <td>Dec 24</td>
+    </tr>
+    <tr>
+      <td>N3SNN-3</td>
+      <td>2</td>
+      <td>71.8 km (44.6 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+    <tr>
+      <td>KD3CCO-10 (my iGate)</td>
+      <td>345</td>
+      <td>15.4 km (9.6 mi)</td>
+      <td>Dec 16</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the tables.</strong> “Packets credited” is how many of a tracker’s packets
+aprs.fi kept show that station hearing the tracker first-hand: an iGate that
+gated a packet with no digipeater in its path, or a digipeater listed as the
+first hop in a packet some iGate gated. APRS-IS keeps the first copy of each
+packet and drops later duplicates, so when several stations hear the same
+packet, only the path of the copy that arrived first is credited. The counts
+are shares of first arrivals, not measures of how well each station hears,
+and they cannot rank the stations: my own log holds 908 direct SANTAW
+copies from Christmas Eve alone, against 520 credited over the whole week,
+and 1,081 direct SANTAE copies against 345 credited over nine days.
+W3SWL-2, the receive-only iGate in town, was first to APRS-IS with more of
+SANTAE’s packets than any other station, 397 of them.</p>
+
+<p>aprs.fi measures “Longest direct copy” between the two stations’ grid
+squares, so it is good to a few kilometers. My station’s 15.3 km on SANTAW
+matches the 15.2 km stop in the test runs, a useful cross-check between the two
+records. W3TM-10 is in SANTAE’s list and not SANTAW’s, and every Christmas
+Eve transmission my station received from it first-hand was SANTAE’s, so
+SANTAE’s route ran closer to it. W3PHB-1 and K3ARL-6 appear only for the
+December 16 test run, which went farther afield than Christmas Eve.</p>
+
+<h2 id="direct-copies-and-relays-by-distance">Direct copies and relays, by distance</h2>
+
+<p>Santa’s routes stayed within 14 km of my iGate all evening. Out to 9 km,
+90% or more of decoded transmissions arrived directly. Between 12 and 15
+km, 62% did, and W3YA-1 heard 57% first-hand, so its relays took up much of
+what my direct copies missed.</p>
+
+<p><img src="/hamradio/assets/images/aprs_santa_eve_2026-12/reach.png" alt="Line chart of the share of Christmas Eve Santa tracker transmissions heard first-hand by each station, against distance from my iGate in 3 km bins from 0 to 15 km. Copied directly by my iGate: 97%, 90%, 90%, 82%, 62%. Heard first-hand by W3YA-1: 55%, 39%, 43%, 48%, 57%. By W3TM-10: 6%, 15%, 2%, 0%, 0%. By K3DNA: 3%, 4%, 5%, 0%, 7%." /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Distance from my iGate</th>
+      <th>Transmissions</th>
+      <th>Copied directly</th>
+      <th>Heard first-hand by W3YA-1</th>
+      <th>By W3TM-10</th>
+      <th>By K3DNA</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0 to 3 km</td>
+      <td>31</td>
+      <td>97%</td>
+      <td>55%</td>
+      <td>6%</td>
+      <td>3%</td>
+    </tr>
+    <tr>
+      <td>3 to 6 km</td>
+      <td>944</td>
+      <td>90%</td>
+      <td>39%</td>
+      <td>15%</td>
+      <td>4%</td>
+    </tr>
+    <tr>
+      <td>6 to 9 km</td>
+      <td>953</td>
+      <td>90%</td>
+      <td>43%</td>
+      <td>2%</td>
+      <td>5%</td>
+    </tr>
+    <tr>
+      <td>9 to 12 km</td>
+      <td>223</td>
+      <td>82%</td>
+      <td>48%</td>
+      <td>0%</td>
+      <td>0%</td>
+    </tr>
+    <tr>
+      <td>12 to 15 km</td>
+      <td>96</td>
+      <td>62%</td>
+      <td>57%</td>
+      <td>0%</td>
+      <td>7%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the chart and table.</strong> Each row takes the transmissions decoded
+from positions in that distance band and asks what share of them each
+station heard first-hand: my iGate directly, or a digipeater as the first
+call in the path. One transmission can be heard by several stations, so a
+row adds to more than 100%. The units are percent of transmissions decoded,
+not of transmissions sent. Higher is better for every column. Read down a
+column to see how one station’s share changes with distance; read across a
+row to compare stations at the same distance. The first and last rows rest
+on 31 and 96 transmissions, so a few points either way in them are noise.
+The digipeaters’ sites are in the table in the previous section.</p>
+
+<p>Three things stand out:</p>
+
+<ul>
+  <li><strong>Direct reception covered most of the route.</strong> My antenna heard 9 in 10
+transmissions anywhere within 9 km, and fewer past 12 km.</li>
+  <li><strong>W3YA-1 heard the whole route.</strong> From Pine Grove Mountain it heard 39%
+to 57% of transmissions first-hand in every band, and its share grew with
+distance, where my direct copies thinned. 260 transmissions, 12% of those
+decoded, reached my station only by relay: W3YA-1 heard 197 of them
+first-hand, W3TM-10 42, K3DNA 16 and KB3KPP-1 6.</li>
+  <li><strong>The digipeater figures understate the digipeaters.</strong> A relay counts
+here only if the digipeater heard the tracker, chose to retransmit, and my
+station decoded the retransmission. My log cannot separate a packet a
+digipeater never heard from a relay my station failed to decode.</li>
+</ul>
+
+<p><strong>How many packets never arrived.</strong> Both trackers send on a fixed interval
+while moving, every 17 seconds for SANTAE and every 15 for SANTAW, so the
+gaps between decoded packets show how many slots went by.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Tracker</th>
+      <th>Sent, estimated</th>
+      <th>Decoded, any path</th>
+      <th>Copied directly</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>SANTAE</td>
+      <td>1,555</td>
+      <td>1,213 (78%)</td>
+      <td>1,081 (70%)</td>
+    </tr>
+    <tr>
+      <td>SANTAW</td>
+      <td>1,476</td>
+      <td>1,036 (70%)</td>
+      <td>908 (62%)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> “Sent” is one plus each gap between decoded
+transmissions divided by the tracker’s interval and rounded, so a 34-second
+gap on SANTAE counts as two slots. Gaps longer than 5 minutes are counted
+as the tracker being off the air rather than as losses; there was one, the
+16 minutes before SANTAE left the station. Percentages are of “Sent”. A
+packet lost at the start or end of the evening is not counted. Higher
+is better; 100% would mean my station decoded every packet.</p>
+
+<p>About three in four transmissions reached my station by some path, and
+about two in three directly. The quarter that did not reach me were not
+necessarily lost to aprs.fi: other iGates in the valley were listening too,
+and APRS-IS keeps whichever copy arrives first.</p>
+
+<h2 id="how-far-kd3cco-10-hears">How far KD3CCO-10 hears</h2>
+
+<p>The farthest direct copy from Santa came from SANTAW at 8:22 pm, 13.7 km
+west-northwest. In the test runs the farthest direct copies were 15.2 to 17.0
+km, on the same bearing. West-northwest along the valley is my station’s
+longest reach to a mobile, and Santa’s routes never needed more.</p>
+
+<p style="text-align: center"><em>Click the map to open the live, interactive version in a new tab.</em></p>
+
+<p><a href="/hamradio/assets/aprs_santa_eve_2026-12_footprint_map.html" target="_blank" rel="noopener"><img class="no-zoom" src="/hamradio/assets/images/aprs_santa_eve_2026-12/footprint_map.png" alt="OpenStreetMap of the State College area. Each Christmas Eve Santa tracker transmission is drawn once: red where my iGate copied it directly, gray where only a digipeater delivered it. Red covers nearly all of both routes; gray marks gather at the far ends. Dashed arcs mark the farthest direct copy from any mobile or home station in each 30-degree sector between December 20 and 25, from about 5 km to the west-southwest to 32.6 km to the northeast. A pentagon marks my iGate and triangles the digipeaters." /></a></p>
+
+<p><strong>Reading the map.</strong> Each mark is one transmission, drawn once however many
+times it arrived. Red means my iGate copied it directly; gray means only a
+digipeater delivered it. The dashed arcs come from every other station my
+iGate heard between December 20 and 25, Santa excluded: in each 30-degree
+slice around my station, the arc sits at the farthest position heard
+directly. A slice with no arc had no station heard directly in it, which
+says nothing about whether one could have been. Digipeaters’ own beacons
+and object reports are left out, because a hilltop digipeater at 49 W
+measures its own site, and an object report carries the position of the
+thing it describes, not of the station sending it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Direction from my iGate</th>
+      <th>Farthest direct copy, Dec 20 to 25</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0 to 30 degrees (north)</td>
+      <td>12.7 km</td>
+    </tr>
+    <tr>
+      <td>30 to 60 degrees (northeast)</td>
+      <td>32.6 km</td>
+    </tr>
+    <tr>
+      <td>60 to 90 degrees (east)</td>
+      <td>8.1 km</td>
+    </tr>
+    <tr>
+      <td>240 to 270 degrees (west-southwest)</td>
+      <td>5.6 km</td>
+    </tr>
+    <tr>
+      <td>270 to 300 degrees (west-northwest)</td>
+      <td>21.4 km</td>
+    </tr>
+    <tr>
+      <td>300 to 330 degrees (northwest)</td>
+      <td>13.0 km</td>
+    </tr>
+    <tr>
+      <td>330 to 360 degrees (north-northwest)</td>
+      <td>10.5 km</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one 30-degree slice of the compass,
+measured clockwise from north at my station, and the distance is the
+farthest position from which my iGate decoded a station directly in those
+six days. Larger means a longer direct reach in that direction. Missing
+slices had no direct copies with a position. One station driving through a
+slice sets its whole row, so this is where my station has been shown to
+hear, not a limit of where it can.</p>
+
+<p>The longest direct copy of the week, 32.6 km to the northeast, came from
+K3CWP-9, the chief elf’s own mobile station.</p>
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>The evening is a single, dense coverage survey of town, and it
+agrees with the test runs: direct reception is reliable to about 10 km in
+every direction Santa drove, and reaches 14 to 17 km west-northwest. The
+next step is the same survey with an intended change to the station, such as
+antenna height, so the before and after can be compared street by street.</p>
+
+<p>The code is <code class="language-plaintext highlighter-rouge">analysis/santa_eve_2026.py</code> in the
+<a href="https://github.com/hatandspecs/aprs_igate_bidirectional_whitelist">iGate repository</a>.</p>
+
+<p>Thank you to K3CWP, K3YV and the Alphas for letting a small iGate help
+deliver Santa to the internet. Thank you also to the operators who keep the
+region’s amateur network on the air all year: the digipeaters W3YA-1,
+WO3T-1, W3TM-10, N3SNN-3, W3VO-1, K3DNA, KB3KPP-1, KE4MHE-1, N3DXC-2 and
+NJ3T-4; and the
+iGates W3SWL-2, W3TM-10, KB3KPP-1, KE4MHE-1 and N3DXC-2.
+Merry Christmas.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

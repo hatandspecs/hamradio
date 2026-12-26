@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>SDRScannerPy Long-Run Stability and Hold Rules, Tested in Two 4-Hour Runs | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="SDRScannerPy Long-Run Stability and Hold Rules, Tested in Two 4-Hour Runs" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="I tested two SDRScannerPy branches on 2026-12-24 in back-to-back runs of 4 h 20 min each. The long-runs branch, meant to keep the scanner stable and its logs bounded over many hours, ran 8.7 hours across both runs with no crash, restart or radio error. It held the dsd-neo log to a cap that had grown to 253 MB the night before, but it does not cap the audio recordings, and no run so far has recorded memory over time. The hold-policy branch, meant to spend less time on signals that give nothing to hear, cut the mean time per stop the scanner labeled as giving no voice from 7.13 s to 6.42 s on the same mix of stops, and removed 9 in 10 visits to idle DMR control channels. I listened to every stop that saved a clip: the scanner’s analog voice label was right 156 times in 156, and it missed analog voice at the same low rate under both rule sets. The clear trunked calls that seemed lost under the new rules came down to two talkgroups that were always encrypted and talked only in the evening. Both branches were worth merging, and are released as v0.3.0; what remains open was already true of v0.2.2." />
+<meta property="og:description" content="I tested two SDRScannerPy branches on 2026-12-24 in back-to-back runs of 4 h 20 min each. The long-runs branch, meant to keep the scanner stable and its logs bounded over many hours, ran 8.7 hours across both runs with no crash, restart or radio error. It held the dsd-neo log to a cap that had grown to 253 MB the night before, but it does not cap the audio recordings, and no run so far has recorded memory over time. The hold-policy branch, meant to spend less time on signals that give nothing to hear, cut the mean time per stop the scanner labeled as giving no voice from 7.13 s to 6.42 s on the same mix of stops, and removed 9 in 10 visits to idle DMR control channels. I listened to every stop that saved a clip: the scanner’s analog voice label was right 156 times in 156, and it missed analog voice at the same low rate under both rule sets. The clear trunked calls that seemed lost under the new rules came down to two talkgroups that were always encrypted and talked only in the evening. Both branches were worth merging, and are released as v0.3.0; what remains open was already true of v0.2.2." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-long-runs-hold-rules-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-long-runs-hold-rules-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-24T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="SDRScannerPy Long-Run Stability and Hold Rules, Tested in Two 4-Hour Runs" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-24T00:00:00+00:00","datePublished":"2026-12-24T00:00:00+00:00","description":"I tested two SDRScannerPy branches on 2026-12-24 in back-to-back runs of 4 h 20 min each. The long-runs branch, meant to keep the scanner stable and its logs bounded over many hours, ran 8.7 hours across both runs with no crash, restart or radio error. It held the dsd-neo log to a cap that had grown to 253 MB the night before, but it does not cap the audio recordings, and no run so far has recorded memory over time. The hold-policy branch, meant to spend less time on signals that give nothing to hear, cut the mean time per stop the scanner labeled as giving no voice from 7.13 s to 6.42 s on the same mix of stops, and removed 9 in 10 visits to idle DMR control channels. I listened to every stop that saved a clip: the scanner’s analog voice label was right 156 times in 156, and it missed analog voice at the same low rate under both rule sets. The clear trunked calls that seemed lost under the new rules came down to two talkgroups that were always encrypted and talked only in the evening. Both branches were worth merging, and are released as v0.3.0; what remains open was already true of v0.2.2.","headline":"SDRScannerPy Long-Run Stability and Hold Rules, Tested in Two 4-Hour Runs","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-long-runs-hold-rules-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-long-runs-hold-rules-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>SDRScannerPy Long-Run Stability and Hold Rules, Tested in Two 4-Hour Runs</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 24, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>I tested two SDRScannerPy branches on 2026-12-24 in back-to-back runs of
+4 h 20 min each. The <code class="language-plaintext highlighter-rouge">long-runs</code> branch, meant to keep the scanner
+stable and its logs bounded over many hours, ran 8.7 hours across both
+runs with no crash, restart or radio error. It held the dsd-neo log to a
+cap that had grown to 253 MB the night before, but it does not cap the
+audio recordings, and no run so far has recorded memory over time. The
+<code class="language-plaintext highlighter-rouge">hold-policy</code> branch, meant to spend less time on signals that give
+nothing to hear, cut the mean time per stop the scanner labeled as
+giving no voice from 7.13 s to 6.42 s on the same mix of stops, and
+removed 9 in 10 visits to idle DMR control channels. I listened to every
+stop that saved a clip: the scanner’s analog voice label was right 156
+times in 156, and it missed analog voice at the same low rate under both
+rule sets. The clear trunked calls that seemed lost under the new rules
+came down to two talkgroups that were always encrypted and talked only in
+the evening. Both branches were worth merging, and are released as
+v0.3.0; what remains open was already true of v0.2.2.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hypothesis</th>
+      <th>Verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>L1. Log files stay under their caps</td>
+      <td>Supported for dsd-neo, the server log and Heard</td>
+    </tr>
+    <tr>
+      <td>L2. Everything the scanner writes is bounded</td>
+      <td>Falsified: recordings have no cap</td>
+    </tr>
+    <tr>
+      <td>L3. Memory does not grow over a run</td>
+      <td>Not tested: no memory samples</td>
+    </tr>
+    <tr>
+      <td>L4. Long runs finish without crash, restart or radio error</td>
+      <td>Supported, 8.7 h</td>
+    </tr>
+    <tr>
+      <td>H1. Less time per stop that gives no voice, same mix</td>
+      <td>Supported: 0.71 s less, interval 0.61 to 0.82 s</td>
+    </tr>
+    <tr>
+      <td>H2. Each new rule shortens or removes the stops it targets</td>
+      <td>Supported for all four</td>
+    </tr>
+    <tr>
+      <td>H3. No voice is lost</td>
+      <td>Mostly supported: analog by ear, trunked by talkgroup; missed digital voice not measured</td>
+    </tr>
+    <tr>
+      <td>H4. More voice stops per hour</td>
+      <td>Not assessable: confounded by time of day</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one hypothesis, set out with its
+falsifying result under “Hypotheses”. “Supported” means the result
+that would have falsified it did not occur, in one run each; it is not
+proof. “Falsified” means that result occurred. “Open” and “Not
+assessable” mean the data in hand cannot decide it.</p>
+
+<h2 id="the-two-branches-and-their-objectives">The two branches and their objectives</h2>
+
+<p><strong><code class="language-plaintext highlighter-rouge">long-runs</code>: make the scanner stable over many hours, with memory and
+log files that stay bounded.</strong> The overnight run of 2026-12-23/24 left a
+dsd-neo log of 253 MB that nothing capped, and the analysis of that run
+needed timings the scanner did not record. The branch (commits
+<code class="language-plaintext highlighter-rouge">b22e93c</code> and <code class="language-plaintext highlighter-rouge">24b9ca1</code>) changes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Change</th>
+      <th>What it does</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Log rotation</td>
+      <td>dsd-neo’s log moves aside at 100 MB, checked each time dsd-neo starts for a stop; the server log at 10 MB, on launch; one older copy of each is kept</td>
+    </tr>
+    <tr>
+      <td>Voice protocol in Heard</td>
+      <td>a stop names the protocol its calls used, not every protocol that synced</td>
+    </tr>
+    <tr>
+      <td>Run record</td>
+      <td>each press of Play appends the version, radio and settings to a run file</td>
+    </tr>
+    <tr>
+      <td>Timing fields in Heard</td>
+      <td><code class="language-plaintext highlighter-rouge">admitted_s</code>, <code class="language-plaintext highlighter-rouge">first_voice_s</code>, <code class="language-plaintext highlighter-rouge">p25_header</code> and <code class="language-plaintext highlighter-rouge">p25_late</code>, explained under “Metrics”</td>
+    </tr>
+    <tr>
+      <td>Audio-gap parts</td>
+      <td>each audio-gap line names the slowest parts of the longest pause and the time left unaccounted</td>
+    </tr>
+    <tr>
+      <td>Other sound check</td>
+      <td>no longer releases an analog stop that has already scored as speech</td>
+    </tr>
+    <tr>
+      <td>Two checking tools</td>
+      <td>one compares recordings against Heard; one counts a scheduled station’s transmissions the scanner missed</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per change in the branch, as described in
+its commit messages. The first row is the one the bounded-logs objective
+rests on. Heard, the per-stop log, already kept at most 5,000 entries
+before this branch, moving older ones to an archive file.</p>
+
+<p><strong><code class="language-plaintext highlighter-rouge">hold-policy</code>: spend less time on signals that are uninteresting or
+cannot be heard.</strong> In the same overnight run, control channels that
+carried no voice took 57% of all receiver time, and every repeater
+identifier the scanner missed fell during a hold that gave no voice. The
+branch (commits <code class="language-plaintext highlighter-rouge">9b87fb5</code> and <code class="language-plaintext highlighter-rouge">ab76377</code>) is built on top of <code class="language-plaintext highlighter-rouge">long-runs</code>
+and changes four hold rules:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  S["Digital stop&lt;br/&gt;dsd-neo started"] --&gt; E{"Every call in progress&lt;br/&gt;encrypted, nothing&lt;br/&gt;clear played yet?"}
+  E -- yes --&gt; MO["Move on now&lt;br/&gt;(new)"]
+  E -- no --&gt; C{"Only NXDN and dPMR&lt;br/&gt;synced, no voice&lt;br/&gt;after 4 s?"}
+  C -- yes --&gt; CS["Let go, skip&lt;br/&gt;10 minutes&lt;br/&gt;(new)"]
+  C -- no --&gt; T{"Trunking&lt;br/&gt;control channel?"}
+  T -- "P25" --&gt; P{"Voice grant&lt;br/&gt;within 10 s?&lt;br/&gt;(was 30 s)"}
+  P -- yes --&gt; F["Follow the grant&lt;br/&gt;to the voice channel"]
+  P -- no --&gt; Q["Let go"]
+  T -- "DMR, no voice" --&gt; D["Let go, skip&lt;br/&gt;30 minutes&lt;br/&gt;(was 1 minute)"]
+  T -- "no" --&gt; V{"Voice?"}
+  V -- yes --&gt; PL["Play until it stops,&lt;br/&gt;or 20 s"]
+  V -- no --&gt; Q2["Let go after 3 s,&lt;br/&gt;skip 60 s"]
+</code></pre>
+
+<p><strong>Reading the diagram.</strong> Diamonds are checks the scanner makes while it
+holds a digital stop, drawn as a sequence for reading; boxes are what
+happens. Boxes marked “new” or “was” are the changes. The encrypted
+check runs for the whole stop, so a stop already following a grant also
+moves on when the call turns out encrypted. None of the four rules
+applies to a frequency tuned by hand, a program or priority pick, a
+seek, or a stop held with Hold.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Rule</th>
+      <th>Old</th>
+      <th>New</th>
+      <th>Evidence from the overnight run, 2026-12-23/24</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P25 control channel: time allowed for a voice grant</td>
+      <td>30 s</td>
+      <td>10 s</td>
+      <td>8 of the 11 stops that saw a grant saw it within 10 s</td>
+    </tr>
+    <tr>
+      <td>DMR control channel with no voice: skip after letting go</td>
+      <td>1 min</td>
+      <td>30 min</td>
+      <td>1,034 stops gave 3 short calls; dsd-neo followed no DMR grants</td>
+    </tr>
+    <tr>
+      <td>NXDN and dPMR synced together, nothing else, no voice by 4 s</td>
+      <td>held as any digital stop</td>
+      <td>let go, skip 10 min</td>
+      <td>none of 501 such stops carried voice, so I read them as false syncs</td>
+    </tr>
+    <tr>
+      <td>Every call in progress encrypted, nothing clear played</td>
+      <td>held until the hold ended</td>
+      <td>move on at once</td>
+      <td>21 encrypted stops were held 9 to 68 s each</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per rule. “Skip” is how long the scanner
+passes over a frequency after letting it go. The evidence column is why
+each value was chosen; its counts are from the overnight run, under the
+old rules.</p>
+
+<h2 id="hypotheses">Hypotheses</h2>
+
+<p>Each hypothesis names the result that would have falsified it. “Voice” and
+“no voice” in H1 to H4 mean the scanner’s labels, defined under
+“Metrics”.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Hypothesis</th>
+      <th>Falsified if</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>L1</td>
+      <td>Log files stay under their caps over a long run</td>
+      <td>the dsd-neo log passes 100 MB without moving aside, the server log passes 10 MB, or Heard passes 5,000 entries</td>
+    </tr>
+    <tr>
+      <td>L2</td>
+      <td>Everything the scanner writes to disk is bounded</td>
+      <td>any file or folder it writes grows with no cap</td>
+    </tr>
+    <tr>
+      <td>L3</td>
+      <td>The scanner’s memory does not grow over a run at steady activity</td>
+      <td>its resident memory rises steadily across hours</td>
+    </tr>
+    <tr>
+      <td>L4</td>
+      <td>A long run finishes without a crash, restart or radio error</td>
+      <td>any of the three occurs in either run</td>
+    </tr>
+    <tr>
+      <td>H1</td>
+      <td>The new rules spend less time per stop that gives no voice, on the same mix of stops</td>
+      <td>the difference is zero or positive, or its 95% interval includes zero</td>
+    </tr>
+    <tr>
+      <td>H2</td>
+      <td>Each new rule shortens or removes the stops it targets</td>
+      <td>a targeted kind of stop is unchanged per stop, or DMR control-channel visits are not fewer</td>
+    </tr>
+    <tr>
+      <td>H3</td>
+      <td>The new rules lose no voice</td>
+      <td>voice takes longer to start, or fewer followed grants give clear voice</td>
+    </tr>
+    <tr>
+      <td>H4</td>
+      <td>The new rules find more voice per hour</td>
+      <td>voice stops per hour do not rise</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> L rows test <code class="language-plaintext highlighter-rouge">long-runs</code>, H rows test
+<code class="language-plaintext highlighter-rouge">hold-policy</code>. A hypothesis survives a run when its falsifying result
+does not occur, which is weaker than showing it true.</p>
+
+<h2 id="metrics">Metrics</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Metric</th>
+      <th>Defined as</th>
+      <th>Unit</th>
+      <th>Better</th>
+      <th>Depends on traffic?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Log and file sizes</td>
+      <td>bytes on disk at the end of each run, and bytes written per hour and per minute of digital stops</td>
+      <td>MB, MB/h, kB/min</td>
+      <td>smaller, and capped</td>
+      <td>yes, so given per minute of activity too</td>
+    </tr>
+    <tr>
+      <td>Resident memory</td>
+      <td>the scanner server’s memory in use</td>
+      <td>MB</td>
+      <td>flat over time</td>
+      <td>partly</td>
+    </tr>
+    <tr>
+      <td>Crashes, restarts, radio errors</td>
+      <td>counted from the terminal and server log</td>
+      <td>count</td>
+      <td>zero</td>
+      <td>no</td>
+    </tr>
+    <tr>
+      <td>Audio gaps</td>
+      <td>times the audio buffer ran dry while playing, per 100 stops</td>
+      <td>count</td>
+      <td>fewer</td>
+      <td>partly</td>
+    </tr>
+    <tr>
+      <td>Time per stop that gave no voice</td>
+      <td>seconds from the stop to letting go, averaged over such stops</td>
+      <td>s</td>
+      <td>shorter</td>
+      <td>little</td>
+    </tr>
+    <tr>
+      <td>The same, on the same mix</td>
+      <td>each kind’s average time, weighted by how common that kind was under the old rules</td>
+      <td>s</td>
+      <td>shorter</td>
+      <td>little</td>
+    </tr>
+    <tr>
+      <td>Control-channel visits</td>
+      <td>DMR control-channel stops with no voice per hour</td>
+      <td>per hour</td>
+      <td>fewer</td>
+      <td>no: control channels transmit continuously</td>
+    </tr>
+    <tr>
+      <td>Time to voice</td>
+      <td><code class="language-plaintext highlighter-rouge">admitted_s</code> for analog (stop to audio playing), <code class="language-plaintext highlighter-rouge">first_voice_s</code> for digital (stop to first decoded voice)</td>
+      <td>s</td>
+      <td>shorter or unchanged</td>
+      <td>little</td>
+    </tr>
+    <tr>
+      <td>Followed grants with clear voice</td>
+      <td>stops that followed a P25 grant and decoded clear voice</td>
+      <td>count</td>
+      <td>unchanged</td>
+      <td>yes</td>
+    </tr>
+    <tr>
+      <td>Voice stops per hour</td>
+      <td>stops that gave analog or digital voice</td>
+      <td>per hour</td>
+      <td>more</td>
+      <td>yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>Voice and no voice are the scanner’s own labels.</strong> An analog stop
+counts as voice when the sound classifier scored it as speech; a
+digital stop when dsd-neo decoded voice. Every other stop counts as
+giving no voice. A missed detection, real voice labeled as none, would
+sit in the no-voice rows and nothing in these runs would show it.</li>
+  <li>**The per-stop metrics measure one stop at a time,
+so they barely depend on how busy the band was; they carry the main
+results. The per-hour metrics mix the rules with the traffic, except
+control-channel visits.</li>
+</ul>
+
+<h2 id="the-experiments">The experiments</h2>
+
+<p><strong>Setup, both arms:</strong></p>
+
+<ul>
+  <li><strong>Radio and antenna:</strong> an RSPduo on a dual-band slim jim indoors, top
+about 12 ft up, on about 20 ft of LMR-195 with a choke at the
+feedpoint. The antenna went up at 11:25 am and the choke at 11:47 am,
+both before the first arm.</li>
+  <li><strong>Settings:</strong> the same band groups, and the hold setting “until it
+stops, or 20 s” with a 5 s hang time.</li>
+  <li><strong>The computer</strong> is described below; nothing else heavy ran during
+either arm.</li>
+</ul>
+
+<p><strong>Arms:</strong></p>
+
+<ul>
+  <li><strong>Old rules:</strong> <code class="language-plaintext highlighter-rouge">long-runs</code> (commit <code class="language-plaintext highlighter-rouge">24b9ca1</code>), 11:48:02 am to 4:08:00 pm
+EST (16:48:02 to 21:08:00 UTC).</li>
+  <li><strong>New rules:</strong> <code class="language-plaintext highlighter-rouge">hold-policy</code> (commit <code class="language-plaintext highlighter-rouge">ab76377</code>), started by a script at
+4:08:21 pm, stopped at 8:28:00 pm EST (21:08:21 to 01:28:00 UTC).</li>
+</ul>
+
+<p><strong>Controls:</strong></p>
+
+<ul>
+  <li><strong>For <code class="language-plaintext highlighter-rouge">hold-policy</code></strong>, the <code class="language-plaintext highlighter-rouge">long-runs</code> arm. The two differ only in the
+hold rules.</li>
+  <li><strong>For <code class="language-plaintext highlighter-rouge">long-runs</code></strong>, the overnight run of 2026-12-23/24 on v0.2.2, the
+last run before either branch. Both arms count as <code class="language-plaintext highlighter-rouge">long-runs</code> evidence,
+because <code class="language-plaintext highlighter-rouge">hold-policy</code> contains every <code class="language-plaintext highlighter-rouge">long-runs</code> change.</li>
+  <li><strong>For the time of day</strong>, the run of 2026-12-23 from 5:34 pm, under the
+old rules with priority channels on. It is the only earlier run at the
+new-rules arm’s hours.</li>
+</ul>
+
+<pre><code class="language-mermaid">flowchart TD
+  A["Heard export&lt;br/&gt;4,271 stops&lt;br/&gt;16:13 to 01:32 UTC"] --&gt; B["Old-rules window&lt;br/&gt;16:48:02 to 21:08:00&lt;br/&gt;1,739 stops"]
+  A --&gt; C["New-rules window&lt;br/&gt;21:08:21 to 01:28:00&lt;br/&gt;2,263 stops"]
+  A --&gt; X["Outside both windows&lt;br/&gt;269 stops, dropped"]
+  B --&gt; B2["Minus three test windows&lt;br/&gt;(12 min 21 s, 99 stops)&lt;br/&gt;1,640 stops, 4.13 h"]
+  C --&gt; C2["2,263 stops, 4.33 h"]
+  B2 --&gt; K["Each stop sorted&lt;br/&gt;into one kind"]
+  C2 --&gt; K
+</code></pre>
+
+<p><strong>Reading the diagram.</strong> Each box gives the stops that survive that step.
+The three test windows were minutes when I changed settings by hand; their
+stops are dropped and their time comes off the arm’s length, so per-hour
+figures use 4.13 h for the old rules and 4.33 h for the new. Disk figures
+use the full 4.33 h of each arm, since the files kept growing during the
+test windows.</p>
+
+<p>Each stop is sorted into one kind by its own record, in this order:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>if the stop decoded digital voice:               digital voice
+else if digital and a trunking control channel:  control channel, no voice
+                                                 (P25 or DMR, by its protocol)
+else if digital and its only syncs are NXDN and dPMR:
+                                                 NXDN and dPMR only, no voice
+else if digital and a call was encrypted:        encrypted, no voice
+else if digital:                                 other digital, no voice
+else if analog and scored as speech:             analog voice
+else:                                            analog, no voice (rejects)
+</code></pre></div></div>
+
+<p>Every encrypted stop with no voice in either arm was on a trunked
+system, so all of them land in “control channel, no voice”; the
+encrypted kind is empty.</p>
+
+<h3 id="the-computer">The computer</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>This laptop</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Computer</td>
+      <td>HP Spectre x360 convertible, built 2016, BIOS dated 2017</td>
+    </tr>
+    <tr>
+      <td>Processor</td>
+      <td>Intel Core i7-6500U (2015): 2 cores, 4 threads, 2.5 GHz, up to 3.1 GHz</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>8 GB, 7.6 GB usable, plus compressed swap in memory (zram)</td>
+    </tr>
+    <tr>
+      <td>Graphics</td>
+      <td>Intel HD Graphics 520, built into the processor; no separate GPU</td>
+    </tr>
+    <tr>
+      <td>Storage</td>
+      <td>256 GB SSD</td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>Fedora Linux 45 Workstation, kernel 7.3.3, GNOME on Wayland</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> These are the resources the scanner had. The
+processor is a 2015 dual-core laptop chip, too old for Windows 11 to
+accept, and with no GPU the sound classifier runs on the processor. The
+scanner, dsd-neo, the classifier and the browser window share the two
+cores and 8 GB.</p>
+
+<h3 id="limitations-and-confounding-factors">Limitations and confounding factors</h3>
+
+<ul>
+  <li><strong>Time of day.</strong> The old rules ran in the afternoon and the new rules
+in the evening, when the same channels carry more voice. Any per-hour
+count of voice mixes the rules with the clock.</li>
+  <li><strong>One run of each.</strong> No figure carries a run-to-run spread, so a
+difference that looks clear could be within the normal variation
+between runs.</li>
+  <li><strong>Order.</strong> The new rules always ran second. Anything that changed
+through the day (traffic, propagation, the systems on the air) lines up
+with the rules.</li>
+  <li><strong>A different baseline for <code class="language-plaintext highlighter-rouge">long-runs</code>.</strong> The overnight run spent most
+of its time on P25 control channels, which log heavily, so its log
+growth per minute is not comparable to the arms’ growth on a like-for-
+like basis.</li>
+  <li><strong>No memory measurement.</strong> Neither arm, nor any earlier run, sampled
+the scanner’s memory over time.</li>
+  <li><strong>Partly verified voice labels.</strong> I labeled by ear every stop that
+saved a clip: all 282 the scanner called voice, and the 136 analog
+rejects with a clip. The other 1,299 analog rejects lasted under a
+second and saved none, and a digital stop with no voice saves only the
+undecoded signal, so missed digital voice cannot be heard and is not
+measured. If the new rules let go of real digital voice sooner, that
+time would count as saved in H1 and H2 instead of as voice lost in
+H3.</li>
+  <li><strong>Local systems.</strong> The DMR and NXDN rules encode what the systems near
+me do. One location, one antenna.</li>
+</ul>
+
+<h2 id="the-runs">The runs</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Code</th>
+      <th>Hours</th>
+      <th>Stops</th>
+      <th>Voice stops</th>
+      <th>Digital stop minutes</th>
+      <th>dsd-neo log written</th>
+      <th>Recordings written</th>
+      <th>Audio-gap lines</th>
+      <th>Crashes, restarts, radio errors</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Overnight 2026-12-23/24, 12:24 to 10:04 am</td>
+      <td>v0.2.2, before both branches</td>
+      <td>9.66</td>
+      <td>3,895</td>
+      <td>159</td>
+      <td>420</td>
+      <td>253.1 MB, uncapped</td>
+      <td>137.2 MB in 3,274 files</td>
+      <td>169</td>
+      <td>1 planned restart, for an upgrade; no crash or radio error</td>
+    </tr>
+    <tr>
+      <td>Old rules (<code class="language-plaintext highlighter-rouge">long-runs</code>), 11:48 am to 4:08 pm</td>
+      <td><code class="language-plaintext highlighter-rouge">24b9ca1</code></td>
+      <td>4.33</td>
+      <td>1,739</td>
+      <td>112</td>
+      <td>197</td>
+      <td>43.1 MB</td>
+      <td>73.6 MB in 1,474 files</td>
+      <td>22</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>New rules (<code class="language-plaintext highlighter-rouge">hold-policy</code>), 4:08 to 8:28 pm</td>
+      <td><code class="language-plaintext highlighter-rouge">ab76377</code></td>
+      <td>4.33</td>
+      <td>2,263</td>
+      <td>170</td>
+      <td>155</td>
+      <td>24.9 MB</td>
+      <td>117.4 MB in 1,830 files</td>
+      <td>15</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>2026-12-23, 5:34 to 8:28 pm (time-of-day reference)</td>
+      <td>old rules, priority channels on</td>
+      <td>2.90</td>
+      <td>1,374</td>
+      <td>21.4 analog and 24.1 digital per hour</td>
+      <td>not measured</td>
+      <td>not measured</td>
+      <td>not measured</td>
+      <td>not measured</td>
+      <td>not checked</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong>One row per run</strong>, local time (EST). The overnight row covers the
+hours the old dsd-neo log spans, which include a planned restart for
+the upgrade to v0.2.2 at 12:27 am.</li>
+  <li><strong>Stops and voice stops</strong> are counts from Heard. Digital stop minutes
+are the minutes the receiver held digital stops, which is when dsd-neo
+runs and writes its log.</li>
+  <li><strong>Log and recordings written</strong> are bytes added during the run.
+Recordings are the audio files the scanner saves for each stop.</li>
+  <li><strong>Audio-gap lines</strong> are times the audio buffer ran dry while playing.
+The old-rules arm’s come from my terminal, the others’ from the server
+log.</li>
+  <li><strong>Compare the two arms</strong> for the rules, and the overnight row against
+the arms for <code class="language-plaintext highlighter-rouge">long-runs</code>, keeping in mind the overnight run’s different
+activity.</li>
+</ul>
+
+<h2 id="analysis-long-runs">Analysis: <code class="language-plaintext highlighter-rouge">long-runs</code></h2>
+
+<p><strong>Logs.</strong> The dsd-neo log stopped growing without limit. At the first
+start of the branch, the 253 MB log of the night before moved aside, and
+the new log reached 76.4 MB over the 9.3 hours of both arms, under its
+100 MB cap. The server log was 240 kB at the end of the second arm, cap
+10 MB. Heard held 4,271 entries in 3.6 MB, under its cap of 5,000. The
+cap was not reached during either run, so rotation in the middle of a run
+was not exercised; only rotation at startup was.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>dsd-neo log</th>
+      <th>MB per hour</th>
+      <th>kB per minute of digital stops</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Overnight, before the branch</td>
+      <td>26.2</td>
+      <td>603</td>
+    </tr>
+    <tr>
+      <td>Old rules arm</td>
+      <td>10.0</td>
+      <td>220</td>
+    </tr>
+    <tr>
+      <td>New rules arm</td>
+      <td>5.8</td>
+      <td>161</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Bytes dsd-neo wrote to its log, per hour and per
+minute that the receiver held a digital stop. Smaller is better. The
+branch does not change how much dsd-neo writes, only where it stops, so
+the drop from the overnight run reflects what the receiver was doing:
+overnight, most digital minutes were P25 control channels, which log
+every system message. At the arms’ rates, 100 MB is 10 to 17 hours of
+log, so dsd-neo’s log plus its one older copy stays under about 200 MB.</p>
+
+<p><strong>Recordings</strong> have no cap, and they are now the largest thing the
+scanner writes: 73.6 MB in the first arm and 117.4 MB in the second, 17
+and 27 MB per hour, or about 340 and 600 kB per minute held. The folder
+held 614 MB in 9,534 files at the end of the day. At 27 MB per hour, a
+week of continuous scanning would add about 4.5 GB. This falsifies L2.</p>
+
+<p><strong>Memory</strong> was not sampled. One reading exists: 235 MB resident for the
+scanner server at 2 h 44 min into the second arm. One reading cannot show
+growth, so L3 is untested.</p>
+
+<p><strong>Stability.</strong> Both arms ran 4 h 20 min with no crash, restart or radio
+error, and the scanner closed cleanly. Audio gaps were 1.3 per 100 stops
+in the first arm and 0.7 in the second, against 4.3 per 100 stops in the
+overnight run. In every arm, nearly all of the longest pause was time the
+scanner’s own timers do not account for, with a median of about 575 ms in
+both arms; the cause of the gaps is still unknown.</p>
+
+<h2 id="analysis-hold-policy">Analysis: <code class="language-plaintext highlighter-rouge">hold-policy</code></h2>
+
+<h3 id="time-per-stop-that-gave-no-voice">Time per stop that gave no voice</h3>
+
+<p>On the same mix of stops, the new rules spent 6.42 s per stop that gave
+no voice, against 7.13 s, 0.71 s less. The rules that shorten a hold cut
+their own kinds by about a third, and the kinds no rule covers did not
+change much.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-long-runs-hold-rules-2026-12/seconds_per_no_voice_stop.png" alt="Horizontal bar chart of mean seconds per stop that gave no voice, old rules then new rules. P25 control channel: 20.0 then 14.7. DMR control channel: 8.6 then 8.6. NXDN and dPMR only: 8.9 then 5.9. Other digital: 6.9 then 7.4. Analog rejects: 1.0 then 0.9. All no-voice stops on the old rules' mix: 7.1 then 6.4." width="100%" /></p>
+
+<p><strong>Reading the chart.</strong> Each pair of bars is one kind of stop that gave no
+voice; blue is the old rules, orange the new. Bar length is the mean time
+per stop, from stopping to letting go, in seconds; shorter is better. The
+bottom pair is the overall mean, with both arms weighted to the old
+rules’ mix. The P25 and NXDN-and-dPMR pairs are the two rules that
+shorten a hold. The DMR pair is unchanged because that rule skips the
+frequency rather than shortening the stop.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Kind of stop with no voice</th>
+      <th>Old: n</th>
+      <th>Old: mean s</th>
+      <th>Old: median s</th>
+      <th>New: n</th>
+      <th>New: mean s</th>
+      <th>New: median s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>P25 control channel</td>
+      <td>135</td>
+      <td>20.0</td>
+      <td>20.0</td>
+      <td>138</td>
+      <td>14.7</td>
+      <td>15.5</td>
+    </tr>
+    <tr>
+      <td>DMR control channel</td>
+      <td>415</td>
+      <td>8.6</td>
+      <td>8.6</td>
+      <td>37</td>
+      <td>8.6</td>
+      <td>8.6</td>
+    </tr>
+    <tr>
+      <td>NXDN and dPMR only</td>
+      <td>181</td>
+      <td>8.9</td>
+      <td>8.6</td>
+      <td>372</td>
+      <td>5.9</td>
+      <td>4.9</td>
+    </tr>
+    <tr>
+      <td>Other digital</td>
+      <td>379</td>
+      <td>6.9</td>
+      <td>8.0</td>
+      <td>528</td>
+      <td>7.4</td>
+      <td>8.5</td>
+    </tr>
+    <tr>
+      <td>Analog rejects</td>
+      <td>417</td>
+      <td>1.0</td>
+      <td>0.6</td>
+      <td>1,018</td>
+      <td>0.9</td>
+      <td>0.6</td>
+    </tr>
+    <tr>
+      <td>All, plain mean</td>
+      <td>1,528</td>
+      <td>7.13</td>
+      <td>8.5</td>
+      <td>2,093</td>
+      <td>4.47</td>
+      <td>3.6</td>
+    </tr>
+    <tr>
+      <td>All, on the old rules’ mix</td>
+      <td> </td>
+      <td>7.13</td>
+      <td> </td>
+      <td> </td>
+      <td>6.42</td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong></p>
+
+<ul>
+  <li><strong><em>n</em></strong> is the number of stops of that kind. <strong>Mean</strong> is the average
+time per stop; <strong>median</strong> is the middle stop’s time, half shorter and
+half longer. Both in seconds; shorter is better.</li>
+  <li><strong>The plain mean overstates the gain.</strong> It fell from 7.13 to 4.47 s,
+but the evening arm had more 1-second analog rejects and fewer 9-second
+DMR control-channel stops, which pulls the average down without any
+stop getting shorter. The last row weights each kind’s mean by how
+common it was under the old rules, so both columns describe the same
+mix.</li>
+  <li><strong>The interval.</strong> Resampling the stops of each kind 2,000 times, with
+replacement, and recomputing the same-mix difference each time, 95% of
+the differences fell between 0.61 and 0.82 s shorter. The interval does
+not reach zero, so the shortening is larger than the scatter between
+stops. It does not cover run-to-run variation, which one run each
+cannot measure.</li>
+  <li><strong>The P25 row</strong> is the 10 s grace: the old median of 20.0 s matches the
+20 s hold limit, which came before the old 30 s grace ran out, and the
+new 15.5 s appears to be the 10 s grace plus the 5 s hang time.</li>
+</ul>
+
+<h3 id="visits-to-idle-control-channels">Visits to idle control channels</h3>
+
+<p>DMR control-channel stops with no voice fell from 101 per hour to 9,
+and repeat visits to ones already let go in the same run from 73 per
+hour to 7. Control channels transmit continuously, so this count does not depend
+on traffic. Each removed visit is 8.6 s of receiver time.</p>
+
+<h3 id="where-the-freed-time-went">Where the freed time went</h3>
+
+<p>Per hour, control-channel time fell by 16.3 minutes, and about half of
+that came back as more stops on other digital signals, which no rule
+covers. Net, the receiver spent 8.0 fewer minutes per hour on stops with
+no voice, 36.0 against 44.0.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-long-runs-hold-rules-2026-12/minutes_by_stop_type.png" alt="Horizontal bar chart of minutes held per hour of scanning, old rules then new rules, by kind of stop. Control channel, no voice: 25.3 then 9.0. Other digital, no voice: 10.5 then 15.1. NXDN and dPMR only, no voice: 6.5 then 8.4. Analog rejects: 1.7 then 3.4. Analog voice: 3.1 then 6.0. Digital voice: 2.7 then 3.4." width="100%" /></p>
+
+<p><strong>Reading the chart.</strong> Each pair of bars is one kind of stop; blue is the
+old rules, orange the new. Bar length is receiver minutes per hour of
+scanning. Unlike the per-stop chart, this mixes the rules with how often
+each kind came up, which depends on traffic and on the time the rules
+freed. The top pair is the change the rules were built for; the second
+and third pairs are where some of the freed time went.</p>
+
+<p>With the receiver held 75% of the time instead of 83%, a short
+transmission is more likely to begin or end while the scanner can reach
+it.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-long-runs-hold-rules-2026-12/free_before_it_ends.png" alt="Line chart of the share of random instants at which the receiver would be free before a transmission of a given length ends, from 0 to 30 seconds. Old rules: 35% at 2 s, 84% at 10 s. New rules: 45% at 2 s, 89% at 10 s. The new-rules line sits above the old across the range, and both approach 100% by 20 to 30 s." width="100%" /></p>
+
+<p><strong>Reading the chart.</strong> I sampled 20,000 random instants in each arm. At
+each, the wait is the time until the stop in progress lets go, or zero if
+the scanner was sweeping. A transmission of length <em>d</em> starting then can
+be reached only if the wait is shorter than <em>d</em>. The x axis is <em>d</em> in
+seconds; the y axis is the share of instants with a wait shorter than
+<em>d</em>, in percent; higher is better. The dots mark 2 s and 10 s. The
+new-rules line is about 10 points higher for short transmissions and 5
+at 10 s. The sweep’s own time to come around is ignored, so both lines
+are upper bounds.</p>
+
+<h3 id="time-to-voice">Time to voice</h3>
+
+<p>Stops that gave voice started playing no later under the new rules.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stops that gave voice</th>
+      <th>Old: n</th>
+      <th>Old: median s</th>
+      <th>Old: 90th pct s</th>
+      <th>New: n</th>
+      <th>New: median s</th>
+      <th>New: 90th pct s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Analog, stop to audio playing (<code class="language-plaintext highlighter-rouge">admitted_s</code>)</td>
+      <td>56 of 62</td>
+      <td>2.0</td>
+      <td>2.1</td>
+      <td>100 of 108</td>
+      <td>2.0</td>
+      <td>2.1</td>
+    </tr>
+    <tr>
+      <td>Digital, stop to first decoded voice (<code class="language-plaintext highlighter-rouge">first_voice_s</code>)</td>
+      <td>50</td>
+      <td>1.7</td>
+      <td>4.5</td>
+      <td>62</td>
+      <td>0.9</td>
+      <td>4.4</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Seconds from the stop to voice playing; lower is
+better. <em>n</em> is how many stops record the field; analog stops reached
+another way, such as a priority check, have none. The <strong>90th
+percentile</strong> is the time 90% of stops beat. Analog is the same 2.0 s
+because analog audio waits for its checks (tone, speech score), which
+did not change.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-long-runs-hold-rules-2026-12/time_to_digital_voice.png" alt="Step chart of the cumulative share of digital voice stops against seconds from the stop to the first decoded voice. New rules, 62 stops: half within 0.9 s, all within 8.2 s. Old rules, 50 stops: half within 1.7 s, 98% within 8 s and the last at 14.6 s. The new-rules line rises earlier below 3 s; above 4 s the two lines meet." width="100%" /></p>
+
+<p><strong>Reading the chart.</strong> Each step is one digital voice stop. The x axis is
+seconds from the stop to dsd-neo’s first decoded voice; the y axis is the
+share of that arm’s voice stops that had voice by then. A line further
+left is faster. The arms differ below 3 s and agree from 4 s up.</p>
+
+<p>Digital voice started sooner under the new rules. A Mann-Whitney test,
+which asks how often a stop drawn from one arm is faster than one drawn
+from the other, gives p = 0.02: a difference this large would turn up
+about 2 times in 100 by chance if the arms were the same. The code that
+starts digital audio did not change, and the voice came from different
+systems: under the old rules 47 of the 50 were P25, 15 of them trunked
+calls followed from a control channel; under the new rules 25 of the 62
+were DMR and 1 was trunked. Conventional calls start without a grant to
+follow, which is a plausible reason they decode sooner. I do not credit
+the rules with it.</p>
+
+<h3 id="what-the-listening-labels-show">What the listening labels show</h3>
+
+<p>I labeled the 413 stops in the two arms that saved a clip, in my own
+words (“voice”, “voice very short”, “cw”, “static”, “one phoneme of
+voice”), and grouped the words into five classes afterward.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Scanner’s label</th>
+      <th>Stops labeled</th>
+      <th>Copyable voice</th>
+      <th>Short voice</th>
+      <th>Voice fragment, not copyable</th>
+      <th>No voice</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Analog voice</td>
+      <td>156</td>
+      <td>156</td>
+      <td>0</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Digital voice, trunked</td>
+      <td>16</td>
+      <td>15</td>
+      <td>0</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Digital voice, conventional</td>
+      <td>96</td>
+      <td>49</td>
+      <td>42</td>
+      <td>5</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Analog reject, old rules</td>
+      <td>53</td>
+      <td>2</td>
+      <td>1</td>
+      <td>7</td>
+      <td>43</td>
+    </tr>
+    <tr>
+      <td>Analog reject, new rules</td>
+      <td>83</td>
+      <td>3</td>
+      <td>6</td>
+      <td>12</td>
+      <td>62</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row counts stops by what I heard. “Copyable”
+means I could follow what was said; “short” is copyable but only a word
+or two; a fragment is a syllable or voice under heavy static. Three
+digital stops I marked as choppy are counted as copyable. The rows to
+compare are the two reject rows: they are the voice the scanner missed,
+and the question is whether the new rules miss more.</p>
+
+<ul>
+  <li><strong>The analog voice label is reliable</strong>: every one was copyable.</li>
+  <li><strong>The digital voice label finds voice, but often a short clip.</strong> 42 of
+the 96 conventional digital voice stops were a word or two. Trunked
+calls were the best digital audio of the day: 15 of 16 copyable, with a
+median of 17.5 s in the afternoon.</li>
+  <li><strong>Missed analog voice did not rise.</strong> Copyable voice was in 2 of 53
+clipped rejects under the old rules and 3 of 83 under the new; a Fisher
+exact test gives p = 1.0, no difference. Counting short voice too, 3 of
+53 against 9 of 83, p = 0.37. Across both arms, 5 of 136 rejects with a
+clip held copyable voice, about 4%, with a 95% interval of 1% to 8%.</li>
+</ul>
+
+<h3 id="copyable-voice-per-minute-of-receiver-time">Copyable voice per minute of receiver time</h3>
+
+<p>The labels allow the measure I care about most: how much of the
+receiver’s time ends in voice I can follow. Copyable audio was 7.0% of
+receiver time under the old rules and 14.7% under the new, or 3.5 against
+6.7 minutes per hour. That rise carries the same time-of-day confound as
+voice stops per hour.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Source, old-rules arm</th>
+      <th>Receiver time</th>
+      <th>Copyable audio</th>
+      <th>Copyable seconds per receiver second</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Analog</td>
+      <td>19.9 min</td>
+      <td>9.0 min</td>
+      <td>0.45</td>
+    </tr>
+    <tr>
+      <td>P25 trunking: control channels and followed calls</td>
+      <td>48.7 min</td>
+      <td>3.2 min</td>
+      <td>0.066</td>
+    </tr>
+    <tr>
+      <td>Conventional digital</td>
+      <td>77.3 min</td>
+      <td>1.8 min</td>
+      <td>0.023</td>
+    </tr>
+    <tr>
+      <td>DMR control channels</td>
+      <td>59.7 min</td>
+      <td>2 calls</td>
+      <td>about 0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> The afternoon arm, split by where the receiver’s
+time went. The last column is seconds of copyable audio per second the
+receiver was held; higher is better, and 1 would mean every held second
+was copyable voice. Analog returns about 7 times more per second than any
+digital source. P25 trunking returned about as much as conventional
+digital, with longer and cleaner calls. DMR control channels returned
+almost nothing, which is what the 30-minute skip addresses.</p>
+
+<h3 id="frequencies-worth-skipping">Frequencies worth skipping</h3>
+
+<p>Over the three runs, 20.3 hours on 519 frequencies, 12 frequencies met a
+simple test: a digital stop on at least 90% of visits, at least 50 stops,
+and no voice in any run. I would add 11 of them to the skip list:</p>
+
+<ul>
+  <li><strong>Three DMR control channels</strong>, about 1,090 stops between them and no
+voice. A fourth DMR control channel carried voice six times, two of them
+calls I labeled copyable, so it stays.</li>
+  <li><strong>Seven frequencies with NXDN, dPMR or other digital syncs</strong> and no
+voice in up to 213 stops each.</li>
+  <li><strong>One P25 voice channel</strong> that, stopped on directly, never decoded. The
+scanner still follows grants to it: following retunes without checking
+the skip list.</li>
+</ul>
+
+<p>The twelfth is an amateur repeater in a digital mode the decoder appears
+not to read; it is worth a look by hand, not a skip. The frequencies are
+not named here because they belong to local non-amateur systems.</p>
+
+<p>Under the new rules those 11 still took 8.8 of the 36.0 minutes per hour
+spent on stops with no voice, about a quarter; under the old rules, 15.8
+of 44.0.</p>
+
+<h3 id="followed-trunked-calls-and-the-encrypted-rule">Followed trunked calls and the encrypted rule</h3>
+
+<p>Under the new rules, 17 stops followed a P25 voice grant; 15 of them
+moved on as encrypted and 1 gave clear voice. Under the old rules, 20
+followed a grant and 13 gave clear voice.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Followed P25 grants</th>
+      <th>Old rules</th>
+      <th>New rules</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Stops that followed a grant</td>
+      <td>20</td>
+      <td>17</td>
+    </tr>
+    <tr>
+      <td>Of them, clear voice decoded</td>
+      <td>13</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>Moved on by the encrypted rule</td>
+      <td>rule absent</td>
+      <td>15, after 1.4 to 13.8 s</td>
+    </tr>
+    <tr>
+      <td>Median time on stops that saw an encrypted call</td>
+      <td>20.0 s (n = 10)</td>
+      <td>9.9 s (n = 15)</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Counts of stops that tuned from a control channel
+to the voice channel a grant named. Only clear voice can be played. The
+last row is the receiver time the rule saved per encrypted stop.</p>
+
+<p>The talkgroups explain most of it. Heard records the talkgroup of each
+call. 13 of the 15 encrypted stops under the new rules were on two
+talkgroups that were encrypted every time they appeared in either arm
+(17 encrypted, 0 clear), and the old-rules arm saw only 4 encrypted calls
+on them. The talkgroups that carried the afternoon’s clear calls were
+mostly quiet in the evening. So the evening’s followed grants were
+mostly to calls that could not have been heard under any rule, and the
+encrypted rule moved on from them about 10 s sooner. The other 2 were on
+a talkgroup that was clear on 2 of the 5 stops that heard it; those are
+the ones where the rule could have cost a clear call.</p>
+
+<p>The control-channel grace has a smaller, measured risk: of the 15
+trunked voice stops under the old rules, 1 had its first voice after
+10 s, so the new grace would have missed about 1 in 15.</p>
+
+<h3 id="voice-found-and-the-time-of-day">Voice found, and the time of day</h3>
+
+<p>Voice stops per hour rose from 27.1 to 39.3, and the rules cannot be
+separated from the clock. On the evening of 2026-12-23, under the old
+rules with priority channels on, the same hours had 21.4 analog voice
+stops per hour against the new rules’ 24.9.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-long-runs-hold-rules-2026-12/voice_stops_by_hour.png" alt="Line chart of voice stops per hour by local hour. Old rules, 11:48 am to 4 pm: 37, 23, 26, 24. New rules, 4 pm to 8:28 pm: 40, 42, 40, 38, 34. A gray dashed line for the 2026-12-23 evening run under the old rules with priority channels on, 5:34 pm to 8:48 pm: 83, 51, 41, 15." width="100%" /></p>
+
+<p><strong>Reading the chart.</strong> Each dot is one clock hour of one run, at the
+middle of the hour; partial hours with at least 20 minutes of scanning
+are scaled to an hour. The y axis is analog plus digital voice stops per
+hour. The gray dashed line is the 2026-12-23 run, whose priority
+channels add voice stops by design; its first point covers 26 minutes.
+The arms never share an hour, so the chart cannot show a rules effect. It
+shows that evening counts under the old rules reached the new-rules
+level.</p>
+
+<p>Two comparisons narrow the confound:</p>
+
+<ul>
+  <li><strong>Frequencies stopped on in both arms.</strong> On the 111 frequencies the
+scanner stopped on under both rules, 7.3% of 1,392 stops gave voice
+under the old rules and 9.2% of 1,550 under the new. That removes the
+mix of frequencies, not the hour.</li>
+  <li><strong>A scheduled transmitter.</strong> A local 2 m repeater identifies every
+31.85 minutes at any hour. Each arm had 8 identifiers due. The old
+rules caught 4 whole, 2 as fragments and missed 2; the new rules caught
+6 whole, 1 as a fragment and missed 1. A Fisher exact test, which asks
+how likely a split at least this uneven is when both arms catch at the
+same rate, gives p = 0.61: 8 per arm cannot tell them apart.</li>
+</ul>
+
+<p>P25 calls were joined partway through at the same rate under both rules,
+73% (69 of 95, then 77 of 106).</p>
+
+<h2 id="assessment">Assessment</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Verdict</th>
+      <th>Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>L1</td>
+      <td>Supported</td>
+      <td>dsd-neo log 76.4 MB after 9.3 h, cap 100 MB; server log 240 kB, cap 10 MB; Heard 4,271 entries, cap 5,000; rotation seen at startup only</td>
+    </tr>
+    <tr>
+      <td>L2</td>
+      <td>Falsified</td>
+      <td>recordings grew 17 and 27 MB per hour with no cap, 614 MB in total</td>
+    </tr>
+    <tr>
+      <td>L3</td>
+      <td>Not tested</td>
+      <td>one memory reading, 235 MB</td>
+    </tr>
+    <tr>
+      <td>L4</td>
+      <td>Supported</td>
+      <td>8.7 h across two runs, no crash, restart or radio error</td>
+    </tr>
+    <tr>
+      <td>H1</td>
+      <td>Supported</td>
+      <td>7.13 to 6.42 s per stop on the same mix, interval 0.61 to 0.82 s shorter</td>
+    </tr>
+    <tr>
+      <td>H2</td>
+      <td>Supported</td>
+      <td>P25 20.0 to 14.7 s, NXDN and dPMR 8.9 to 5.9 s, DMR visits 101 to 9 per hour, encrypted stops 20.0 to 9.9 s</td>
+    </tr>
+    <tr>
+      <td>H3</td>
+      <td>Mostly supported</td>
+      <td>time to voice unchanged or shorter; missed analog voice 2 of 53 against 3 of 83 by ear; 13 of 15 encrypted move-ons on talkgroups never clear; missed digital voice not measured</td>
+    </tr>
+    <tr>
+      <td>H4</td>
+      <td>Not assessable</td>
+      <td>27.1 to 39.3 voice stops per hour, within what the evening baseline shows for the hour</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per hypothesis from “Hypotheses”, with the
+numbers that decide it. H3’s falsifying result, fewer followed grants
+giving clear voice, did occur on its face; the talkgroups show it came
+from evening traffic on always-encrypted talkgroups rather than from the
+rule. It is “mostly” because missed digital voice cannot be checked by
+ear.</p>
+
+<p><strong>Did <code class="language-plaintext highlighter-rouge">long-runs</code> meet its objective?</strong> Partly. Logs are bounded, and the
+scanner ran 8.7 hours without a fault. Recordings are not bounded, and
+memory over time has not been measured, so the scaling half of the
+objective is unverified for memory and unmet for disk.</p>
+
+<p><strong>Did <code class="language-plaintext highlighter-rouge">hold-policy</code> meet its objective?</strong> Yes, so far as one run each can
+show: less time per stop on the same mix, each rule acting on the stops
+it targets, no rise in missed analog voice, and no sign that the
+encrypted rule cost clear calls beyond 2 possible cases. A quarter of the
+remaining no-voice time sits on 11 frequencies that a skip list, or a
+rule that learns them, would remove.</p>
+
+<h2 id="rules-that-could-learn-within-a-session">Rules that could learn within a session</h2>
+
+<p>A skip list works where it was made. These rules would learn the same
+things during a session, so the scanner gets the benefit in an
+unfamiliar place too. Ordered by what they would have saved here.</p>
+
+<ul>
+  <li><strong>Doubling skips for digital frequencies that never give voice.</strong> A
+synced digital stop with no voice is skipped a flat 60 s today; only
+noise rejects get a skip that doubles on each repeat. Doubling the
+digital skip on each no-voice stop in a row, up to 30 minutes and reset
+by voice, would learn the 11 frequencies above within an hour or so.
+Up to about 8.8 minutes per hour here.</li>
+  <li><strong>A temporary skip for a trunked system whose grants lead to
+encryption.</strong> After several followed grants in a row that were all
+encrypted, or several visits with no clear call, skip that control
+channel for 30 minutes, then look again. Here it would have kept the
+afternoon’s copyable trunked calls and dropped most of the evening’s
+34 minutes for 1 clear call.</li>
+  <li><strong>Talkgroups learned as encrypted.</strong> A talkgroup encrypted several
+times and never clear is not followed for the rest of the session, and
+its grants count as no call so the control-channel hold can end. The
+scanner’s program can already list talkgroups to skip, but that mutes
+them without ending the hold.</li>
+  <li><strong>A control-channel backoff.</strong> Only 12 to 14% of P25 control-channel
+visits led to a followed grant, at 15 to 20 s a visit. Doubling the
+skip after each visit with no grant, reset by a grant, spends less on
+a quiet system.</li>
+</ul>
+
+<h2 id="merging-and-a-release">Merging and a release</h2>
+
+<p>Both branches were worth merging, as one release, and are out as
+<a href="https://github.com/hatandspecs/SDRScannerPy/releases/tag/v0.3.0">v0.3.0</a>.</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">long-runs</code> fixes real problems and broke nothing.</strong> The dsd-neo log
+no longer grows without limit, the Other sound check no longer ends
+analog voice stops between words (it ended 51 of 75 one night), and
+Heard now records the timings this article is built on. 8.7 hours ran
+without a fault.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">hold-policy</code> does what it was built to do</strong>, by the per-stop
+measures and by ear, and the one suspected cost traced to talkgroups
+that cannot be heard anyway.</li>
+  <li><strong>What stays open is not new.</strong> Recordings have no cap, memory has not
+been sampled, and missed digital voice is unmeasured in v0.2.2 too. None of it got worse.</li>
+</ul>
+
+<p><code class="language-plaintext highlighter-rouge">hold-policy</code> is built on <code class="language-plaintext highlighter-rouge">long-runs</code>, so merging it brought both. The
+hold rules change what the scanner does by default, which made it a
+minor version, 0.3.0, rather than a patch. The memory sampler and the
+learned rules are the next branch.</p>
+
+<h2 id="next-experiments">Next experiments</h2>
+
+<ul>
+  <li><strong>Sample memory and disk during a run.</strong> Write the scanner server’s
+and dsd-neo’s resident memory, and the size of each data folder, to the
+run file every 10 minutes, with the stop count, so growth can be read
+per hour and per stop. This tests L3 and gives L2 a trend instead of an
+end total. Today’s figures become the baseline.</li>
+  <li><strong>Cap the recordings</strong>, by total size or age, and rerun L2.</li>
+  <li><strong>Exercise rotation mid-run.</strong> A test with the dsd-neo cap set to
+10 MB would rotate several times in an hour and show whether rotating
+while running drops anything.</li>
+  <li><strong>Run both orders at the same hours.</strong> New rules first, then old, on
+another day at the same clock hours, so each rule set is seen in the
+afternoon and the evening. That removes the time-of-day and order
+confounds from H4. Cost: two more 4-hour runs.</li>
+  <li><strong>Measure missed digital voice</strong> from dsd-neo’s log: stops that
+synced voice frames but decoded none, per kind of stop and per arm.
+Listening cannot do it. Cost: analysis only.</li>
+  <li><strong>Use the skip list in both arms</strong> of the next comparison, so the
+remaining no-voice time is the rules’ alone.</li>
+  <li><strong>Run longer.</strong> Memory growth may only show over a day; a 24-hour run
+with sampling is the direct test of L3.</li>
+</ul>
+
+<h2 id="code-and-data">Code and data</h2>
+
+<p>The branches are <code class="language-plaintext highlighter-rouge">long-runs</code> and <code class="language-plaintext highlighter-rouge">hold-policy</code> in the
+<a href="https://github.com/hatandspecs/SDRScannerPy">SDRScannerPy repository</a>,
+merged into
+<a href="https://github.com/hatandspecs/SDRScannerPy/releases/tag/v0.3.0">v0.3.0</a>.
+The analysis scripts, their outputs and both runs’ measurements are in my
+lab notebook.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+  <!-- Mermaid diagrams: only on pages with "mermaid: true" in their front matter.
+       kramdown renders a ```mermaid fence as either <pre><code class="language-mermaid">
+       or, with Rouge highlighting, <div class="language-mermaid highlighter-rouge">.
+       Both are turned into <div class="mermaid"> before rendering. -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    document.querySelectorAll('div.language-mermaid, pre > code.language-mermaid').forEach(function (el) {
+      var code = el.matches('code') ? el : el.querySelector('code');
+      var block = el.matches('code') ? el.parentElement : el;
+      if (!code || !block) return;
+      var diagram = document.createElement('div');
+      diagram.className = 'mermaid';
+      diagram.textContent = code.textContent;
+      block.replaceWith(diagram);
+    });
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+    await mermaid.run({ querySelector: '.mermaid' });
+  </script>
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

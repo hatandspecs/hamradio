@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="SDRScannerPy is a receive-only scanner for software defined radios that finds activity instead of waiting on a list of frequencies. It sweeps the bands checked in its window, stops on whatever is transmitting, sorts voice from music, digital and junk, and logs every stop in a Heard list that can grow into a program of favorite channels. It runs on Linux with an RTL-SDR or an SDRplay radio, shows its page in a browser window, and needs no frequency list loaded first." />
+<meta property="og:description" content="SDRScannerPy is a receive-only scanner for software defined radios that finds activity instead of waiting on a list of frequencies. It sweeps the bands checked in its window, stops on whatever is transmitting, sorts voice from music, digital and junk, and logs every stop in a Heard list that can grow into a program of favorite channels. It runs on Linux with an RTL-SDR or an SDRplay radio, shows its page in a browser window, and needs no frequency list loaded first." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/guides/sdrscannerpy-install/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/guides/sdrscannerpy-install/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-26T05:07:04+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-26T05:07:04+00:00","datePublished":"2026-12-26T05:07:04+00:00","description":"SDRScannerPy is a receive-only scanner for software defined radios that finds activity instead of waiting on a list of frequencies. It sweeps the bands checked in its window, stops on whatever is transmitting, sorts voice from music, digital and junk, and logs every stop in a Heard list that can grow into a program of favorite channels. It runs on Linux with an RTL-SDR or an SDRplay radio, shows its page in a browser window, and needs no frequency list loaded first.","headline":"SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/guides/sdrscannerpy-install/"},"url":"https://hatandspecs.github.io/hamradio/guides/sdrscannerpy-install/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Last checked: December 24, 2026
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide.</strong>
+  Status: built and measured, last checked against its articles December 24, 2026.
+  Source articles: <a href="/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/">SDRScannerPy: A Discovery Scanner for an SDR</a>; <a href="/hamradio/articles/sdrscannerpy-design-2026-12/">SDRScannerPy: Design, Signal Processing, and How I Tested It</a>.
+</div>
+    <p>SDRScannerPy is a receive-only scanner for software defined radios that
+finds activity instead of waiting on a list of frequencies. It sweeps the
+bands checked in its window, stops on whatever is transmitting, sorts
+voice from music, digital and junk, and logs every stop in a Heard list
+that can grow into a program of favorite channels. It runs on Linux with
+an RTL-SDR or an SDRplay radio, shows its page in a browser window, and
+needs no frequency list loaded first.</p>
+
+<p>This guide installs it from its release on GitHub and checks that it
+hears. The program is one file, an AppImage, with Python, the scanner, the
+dsd-neo digital voice decoder and the speech and music model inside. It
+carries no radio drivers: it uses the ones installed on the computer, so
+the radio’s driver goes on first.</p>
+
+<p>Why it was built and what it found in its first week:
+<a href="/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/">the discovery scanner article</a>.
+How it decides what to stop on and play:
+<a href="/hamradio/articles/sdrscannerpy-design-2026-12/">the design article</a>.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/window.png" alt="The SDRScannerPy window on the simulator. Left: the frequency display holding on 146.940 MHz in the 2 m amateur group, the activity strip, the transport buttons, the Discovery and Program scan buttons and the settings. Right: the Bands to scan tab, with the VHF category open to its groups and what each is used for." width="100%" /></p>
+
+<p><strong>Where it stands.</strong> Release v0.3.0, 2026-12-24. Every step below was
+followed on Fedora 45 on 2026-12-23 with v0.1.0, from a clean install,
+with an SDRplay RSPduo and an RTL-SDR Blog V4 plugged in at once. The
+AppImage’s own self-test also passed on Ubuntu 24.04 and Linux Mint 22
+with those systems’ RTL-SDR packages. v0.3.0 was installed on the same
+Fedora computer as an update on 2026-12-24, through the checksum,
+<code class="language-plaintext highlighter-rouge">--install-desktop</code> and <code class="language-plaintext highlighter-rouge">--check</code>. Every release’s AppImage passes the
+same self-test on x86_64 and ARM before it is published.</p>
+
+<h2 id="design-summary">Design summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Program</td>
+      <td><code class="language-plaintext highlighter-rouge">SDRScannerPy-x86_64.AppImage</code> or <code class="language-plaintext highlighter-rouge">SDRScannerPy-aarch64.AppImage</code>, about 150 MB</td>
+    </tr>
+    <tr>
+      <td>Where it comes from</td>
+      <td><a href="https://github.com/hatandspecs/SDRScannerPy/releases/latest">github.com/hatandspecs/SDRScannerPy/releases</a>, built and self-tested by GitHub Actions</td>
+    </tr>
+    <tr>
+      <td>Radio drivers</td>
+      <td>The computer’s own SoapySDR 0.8 modules, from the distribution or built from source</td>
+    </tr>
+    <tr>
+      <td>Tested radios</td>
+      <td>SDRplay RSPduo, RTL-SDR Blog V4</td>
+    </tr>
+    <tr>
+      <td>Built in, untested</td>
+      <td>Other RTL-SDRs, the other SDRplay RSPs, Airspy R2 and Mini, HackRF One, LimeSDR, ADALM-Pluto, bladeRF</td>
+    </tr>
+    <tr>
+      <td>Window</td>
+      <td>Google Chrome or Chromium, as an app window; otherwise the default browser</td>
+    </tr>
+    <tr>
+      <td>Not supported by the AppImage</td>
+      <td>Arch Linux and others shipping SoapySDR 0.9 (install from a git clone instead)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="what-is-needed">What is needed</h2>
+
+<ul>
+  <li>64-bit Linux, x86_64 or ARM, with a terminal and <code class="language-plaintext highlighter-rouge">sudo</code>.</li>
+  <li>A radio, an antenna, and a USB port.</li>
+  <li>Google Chrome or Chromium (optional).</li>
+  <li>An internet connection for the downloads.</li>
+</ul>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-design-2026-12/rtlsdr-mason-jar.jpg" alt="The RTL-SDR Blog V4 standing upright in an empty glass mason jar, its antenna on top and its USB cable coiled down inside the jar." width="35%" /></p>
+
+<h2 id="steps">Steps</h2>
+
+<ol>
+  <li>
+    <p><strong>Install the radio’s driver.</strong> For an RTL-SDR, two packages, then keep
+the TV-tuner driver off the dongle:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Distribution</th>
+          <th>Command</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Fedora</td>
+          <td><code class="language-plaintext highlighter-rouge">sudo dnf install -y rtl-sdr soapy-rtlsdr</code></td>
+        </tr>
+        <tr>
+          <td>Ubuntu, Linux Mint, Debian, Raspberry Pi OS</td>
+          <td><code class="language-plaintext highlighter-rouge">sudo apt install -y rtl-sdr soapysdr-module-rtlsdr</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s1">'blacklist dvb_usb_rtl28xxu'</span> | <span class="nb">sudo tee</span> /etc/modprobe.d/blacklist-rtlsdr.conf
+</code></pre></div>    </div>
+
+    <p>Unplug the dongle and plug it back in. For an SDRplay radio on Fedora,
+follow the quick start of
+<a href="https://github.com/hatandspecs/sdrplay-rspduo-fedora">sdrplay-rspduo-fedora</a>,
+steps 1 to 4: it installs SDRplay’s API and builds the SoapySDRPlay3
+module under <code class="language-plaintext highlighter-rouge">/usr/local</code>. On other distributions, install the API with
+SDRplay’s installer and build
+<a href="https://github.com/pothosware/SoapySDRPlay3">SoapySDRPlay3</a> as its
+README describes.</p>
+  </li>
+  <li>
+    <p><strong>Download the AppImage</strong> into <code class="language-plaintext highlighter-rouge">~/Applications</code>. The same command works
+on x86_64 and ARM:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/Applications <span class="o">&amp;&amp;</span> curl <span class="nt">-fL</span> <span class="nt">-o</span> ~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage https://github.com/hatandspecs/SDRScannerPy/releases/latest/download/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Make it runnable:</strong></p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod</span> +x ~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Check the drivers.</strong> This lists each module found, what it serves,
+and why any did not load:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage <span class="nt">--check</span>
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Add it to the programs menu,</strong> with the command <code class="language-plaintext highlighter-rouge">sdrscannerpy</code> in
+<code class="language-plaintext highlighter-rouge">~/.local/bin</code>:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage <span class="nt">--install-desktop</span>
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Start it</strong> from the programs menu (Sound &amp; Video), or with
+<code class="language-plaintext highlighter-rouge">sdrscannerpy</code>. Choose the radio in the Radio list at the top of the
+window, check the groups to scan on <em>Bands to scan</em>, and press
+<strong>▶ Play</strong>. Closing the window turns the radio off.</p>
+  </li>
+</ol>
+
+<p>To update, close the scanner, download the new release over the old
+file with step 2’s command, check it against the release’s <code class="language-plaintext highlighter-rouge">SHA256SUMS</code>,
+and run step 5 again. To remove it, run
+the AppImage once with <code class="language-plaintext highlighter-rouge">--uninstall-desktop</code>, then delete the file. The
+Heard list, skip list and program stay in <code class="language-plaintext highlighter-rouge">~/sdrscannerpy/</code> either way.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/heard.png" alt="The Heard tab grouped by channel, on made-up data: 2 m amateur stops on 146.9400 at 100.0 Hz open with five analog voice stops, and 70 cm amateur P25 stops on 443.0000 showing their access code and talkgroups." width="100%" /></p>
+
+<p>The Heard tab after a scan, here on made-up data: each stop grouped by
+channel, with its length, peak level, what it was and why it ended.</p>
+
+<h2 id="tests">Tests</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>Target</th>
+      <th>This station, 2026-12-23</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Download checksum</td>
+      <td>Matches the release’s <code class="language-plaintext highlighter-rouge">SHA256SUMS</code></td>
+      <td>OK</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">--check</code></td>
+      <td>Ends with <code class="language-plaintext highlighter-rouge">Radios this scanner can open:</code> and each kind of radio installed</td>
+      <td><code class="language-plaintext highlighter-rouge">RTL-SDR; SDRplay RSPs</code></td>
+    </tr>
+    <tr>
+      <td>Radio list</td>
+      <td>Every radio plugged in, by model, no serial numbers</td>
+      <td><code class="language-plaintext highlighter-rouge">RTL-SDR (Blog V4 Rafael Micro R828D)</code> and <code class="language-plaintext highlighter-rouge">RSPduo</code></td>
+    </tr>
+    <tr>
+      <td>Weather radio</td>
+      <td>Tune to each NOAA channel, 162.400 to 162.550 MHz: the synthesized voice on the ones in range</td>
+      <td>Four stations heard on both radios: 162.425, 162.475, 162.525 and 162.550</td>
+    </tr>
+    <tr>
+      <td>Scanning</td>
+      <td>Press Play: it stops on signals, plays them, and records each stop in Heard</td>
+      <td>Ten stops in one minute across both radios, all played</td>
+    </tr>
+    <tr>
+      <td>A second start</td>
+      <td>No second window; the open one is brought forward</td>
+      <td>One window, one scanner</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a check to run after installing, with
+what a working install shows and what this station showed. The weather
+radio test is the quickest way to hear the whole chain work, because NOAA
+stations transmit continuously. To tune one, type its frequency into the
+frequency box on the page, or let a scan of the <em>NOAA Weather Radio</em>
+group stop on it. Which channels are in range depends on location; one or
+two is typical.</p>
+
+<h2 id="known-failure-modes">Known failure modes</h2>
+
+<ul>
+  <li><strong>The Radio list says <em>No radio driver found</em>.</strong> No SoapySDR module for
+a supported radio loaded. Run <code class="language-plaintext highlighter-rouge">--check</code>: it names each module and the
+error. <code class="language-plaintext highlighter-rouge">libsdrplay_api</code> missing means SDRplay’s API is not installed.
+Install the driver (step 1), then start the scanner again.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--check</code> mentions SoapySDR 0.9 modules.</strong> The distribution ships
+SoapySDR 0.9 (Arch does); the AppImage uses 0.8 and cannot load them.
+Install from a git clone with conda, as the
+<a href="https://github.com/hatandspecs/SDRScannerPy#method-2-from-a-git-clone">README</a>
+describes.</li>
+  <li><strong>An RTL-SDR Blog V4 is listed but hears nothing useful.</strong> The
+distribution’s rtl-sdr library is older than the V4. <code class="language-plaintext highlighter-rouge">rtl_test -t</code>
+should print <code class="language-plaintext highlighter-rouge">RTL-SDR Blog V4 Detected</code>; Fedora 45’s, Ubuntu 24.04’s and
+Mint 22’s do.</li>
+  <li><strong>No sound, while the page shows stops.</strong> The browser starts a page’s
+audio only after a click on that page. Press <strong>▶ Play</strong> in the window
+itself.</li>
+  <li><strong>The RTL-SDR does not open.</strong> The TV-tuner driver claimed it: check the
+blacklist file from step 1, then unplug and replug the dongle.</li>
+  <li><strong>Another program holds the radio.</strong> Only one program can open a radio
+at a time; close any other SDR program first.</li>
+</ul>
+
+  </main>
+
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

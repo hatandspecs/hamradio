@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>SDRScannerPy: A Discovery Scanner for an SDR | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="SDRScannerPy: A Discovery Scanner for an SDR" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="SDRScannerPy is a receive-only scanner I wrote in Python for my SDRplay RSPduo and an RTL-SDR. It finds activity by watching the spectrum rather than by being given a channel list, checks each signal before spending time on it, and keeps a record of everything it stopped on. In its first ten-hour unattended run it made 4,668 stops on VHF and UHF and recorded 89 decoded digital calls, 61 of which I judged by ear to be voice. Version 0.2.0 adds priority channels: picks it keeps checking while it scans, which take over when they come on. I am a fairly new ham, and four days separated my first look at an SDR from that run. Everything it took is public or easily attainable: open-source libraries, free documentation, an off-the-shelf SDR, and an AI coding assistant. It is free software under the GPL, and the code is on GitHub at hatandspecs/SDRScannerPy, with its tests, measurements and rough edges left in view so anyone can read how it works and build on it." />
+<meta property="og:description" content="SDRScannerPy is a receive-only scanner I wrote in Python for my SDRplay RSPduo and an RTL-SDR. It finds activity by watching the spectrum rather than by being given a channel list, checks each signal before spending time on it, and keeps a record of everything it stopped on. In its first ten-hour unattended run it made 4,668 stops on VHF and UHF and recorded 89 decoded digital calls, 61 of which I judged by ear to be voice. Version 0.2.0 adds priority channels: picks it keeps checking while it scans, which take over when they come on. I am a fairly new ham, and four days separated my first look at an SDR from that run. Everything it took is public or easily attainable: open-source libraries, free documentation, an off-the-shelf SDR, and an AI coding assistant. It is free software under the GPL, and the code is on GitHub at hatandspecs/SDRScannerPy, with its tests, measurements and rough edges left in view so anyone can read how it works and build on it." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-21T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="SDRScannerPy: A Discovery Scanner for an SDR" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-21T00:00:00+00:00","datePublished":"2026-12-21T00:00:00+00:00","description":"SDRScannerPy is a receive-only scanner I wrote in Python for my SDRplay RSPduo and an RTL-SDR. It finds activity by watching the spectrum rather than by being given a channel list, checks each signal before spending time on it, and keeps a record of everything it stopped on. In its first ten-hour unattended run it made 4,668 stops on VHF and UHF and recorded 89 decoded digital calls, 61 of which I judged by ear to be voice. Version 0.2.0 adds priority channels: picks it keeps checking while it scans, which take over when they come on. I am a fairly new ham, and four days separated my first look at an SDR from that run. Everything it took is public or easily attainable: open-source libraries, free documentation, an off-the-shelf SDR, and an AI coding assistant. It is free software under the GPL, and the code is on GitHub at hatandspecs/SDRScannerPy, with its tests, measurements and rough edges left in view so anyone can read how it works and build on it.","headline":"SDRScannerPy: A Discovery Scanner for an SDR","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>SDRScannerPy: A Discovery Scanner for an SDR</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 21, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide:</strong> <a href="/hamradio/guides/sdrscannerpy-install/">SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio</a>.
+</div>
+    <p>SDRScannerPy is a receive-only scanner I wrote in Python for my SDRplay
+RSPduo and an RTL-SDR. It finds activity by watching the spectrum rather
+than by being given a channel list, checks each signal before spending
+time on it, and keeps a record of everything it stopped on. In its first
+ten-hour unattended run it made 4,668 stops on VHF and UHF and recorded
+89 decoded digital calls, 61 of which I judged by ear to be voice.
+Version 0.2.0 adds priority channels: picks it keeps checking while it
+scans, which take over when they come on. I am a fairly new ham, and four days
+separated my first look at an SDR from that run. Everything it took is
+public or easily attainable: open-source libraries, free documentation, an
+off-the-shelf SDR, and an AI coding assistant. It is free software under the GPL, and the code
+is on GitHub at
+<a href="https://github.com/hatandspecs/SDRScannerPy">hatandspecs/SDRScannerPy</a>,
+with its tests, measurements and rough edges left in view so anyone can
+read how it works and build on it.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/window.png" alt="The SDRScannerPy window on the simulator. Left: the frequency display holding on 146.940 MHz in the 2 m amateur group, no tone, the activity strip, the transport buttons, the Discovery and Program scan buttons, the settings and the start of the signal chain. Right: the Bands to scan tab, with the Broadcast and HF categories folded and the VHF category open to its groups and what each is used for." width="100%" /></p>
+
+<p><em>The scanner holding on the simulator’s 2 m repeater, 146.940 MHz. The
+screenshots in this article are from the simulator, with made-up
+amateur-band stops, tones, access codes and talkgroups, so nothing in
+them identifies a real system.</em></p>
+
+<h2 id="why-i-wrote-it">Why I wrote it</h2>
+
+<p>After <a href="/hamradio/articles/rspduo-first-light-2026-12/">first light on the RSPduo</a>, the thing
+I wanted most was to turn the radio on and find out what was on the air
+around my station. A scanner programmed from a channel list hears what
+the list says to listen to. I wanted one that works the other way
+around. It surveys the bands I pick, notices activity on its own,
+including on frequencies no list of mine contains, and tells me what it
+found. Then I decide
+what is worth keeping.</p>
+
+<p>A software-defined radio (SDR) suits this. An SDR does almost nothing in
+hardware: it tunes, filters and digitizes a slice of spectrum and sends the
+samples over USB, and the computer does everything a radio’s circuits
+would. That puts the whole receiver in reach of a program. The RSPduo hands the computer 8 MHz of spectrum at a
+time, 7 MHz of it usable, and an RTL-SDR 2 MHz, 1.6 MHz usable, so one
+look covers hundreds of channels at once. The scanner measures every channel in that slice against the
+noise floor in 8 ms, then moves the tuner to the next slice. A sweep of
+the default VHF and UHF groups takes about 0.4 s on the RSPduo and
+0.8 s on the RTL-SDR.</p>
+
+<p>The second thing I wanted was for the scanner not to waste my time.
+Most of what crosses a squelch (the level a signal must rise above the
+noise to open the audio) on my antenna is not something I want to listen
+to: static, steady carriers, data bursts, and digital control channels
+that never stop transmitting. A row of checks looks at each stop before
+the audio plays and decides what happens to it. Each check is a small,
+explainable measurement rather than a black box: an FM signal pushes the
+hiss above the voice down, so a channel whose hiss stays loud is noise;
+digital radio has a steady, buzzing level that speech never holds.</p>
+
+<h2 id="what-it-does">What it does</h2>
+
+<ul>
+  <li><strong>Surveys the groups I check.</strong> The band plan has 49 groups, from AM
+broadcast at 0.53 MHz to the 23 cm amateur band at 1300 MHz. A look
+with several hits stops on the next one in the scan direction or, with
+<em>Strongest first</em>, on the strongest, then visits the weaker ones before
+moving on. Each look also goes into an activity map, kept between runs,
+and a busy spot off the plan’s channels becomes a found channel and is
+scanned too.</li>
+  <li><strong>Checks each signal, grouped by the question each answers.</strong> Should
+it stop here at all (the skip list, and a wide-signal check that passes
+over the channels inside a TV channel instead of stopping on each)? Is
+it digital (a P25 detector, a
+noise squelch on the FM discriminator, a digital-buzz check, and a
+trunking check that passes over a trunked system’s control channel,
+which sends data all the time and voice only now and then)? Is it a
+real signal or junk (a static check and a steady-carrier check)? What
+does it sound like (speech, music and other-sound detection with
+Google’s YAMNet sound classifier)? Each check has a switch and an
+action: play it and note the verdict, pass the frequency over for a
+while, skip it for a set time, add it to the skip list, or hand it to
+the digital decoder.</li>
+  <li><strong>Plays and decodes.</strong> Narrow FM, AM, wideband FM, and upper and lower
+sideband. Digital channels go to dsd-neo, which identifies P25, DMR,
+NXDN, D-STAR, System Fusion and others, plays clear voice, and follows
+a trunked system’s calls. It does not attempt encrypted traffic.</li>
+  <li><strong>Remembers.</strong> Every stop goes into a Heard list with its time, level,
+CTCSS tone, measurements, digital protocol, access code (a P25 NAC or a
+DMR color code, with whether dsd-neo’s log or its API reported it),
+talkgroups, the reason it moved on, links to its recordings, and a note
+field. Grouped by channel, a frequency shared by two users shows as two
+rows, one per tone or access code. A right-click on a recording shows
+the file in its folder or copies its path, for sharing a clip.</li>
+  <li><strong>Turns what it heard into a program.</strong> A right-click on a Heard entry
+adds it to a scanner program, with its mode, tone, digital mode and
+access code taken from what was heard, or excludes just that tone, code
+or talkgroup. A program’s picks say what to listen to and its skips what
+to pass over, and a skip always wins. On a digital channel the
+scanner decides the channel and dsd-neo decides each call, so calls on
+talkgroups the program does not play are muted. A program is a JSON
+file to export, edit and load again. A sample program of US national
+calling and service channels ships with it.</li>
+  <li><strong>Watches priority channels.</strong> A tick box marks a program pick as
+priority. In <em>Discovery + priority</em> the scanner keeps discovering and
+looks at the priority picks every 2 seconds; when one is active it
+takes over the current stop at its next pause, or at once. On
+2026-12-23, 29 picks fit in 4 tuner positions, and in 3 h 14 min it made
+30 takeovers and 188 priority stops.</li>
+</ul>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/signal_chain.png" alt="The signal chain panel in four groups. Should it stop here at all: Skip list. Is it digital: Decoder, P25 check, Noise squelch, Non-P25 digital, and Trunked control channel indented under it. Is it a real signal, or junk: Static, Steady carrier. What does it sound like: Speech, Music, Other sound. Each row has an on/off button, an action menu, and when it runs and how long Pass over leaves the frequency." width="45%" /></p>
+
+<p style="text-align: center"><em>The signal chain, grouped by the question each check answers.</em></p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/heard.png" alt="The Heard tab grouped by channel, on made-up data. Under 2 m amateur, 146.9400 at 100.0 Hz is open with its five analog voice stops, and 145.0000, 147.0900 and 146.9400 at 123.0 Hz are folded. Under 70 cm amateur, 443.0000 NAC 456, 442.1000 CC 1, and 443.0000 NAC 123 open with two P25 voice stops, each showing its access code, where dsd-neo reported it (log, or api+log), and its talkgroups." width="100%" /></p>
+
+<p><em>Heard grouped by channel. One frequency shared by two users shows as
+two rows, here 146.940 MHz at 100.0 Hz and at 123.0 Hz, and 443.000 MHz
+under NAC 123 and NAC 456. The tag after a code says whether it came
+from dsd-neo’s log, its API, or both.</em></p>
+
+<h2 id="what-it-detects-and-decodes">What it detects and decodes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Signal</th>
+      <th>Detects</th>
+      <th>Plays or decodes</th>
+      <th>On my radios</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Any signal above the noise floor in the checked groups, on or off the band plan’s channels</td>
+      <td>Yes: the sweep and the activity map</td>
+      <td>In the group’s mode</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Narrow FM voice</td>
+      <td>Yes: FM quieting, and speech by sound</td>
+      <td>Plays</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>AM voice</td>
+      <td>By band plan</td>
+      <td>Plays</td>
+      <td>Yes, airband</td>
+    </tr>
+    <tr>
+      <td>Wideband FM broadcast</td>
+      <td>By band plan</td>
+      <td>Plays, mono</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Upper and lower sideband voice</td>
+      <td>By band plan</td>
+      <td>Plays</td>
+      <td>Simulator only</td>
+    </tr>
+    <tr>
+      <td>CW (Morse)</td>
+      <td>By band plan</td>
+      <td>Plays as a tone; not decoded to text</td>
+      <td>Simulator only</td>
+    </tr>
+    <tr>
+      <td>CTCSS tones (all 50)</td>
+      <td>Yes</td>
+      <td>Recorded; a program filters on them</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>P25 Phase 1</td>
+      <td>Yes: its four-level FSK signature, then dsd-neo</td>
+      <td>Clear voice; trunked calls followed</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>P25 Phase 2</td>
+      <td>Through dsd-neo</td>
+      <td>Clear voice</td>
+      <td>Reported by dsd-neo on 4 stops; not yet checked by ear</td>
+    </tr>
+    <tr>
+      <td>DMR</td>
+      <td>Yes, through dsd-neo</td>
+      <td>Clear voice</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>NXDN, dPMR, System Fusion</td>
+      <td>Through dsd-neo</td>
+      <td>Clear voice</td>
+      <td>Identified; voice not yet decoded</td>
+    </tr>
+    <tr>
+      <td>D-STAR, M17</td>
+      <td>Through dsd-neo</td>
+      <td>Clear voice</td>
+      <td>Not yet seen</td>
+    </tr>
+    <tr>
+      <td>Access codes: P25 NAC, DMR color code, NXDN RAN</td>
+      <td>Yes, from dsd-neo</td>
+      <td>Recorded; a program filters on them</td>
+      <td>NAC and color code yes; RAN not yet seen</td>
+    </tr>
+    <tr>
+      <td>Talkgroups and trunked control channels</td>
+      <td>Yes, from dsd-neo</td>
+      <td>Calls followed, and filtered per talkgroup</td>
+      <td>P25 yes; per-talkgroup filtering simulator only</td>
+    </tr>
+    <tr>
+      <td>Other digital signals</td>
+      <td>As “digital buzz”, handed to dsd-neo to try</td>
+      <td>Only if dsd-neo syncs</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Static, noise, steady carriers</td>
+      <td>Yes: three checks</td>
+      <td>Passed over</td>
+      <td>Yes</td>
+    </tr>
+    <tr>
+      <td>Wide signals: digital TV, wideband data</td>
+      <td>Yes: a megahertz or more filled evenly</td>
+      <td>Passed over</td>
+      <td>Yes, UHF TV channels</td>
+    </tr>
+    <tr>
+      <td>Speech, music, other sounds</td>
+      <td>Yes: YAMNet</td>
+      <td>A verdict on what plays</td>
+      <td>Yes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a kind of signal. <em>Detects</em> means the
+scanner recognizes it and records it in Heard; “by band plan” means it
+knows the mode only because the frequency sits in a group that uses it.
+<em>Plays or decodes</em> is what reaches the speaker: audio from one of its
+five demodulators, or voice decoded by dsd-neo. The last column is
+whether I have seen it work on the RSPduo or the RTL-SDR, as opposed to
+on the simulator or only in dsd-neo’s documentation.</p>
+
+<p>It does not detect or decode DCS codes, DTMF, MDC-1200, encrypted voice
+(never attempted), data modes (APRS and packet, FT8 and the other HF
+digital modes, pagers, AIS, ADS-B, ACARS), analog video or SSTV images,
+or FM stereo, RDS and HD Radio. Data modes play as audio where their
+group’s mode allows, and nothing decodes them.</p>
+
+<h2 id="the-pieces-it-is-built-on">The pieces it is built on</h2>
+
+<p>Most of the hard parts were already written by other people and shared.
+SDRScannerPy is mostly the scanning logic, the checks and the page, on top
+of these:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Project</th>
+      <th>What it does here</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://numpy.org/">NumPy</a> and <a href="https://scipy.org/">SciPy</a></td>
+      <td>All of the signal processing: the sweep’s spectrum, channel filtering and decimation, the FM, AM and sideband detectors</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/pothosware/SoapySDR">SoapySDR</a></td>
+      <td>One interface to every radio, with <a href="https://github.com/pothosware/SoapySDRPlay3">SoapySDRPlay3</a> for the RSPduo and <a href="https://github.com/pothosware/SoapyRTLSDR">SoapyRTLSDR</a> for the RTL-SDR</td>
+    </tr>
+    <tr>
+      <td><a href="https://osmocom.org/projects/rtl-sdr/wiki">rtl-sdr (librtlsdr)</a></td>
+      <td>The RTL-SDR’s driver</td>
+    </tr>
+    <tr>
+      <td>SDRplay API</td>
+      <td>The RSPduo’s driver service, from SDRplay (free to use, not open source)</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/arancormonk/dsd-neo">dsd-neo</a></td>
+      <td>Digital voice decoding and trunk following</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/tensorflow/models/tree/master/research/audioset/yamnet">YAMNet</a> on <a href="https://ai.google.dev/edge/litert">LiteRT</a></td>
+      <td>Speech and music detection</td>
+    </tr>
+    <tr>
+      <td><a href="https://docs.aiohttp.org/">aiohttp</a></td>
+      <td>The local web server and WebSocket behind the scanner’s window</td>
+    </tr>
+    <tr>
+      <td><a href="https://pytest.org/">pytest</a></td>
+      <td>The tests</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Thanks to everyone who builds and maintains them.</p>
+
+<p>My own tooling: Claude Code, Anthropic’s AI coding
+assistant, running in VS Code, writing open-source Python, on a Fedora
+Linux laptop. The laptop is over 10 years old. I decided what to build, how to test it, read and questioned what the
+assistant wrote, fixed the mistakes, and ran the tests on the air.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>The laptop every test ran on</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Computer</td>
+      <td>HP Spectre x360 convertible, built 2016, BIOS dated 2017</td>
+    </tr>
+    <tr>
+      <td>Processor</td>
+      <td>Intel Core i7-6500U (2015): 2 cores, 4 threads, 2.5 GHz, up to 3.1 GHz</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>8 GB, 7.6 GB usable, plus compressed swap in memory (zram)</td>
+    </tr>
+    <tr>
+      <td>Graphics</td>
+      <td>Intel HD Graphics 520, built into the processor; no separate GPU</td>
+    </tr>
+    <tr>
+      <td>Storage</td>
+      <td>256 GB SSD</td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>Fedora Linux 45 Workstation, kernel 7.3.3, GNOME on Wayland</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> This is a small computer by current standards. The
+processor is a 2015 dual-core laptop chip, too old for Windows 11 to
+accept, and with no GPU the sound classifier runs on the processor. The
+scanner, its digital voice decoder, the classifier and the browser window
+share two cores and 8 GB, and every result in this article came from that.
+A newer computer has more room, not less.</p>
+
+<h2 id="what-it-took">What it took</h2>
+
+<p>SDRScannerPy’s first commit is dated 2026-12-19, the day of first light
+on the RSPduo.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/first-night.jpg" alt="A laptop on a dark table at 10:47 PM on December 19, showing the first version of the scanner page, then titled RSPduo band scanner: the frequency display at 146.850 MHz on the 2 m amateur group, and the band groups listed on the right." width="100%" /></p>
+
+<p><em>The first evening, 2026-12-19, under its working title.</em></p>
+
+<p>I come to this as an engineer, but not an RF one. I’ve done a lot of systems
+engineering, signal processing, data analysis and what I’d call scientific
+coding: code that calculates things and does science. Writing good software
+is a craft of its own, and one I’m still learning. Amateur radio is my first
+foray into RF, and I’m glad Claude Code exists.</p>
+
+<p>What made four days enough:</p>
+
+<ul>
+  <li><strong>The hard parts are shared.</strong> Every library in the table above is free,
+documented and open to read. The demodulators in SDRScannerPy are a few
+dozen lines each on top of SciPy, because SciPy’s filter functions already
+exist.</li>
+  <li><strong>The entry-level radio is enough.</strong> An RTL-SDR, the most common first
+SDR, runs every feature here except HF, which it does not tune.</li>
+  <li><strong>The ideas are teachable.</strong> An FM detector is the angle between one sample
+and the next. A tone detector is a single frequency of a Fourier transform.
+A noise squelch is a measurement of hiss in a band above the voice. Each is
+explained step by step in the longer article.</li>
+  <li><strong>Free material teaches the rest.</strong> <a href="https://pysdr.org/">PySDR</a>, Marc
+Lichtman’s free online textbook, teaches SDR and DSP in Python from the
+beginning. Steven W. Smith’s <a href="https://www.dspguide.com/">The Scientist and Engineer’s Guide to Digital
+Signal Processing</a> is free to read online. The
+<a href="https://docs.scipy.org/doc/scipy/reference/signal.html">SciPy signal documentation</a>
+has worked examples for every filter used here.</li>
+  <li><strong>An AI coding assistant does the typing.</strong> Claude Code in VS Code, on
+Fedora, wrote the Python. I described what I wanted,
+read and questioned what it wrote, and tested it on the air. The loop of
+design a change, run it, measure, listen and adjust ran several times a
+day.</li>
+</ul>
+
+<p>Anyone with an SDR, a Linux computer and the interest can take the same
+path, and the repository is there to read, run and change.</p>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-discovery-scanner-2026-12/rtlsdr-mason-jar.jpg" alt="An RTL-SDR dongle standing upright in an empty glass mason jar, its antenna on top and its USB cable coiled down inside the jar, on a wooden table." width="45%" /></p>
+
+<p style="text-align: center"><em>The whole receiver for the RTL-SDR runs: a USB dongle, a whip, and a
+mason jar to hold it upright.</em></p>
+
+<h2 id="downloading-and-running-it">Downloading and running it</h2>
+
+<p>It runs on 64-bit Linux, x86_64 or ARM, and was developed on Fedora 45
+and tested on Ubuntu 24.04 and Linux Mint 22. It needs a radio, an
+antenna, and Google Chrome or Chromium for its window (without either it
+opens in the default browser). The program itself is one file, an
+AppImage on the repository’s
+<a href="https://github.com/hatandspecs/SDRScannerPy/releases/latest">Releases page</a>:
+Python, the scanner and the speech and music model. The digital voice
+decoder, <a href="https://github.com/arancormonk/dsd-neo">dsd-neo</a>, is its own
+project and comes from its own release: step 4 downloads it. The
+AppImage carries no radio drivers either; it uses the ones installed on
+the computer, so the radio’s driver comes first. The
+<a href="https://github.com/hatandspecs/SDRScannerPy#install">README</a> has every
+distribution’s packages; the short version for Fedora follows.</p>
+
+<p><strong>1. Install the radio’s driver.</strong> For an RTL-SDR, two Fedora packages
+(the library and its SoapySDR module), then keep the TV-tuner driver off
+the dongle:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>dnf <span class="nb">install</span> <span class="nt">-y</span> rtl-sdr soapy-rtlsdr
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">echo</span> <span class="s1">'blacklist dvb_usb_rtl28xxu'</span> | <span class="nb">sudo tee</span> /etc/modprobe.d/blacklist-rtlsdr.conf
+</code></pre></div></div>
+
+<p>On Ubuntu and Mint the packages are <code class="language-plaintext highlighter-rouge">rtl-sdr</code> and
+<code class="language-plaintext highlighter-rouge">soapysdr-module-rtlsdr</code>. For the RSPduo, my
+<a href="https://github.com/hatandspecs/sdrplay-rspduo-fedora">sdrplay-rspduo-fedora</a>
+repository installs SDRplay’s API and builds its SoapySDR module; its
+quick start, steps 1 to 4, ends with <code class="language-plaintext highlighter-rouge">PASS  system SoapySDR finds the
+RSPduo</code>.</p>
+
+<p><strong>2. Download SDRScannerPy</strong> into <code class="language-plaintext highlighter-rouge">~/Applications</code>:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">mkdir</span> <span class="nt">-p</span> ~/Applications <span class="o">&amp;&amp;</span> curl <span class="nt">-fL</span> <span class="nt">-o</span> ~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage https://github.com/hatandspecs/SDRScannerPy/releases/latest/download/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage
+</code></pre></div></div>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">chmod</span> +x ~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage
+</code></pre></div></div>
+
+<p><strong>3. Check the drivers.</strong> This lists each radio driver the AppImage found,
+and why any did not load; it ends with the kinds of radio it can open:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage <span class="nt">--check</span>
+</code></pre></div></div>
+
+<p><strong>4. Add it to the programs menu,</strong> with an <code class="language-plaintext highlighter-rouge">sdrscannerpy</code> command in
+<code class="language-plaintext highlighter-rouge">~/.local/bin</code>. This step also downloads dsd-neo from its project’s
+release and checks it against a pinned checksum; without a network
+connection the scanner still runs, with digital decoding off:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>~/Applications/SDRScannerPy-<span class="si">$(</span><span class="nb">uname</span> <span class="nt">-m</span><span class="si">)</span>.AppImage <span class="nt">--install-desktop</span>
+</code></pre></div></div>
+
+<p><strong>5. Start it</strong>, from the programs menu or with <code class="language-plaintext highlighter-rouge">sdrscannerpy</code>. Choose the
+radio at the top of the window, check the groups to scan on <em>Bands to
+scan</em>, and press <strong>▶ Play</strong>. Closing the window turns the radio off. To try
+it without a radio:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sdrscannerpy <span class="nt">--source</span> sim
+</code></pre></div></div>
+
+<p>The <strong>Info</strong> tab in the window explains every control, and Ctrl-click on a
+control opens its entry there. To work on the code, the README’s second
+method installs it from a git clone with a conda environment, with the
+tests and tools. On Arch, whose SoapySDR is a newer version the AppImage
+cannot load, that is the way to install it.</p>
+
+<h2 id="where-it-stands">Where it stands</h2>
+
+<p>It is an experiment and a personal project, tested on my two radios and
+my antennas. The parts tested on the air are the sweep, narrow FM, AM
+and wideband FM listening, the noise squelch, P25 detection, tone
+reading, the static and speech checks (scored by ear on recordings),
+digital protocol identification, P25 and DMR access codes, DMR and P25
+clear voice, P25 trunk following, the trunked control channel check,
+found channels from the activity map, Strongest first, the wide-signal
+check on UHF TV channels, and priority channels with a program’s tone
+matching. Sideband, the HF groups, and a program’s matching on access
+codes and talkgroups have run only on the simulator.
+Other RTL-SDR models and six more radio families (other SDRplay RSPs,
+Airspy, HackRF, LimeSDR, ADALM-Pluto and bladeRF) are built in from their
+specifications and not yet tested. The <a href="/hamradio/articles/sdrscannerpy-design-2026-12/">longer article</a>
+covers the design, the signal processing explained step by step, the
+measurements behind each check, how it was tested, and what is not done
+yet.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

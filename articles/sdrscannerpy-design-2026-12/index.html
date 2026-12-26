@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>SDRScannerPy: Design, Signal Processing, and How I Tested It | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="SDRScannerPy: Design, Signal Processing, and How I Tested It" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="SDRScannerPy is a receive-only discovery scanner in about 8,000 lines of Python and one web page. It sweeps the band groups I check with an SDR, finds signals against the noise floor, runs each stop through up to twelve checks before playing it, watches a list of priority channels while it scans, and logs everything. On my RSPduo it ran 10 hours 9 minutes unattended (4,668 stops, no radio errors). It recorded 89 decoded digital calls, 61 judged by ear to be voice, and followed P25 calls from a control channel to their voice channels. The checks I scored by ear held up. The static check was right on 19 of 19 rejected stops, and every stop scored as speech, 15 of 15, was voice. The code is at hatandspecs/SDRScannerPy, GPL-3.0. A shorter article covers what it is and how to install it." />
+<meta property="og:description" content="SDRScannerPy is a receive-only discovery scanner in about 8,000 lines of Python and one web page. It sweeps the band groups I check with an SDR, finds signals against the noise floor, runs each stop through up to twelve checks before playing it, watches a list of priority channels while it scans, and logs everything. On my RSPduo it ran 10 hours 9 minutes unattended (4,668 stops, no radio errors). It recorded 89 decoded digital calls, 61 judged by ear to be voice, and followed P25 calls from a control channel to their voice channels. The checks I scored by ear held up. The static check was right on 19 of 19 rejected stops, and every stop scored as speech, 15 of 15, was voice. The code is at hatandspecs/SDRScannerPy, GPL-3.0. A shorter article covers what it is and how to install it." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-design-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-design-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-22T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="SDRScannerPy: Design, Signal Processing, and How I Tested It" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-22T00:00:00+00:00","datePublished":"2026-12-22T00:00:00+00:00","description":"SDRScannerPy is a receive-only discovery scanner in about 8,000 lines of Python and one web page. It sweeps the band groups I check with an SDR, finds signals against the noise floor, runs each stop through up to twelve checks before playing it, watches a list of priority channels while it scans, and logs everything. On my RSPduo it ran 10 hours 9 minutes unattended (4,668 stops, no radio errors). It recorded 89 decoded digital calls, 61 judged by ear to be voice, and followed P25 calls from a control channel to their voice channels. The checks I scored by ear held up. The static check was right on 19 of 19 rejected stops, and every stop scored as speech, 15 of 15, was voice. The code is at hatandspecs/SDRScannerPy, GPL-3.0. A shorter article covers what it is and how to install it.","headline":"SDRScannerPy: Design, Signal Processing, and How I Tested It","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-design-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/sdrscannerpy-design-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>SDRScannerPy: Design, Signal Processing, and How I Tested It</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 22, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide:</strong> <a href="/hamradio/guides/sdrscannerpy-install/">SDRScannerPy on Linux, with an RTL-SDR or an SDRplay Radio</a>.
+</div>
+    <p>SDRScannerPy is a receive-only discovery scanner in about 8,000 lines of
+Python and one web page. It sweeps the band groups I check with an SDR,
+finds signals against the noise floor, runs each stop through up to
+twelve checks before playing it, watches a list of priority channels
+while it scans, and logs everything. On my RSPduo it ran
+10 hours 9 minutes unattended (4,668 stops, no radio errors). It recorded
+89 decoded digital calls, 61 judged by ear to be voice, and followed P25
+calls from a control channel to their voice channels. The checks I
+scored by ear held up. The static check was right on 19 of 19 rejected
+stops, and every stop scored as speech, 15 of 15, was voice. The code is at
+<a href="https://github.com/hatandspecs/SDRScannerPy">hatandspecs/SDRScannerPy</a>,
+GPL-3.0. A
+<a href="/hamradio/articles/sdrscannerpy-discovery-scanner-2026-12/">shorter article</a>
+covers what it is and how to install it.</p>
+
+<p>This is a design document for version 0.2.0, as it stands on 2026-12-24:
+what it is for, how it is put together, the measurements each threshold
+rests on, how it was tested, and what is not done. It is also written to
+teach. Every signal processing step is explained in plain terms where it
+first appears, with the free material I learned it from at the end, because
+none of this is secret: it is a handful of well-documented ideas that
+anyone interested can learn and put together. The first version took four
+days, from its first commit on 2026-12-19 to the end of the 10-hour run on
+2026-12-22; priority channels, Strongest first and the wide-signal check
+followed over the next two. The screenshots of the whole window, the signal chain, Heard
+and the program are from the simulator, with made-up amateur-band stops,
+tones, access codes and talkgroups. The skip list, the activity strip and
+the recording reviews are from my own station, with the frequencies,
+tones and identifiers of non-amateur channels blacked out.</p>
+
+<h2 id="what-it-is-for">What it is for</h2>
+
+<p>The scanner finds activity by observation, not from a frequency list.
+It surveys the ranges I check, decides which signals deserve receiver
+time, plays or decodes those, and writes down what it found. I then
+review the record, keep or skip what it found, and carry those decisions
+into the next session. Four stages:</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  S["Survey&lt;br/&gt;sweep the checked groups,&lt;br/&gt;fill the activity map"] --&gt; E["Evaluate&lt;br/&gt;the signal chain&lt;br/&gt;decides what is worth time"]
+  E --&gt; I["Investigate&lt;br/&gt;play, decode, follow,&lt;br/&gt;record"]
+  I --&gt; R["Remember&lt;br/&gt;Heard, skip list,&lt;br/&gt;program"]
+  R -- "the next session" --&gt; S
+</code></pre>
+
+<p>The design rules that decide what gets built, from the repository’s
+<a href="https://github.com/hatandspecs/SDRScannerPy/blob/main/docs/design-principles.md">design principles</a>:</p>
+
+<ul>
+  <li><strong>Observation over a database.</strong> No regional frequency database is
+needed, so it works in an unfamiliar place and finds what no list has.</li>
+  <li><strong>Receiver time is the scarce resource.</strong> One channel plays at a time,
+so every check exists to stop the scanner spending time on something
+not worth hearing.</li>
+  <li><strong>A verdict keeps its evidence.</strong> Each check writes its measurements
+into the stop’s Heard entry, not only its decision, so a threshold can
+be checked later against what was there.</li>
+  <li><strong>Three records, kept apart.</strong> Heard is what happened. The skip list is
+where I decided not to spend time. A program is what I want to do next.
+Editing one never silently changes another.</li>
+  <li><strong>Receive only, clear signals only.</strong> It never transmits, and it does
+not attempt encrypted or scrambled traffic.</li>
+</ul>
+
+<h2 id="how-it-is-put-together">How it is put together</h2>
+
+<p>One Python process owns the radio. A reader thread drains the driver
+into a queue; the scanner loop sweeps or listens; an aiohttp server sends
+status and audio to the page over a WebSocket; the page plays the audio
+with the browser’s Web Audio API. dsd-neo runs as a separate process when
+a channel is digital, and YAMNet runs on its own thread when a sound check
+is on.</p>
+
+<pre><code class="language-mermaid">flowchart LR
+  ANT["Antenna"] --&gt; RAD["RSPduo or RTL-SDR"]
+  RAD -- "USB, complex samples" --&gt; SOAPY["SoapySDR&lt;br/&gt;+ driver module"]
+  subgraph PY["scanner_server.py, one process"]
+    SOAPY --&gt; RT["reader thread&lt;br/&gt;queue capped at 0.5 s"]
+    RT --&gt; LOOP["scanner loop&lt;br/&gt;sweep or listen"]
+    LOOP --&gt; DSP["NumPy and SciPy&lt;br/&gt;spectrum, channelizer,&lt;br/&gt;demodulators"]
+    LOOP --&gt; CHK["signal chain&lt;br/&gt;quality.py, tones.py,&lt;br/&gt;audiofeat.py"]
+    LOOP --&gt; ACT["activity map&lt;br/&gt;activity.py"]
+    CHK --&gt; CLS["YAMNet on LiteRT&lt;br/&gt;classifier thread"]
+    LOOP --&gt; WEB["aiohttp&lt;br/&gt;HTTP and WebSocket"]
+  end
+  LOOP -- "audio and retune requests" --&gt; DSD["dsd-neo&lt;br/&gt;separate process"]
+  WEB -- "status, audio frames" --&gt; PAGE["scanner.html&lt;br/&gt;in a Chrome app window"]
+  PAGE -- "commands" --&gt; WEB
+  LOOP --&gt; FILES["data folder&lt;br/&gt;Heard, skip list,&lt;br/&gt;program, recordings"]
+</code></pre>
+
+<p><strong>Reading the diagram.</strong> Boxes inside the frame run in the one Python
+process; dsd-neo and the browser page are separate processes. Arrows show
+which way data moves: samples come in from the left, audio and status go
+out to the page, and the page’s button presses come back as commands.</p>
+
+<p>The modules are plain files, each with one job:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>File</th>
+      <th>Job</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">scanner.py</code></td>
+      <td>The sweep, the lock on a channel, the signal chain’s order and actions, Heard and the skip list</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">demod.py</code></td>
+      <td><code class="language-plaintext highlighter-rouge">Channelizer</code> (cuts one channel out of the wide stream) and <code class="language-plaintext highlighter-rouge">ChannelDemod</code> (NFM, AM, WFM, LSB, USB)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">quality.py</code></td>
+      <td>Noise squelch and P25 detection on the FM discriminator</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">tones.py</code></td>
+      <td>CTCSS tone detection, for the readout, Heard and programs</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">audiofeat.py</code></td>
+      <td>The static and digital-buzz checks: spectral flatness and level spread</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">classify.py</code></td>
+      <td>YAMNet speech, music and other-sound detection, and the recorder</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">activity.py</code></td>
+      <td>The activity map of everything the sweep has seen</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">trunk.py</code></td>
+      <td>Running dsd-neo and following a trunked system’s calls</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">program.py</code></td>
+      <td>Scanner programs: validation, loading, saving, picks built from Heard, matching picks and skips, the filters handed to dsd-neo</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">devices.py</code></td>
+      <td>One profile per kind of radio: sample rate, usable width, center-spike mask, settle time</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">drivers.py</code></td>
+      <td>Which radio driver modules loaded, and why one did not</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">scanner_server.py</code>, <code class="language-plaintext highlighter-rouge">launcher.py</code></td>
+      <td>The web server, and the desktop window that stops the server when it closes</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">scanner.html</code></td>
+      <td>The page: controls, tabs, audio playback</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one file in <code class="language-plaintext highlighter-rouge">sdrscannerpy/</code>. The
+signal processing lives in the first six; the rest is plumbing, records
+and the page.</p>
+
+<h3 id="how-it-is-packaged">How it is packaged</h3>
+
+<p>Releases are one AppImage per architecture, x86_64 and ARM, built and
+self-tested by GitHub Actions on each version tag. Each carries Python,
+NumPy, SciPy, aiohttp, LiteRT, SoapySDR’s core library, the scanner and
+the YAMNet model, with every package’s license files. It carries no
+radio drivers and no dsd-neo.
+At start it points SoapySDR at the computer’s own module folders, the
+ones the distribution’s packages and source builds install into, so a
+radio whose driver is installed and that is plugged in appears in the
+Radio list. That keeps drivers, and SDRplay’s closed API in particular,
+with the radio’s own installation, and lets one file serve every radio
+with a SoapySDR module. The cost is a version match: SoapySDR 0.8 modules
+load and 0.9 modules do not, which rules out Arch for the AppImage.</p>
+
+<p>dsd-neo is its own project, so SDRScannerPy installs it from that
+project’s releases rather than shipping a copy. Installing
+the AppImage downloads the pinned dsd-neo release from dsd-neo’s own
+releases page, checks its SHA-256 and unpacks it into the user’s data
+folder, since one AppImage cannot mount another without FUSE. Without a
+network connection, or with a mismatched checksum, nothing is installed
+and the scanner runs with digital decoding off. <code class="language-plaintext highlighter-rouge">--check</code> reports each module found and why any failed to load, and
+the page says <em>No radio driver found</em> when none did. A git clone with a
+conda environment remains the way to work on the code.</p>
+
+<h2 id="sweeping-how-the-radios-bandwidth-is-used">Sweeping: how the radio’s bandwidth is used</h2>
+
+<p>The tuner sits at a center frequency and the radio delivers everything
+around it as samples. Each sample is a complex number, an “I” and a “Q”
+value, which together record both the strength and the phase of the
+signal at that instant; with them a program can tell a signal above the
+center frequency from one below it. Sampling at 8 million complex samples a
+second captures 8 MHz of spectrum. The scanner uses the flat middle of that
+and ignores the radio’s own spike at the exact center:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>RSPduo</th>
+      <th>RTL-SDR Blog V4</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Sample rate</td>
+      <td>8 MS/s</td>
+      <td>2 MS/s</td>
+    </tr>
+    <tr>
+      <td>Usable width per look</td>
+      <td>7 MHz (3.5 either side)</td>
+      <td>1.6 MHz (0.8 either side)</td>
+    </tr>
+    <tr>
+      <td>Center spike ignored</td>
+      <td>150 kHz either side</td>
+      <td>50 kHz either side</td>
+    </tr>
+    <tr>
+      <td>Shift on alternate sweeps</td>
+      <td>400 kHz</td>
+      <td>150 kHz</td>
+    </tr>
+    <tr>
+      <td>Settle time discarded after a retune</td>
+      <td>10 ms</td>
+      <td>50 ms</td>
+    </tr>
+    <tr>
+      <td>Samples read per look</td>
+      <td>8 ms</td>
+      <td>8 ms</td>
+    </tr>
+    <tr>
+      <td>Spectrum bin width</td>
+      <td>977 Hz</td>
+      <td>977 Hz</td>
+    </tr>
+    <tr>
+      <td>Sweep of the default VHF and UHF groups, this session</td>
+      <td>0.36 to 0.44 s</td>
+      <td>0.81 s</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each column is one radio’s profile in
+<code class="language-plaintext highlighter-rouge">devices.py</code>; the RTL-SDR’s numbers were measured on my Blog V4 with
+<code class="language-plaintext highlighter-rouge">tools/radio_probe.py</code>. The usable width sets how many tuner positions a
+sweep needs, so the narrower RTL-SDR takes about twice as long over the
+same groups. The bin width is kept the same on every radio (the FFT length
+scales with the rate), so a squelch setting in dB means the same thing on
+both. The sweep times are from the status messages of the live runs on
+2026-12-22.</p>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-design-2026-12/rtlsdr-mason-jar.jpg" alt="The RTL-SDR Blog V4 standing upright in an empty glass mason jar, its antenna on top and its USB cable coiled down inside the jar." width="40%" /></p>
+
+<p>At each position the scanner turns its 8 ms of samples into a spectrum: how
+much power sits at each frequency, in steps (bins) 977 Hz wide, the way a
+graphic equalizer shows bass and treble. The tool is the Fourier transform,
+and Welch’s method averages several of them over short segments to steady
+the result. It computes the spectrum with
+<code class="language-plaintext highlighter-rouge">scipy.signal.welch</code> (Hann-windowed segments of 8192 points on the RSPduo,
+no overlap), takes the median bin as the noise floor, and measures every
+band-plan channel in the window against it. A 7 MHz window holds 1,400
+channels at 5 kHz spacing, all measured from one 8 ms read. Alternate
+sweeps shift each position so the channels under the center spike on one
+sweep are measured on the next.</p>
+
+<p>Three details took the RSPduo’s 18-position sweep from 1.34 s to about
+0.8 s: retuning to the next position before analyzing the current one,
+so the analysis overlaps the settling; reading 16,384 samples at a time
+rather than 65,536, so a retune throws away less; and discarding only
+10 ms after a retune, since the radio measured settled within 5 ms every
+time. <code class="language-plaintext highlighter-rouge">setFrequency</code> itself blocks for a median of 17 ms in the driver,
+which is the largest cost left.</p>
+
+<p><strong>Spill.</strong> A strong station lights the channels beside it. A hit counts
+only where the signal peaks (the strongest channel within 10 kHz) and only
+if no channel within 30 kHz is 20 dB or more stronger. Every group’s
+channels in view are measured for this, checked or not, which is what
+stops a strong NOAA weather station from stopping the scan on a VHF
+high-band channel 12.5 kHz away.</p>
+
+<p><strong>Which hit a look stops on.</strong> By default the scanner stops on the next
+hit in the scan direction past a cursor at its last frequency. With
+<em>Strongest first</em> it stops on the strongest hit in the look, then visits
+the weaker ones it went past before the cursor moves on, so a strong
+channel cannot keep the scan in one window. In 3 h 14 min on 2026-12-23
+(1,496 stops), the longest stretch with every stop inside one 7 MHz
+window was 3.5 minutes.</p>
+
+<p><strong>Wide signals.</strong> A digital TV channel fills most of its 6 MHz evenly, and every
+narrow FM channel inside it reads above the squelch. Before this check,
+the scanner crawled through UHF TV channels one 12.5 kHz channel at a
+time at about 15 dB, each stop released by the noise squelch half a
+second later. The check cuts each look into 50 kHz blocks and takes the
+median power of each, so a narrow carrier at a block edge cannot fake a
+wide signal:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>wide signal:  a run of 50 kHz blocks at least 1 MHz long
+              every block's median power &gt;= 6 dB above the noise floor
+passed over:  channels inside it, or within 12.5 kHz of its edges
+remembered:   120 s of radio time, joined across the center spike
+</code></pre></div></div>
+
+<p>With UHF TV channels checked on 2026-12-24, it passed over them twice
+and Heard held no stop on a TV carrier. That is two observations, enough
+to show the check working on the air, not a rate.</p>
+
+<pre><code class="language-mermaid">stateDiagram-v2
+  [*] --&gt; Sweeping
+  Sweeping --&gt; Sweeping: no channel above squelch,&lt;br/&gt;next position
+  Sweeping --&gt; Checking: a channel above squelch&lt;br/&gt;past the cursor
+  Checking --&gt; Playing: every check passes
+  Checking --&gt; Sweeping: a check fires:&lt;br/&gt;pass over, skip, or list
+  Checking --&gt; Digital: a check hands it&lt;br/&gt;to dsd-neo
+  Playing --&gt; Sweeping: hold rule ends the stop
+  Playing --&gt; Checking: a priority pick is active:&lt;br/&gt;take over at the next pause
+  Digital --&gt; Sweeping: no sync, or&lt;br/&gt;the call ends
+  Digital --&gt; Digital: trunked call:&lt;br/&gt;retune to its voice channel
+</code></pre>
+
+<p><strong>Reading the diagram.</strong> Each box is a state of the scanner loop; each
+arrow is what moves it on. A stop’s audio is held back in <em>Checking</em> and
+plays in full once the checks pass, so nothing a check rejects reaches the
+speaker.</p>
+
+<h3 id="the-activity-map-and-off-grid-signals">The activity map and off-grid signals</h3>
+
+<p>Each look covers far more than the channels being checked, so the whole
+usable window also goes into an activity map: 2.5 kHz cells across 0 to
+1,400 MHz, each keeping how many looks covered it, how many found it busy,
+its strongest level, and when it was last busy. The map is saved between
+runs. Every 30 s the scanner reads it for runs of busy cells that are:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>hot spot:   busy on &gt;= 3 looks
+            and busy on &lt;= 90% of its looks      (steady carriers and spurs are busy on nearly all)
+found:      a hot spot more than 3 kHz from every band-plan channel
+            above 30 MHz
+            keep at most 40, the busiest first
+            keep a found frequency's position if a new reading is within 3 kHz
+</code></pre></div></div>
+
+<p>A found channel is then measured and stopped on like the plan’s own, and
+Heard names its group <em>Found by the activity map</em>. This costs no extra
+radio time, because the coarse view is the window every look already covers, and
+the fine one is the lock on a single channel. The window’s activity is
+drawn as a strip under the frequency display:</p>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-design-2026-12/strip.png" alt="The Now panel: the frequency display, and under it the activity strip for the tuner's window with the frequency now as a white line and the darkened center, then the group, level and transport buttons." width="60%" /></p>
+
+<p><strong>Reading the strip.</strong> It spans the tuner’s usable window, labeled
+underneath. Bar height and brightness are the share of looks a 2.5 kHz
+slice was busy, from 0 (no bar) to every look (full height). Blue means
+busy in the last minute and gray earlier. The white line is the frequency
+now, yellow ticks are found channels, red ticks are the skip list, and the
+dark band is the radio’s center spike. In the screenshot the scanner is
+holding on a 70 cm channel, and the pointer over the strip reads one
+slice busy on every look.</p>
+
+<h2 id="listening-cutting-one-channel-out">Listening: cutting one channel out</h2>
+
+<p>The radio stays at its full rate while the scanner listens; the channel is
+cut out in software. Keeping the rate fixed is deliberate: changing it on
+every stop made the SDRplay API service stop responding.</p>
+
+<p>Two operations do the work. <strong>Mixing</strong> multiplies the samples by a
+complex tone, which slides the whole spectrum so the wanted channel sits
+near zero frequency. <strong>Decimating</strong> low-pass filters away everything else
+and then keeps every eighth sample (or fourth), which is safe once nothing
+above the new, lower rate is left. A low-pass filter here is an FIR filter:
+each output sample is a weighted sum of recent input samples, with the
+weights (taps) designed by <code class="language-plaintext highlighter-rouge">firwin</code> so frequencies outside the channel
+cancel.</p>
+
+<p><code class="language-plaintext highlighter-rouge">demod.Channelizer</code> mixes the channel near zero and decimates with
+<code class="language-plaintext highlighter-rouge">scipy.signal.upfirdn</code> in two stages (/8 then /4 on the RSPduo), each a
+<code class="language-plaintext highlighter-rouge">firwin</code> low-pass with its filter state carried between blocks, to
+250 kS/s (1 MS/s for broadcast FM). <code class="language-plaintext highlighter-rouge">demod.ChannelDemod</code> then demodulates
+to 25 kHz audio:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Detector (NumPy)</th>
+      <th>After detection (<code class="language-plaintext highlighter-rouge">scipy.signal</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>NFM</td>
+      <td>Phase change per sample, <code class="language-plaintext highlighter-rouge">angle(x[n] · conj(x[n−1]))</code></td>
+      <td>300 to 3000 Hz Butterworth band-pass, which also removes the CTCSS tone</td>
+    </tr>
+    <tr>
+      <td>AM</td>
+      <td>Envelope, divided by its running mean, minus 1</td>
+      <td>The same band-pass</td>
+    </tr>
+    <tr>
+      <td>LSB, USB</td>
+      <td>129-tap complex FIR passing one sideband, at least 61 dB rejection of the other</td>
+      <td>Slow AGC, then the band-pass</td>
+    </tr>
+    <tr>
+      <td>WFM</td>
+      <td>Phase change at 250 kS/s</td>
+      <td>75 µs de-emphasis, 11 kHz low-pass, decimate to 25 kHz mono</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> One row per mode. The detector turns the complex
+channel samples into audio. FM carries the voice as changes in frequency,
+and frequency is how fast the phase turns, so the FM detector (the
+discriminator) is the angle between each sample and the one before it. AM
+carries the voice as changes in strength, so its detector is the size of
+each sample. the second column shapes that audio. Every
+filter keeps its state between blocks, so the audio does not depend on
+where the stream is cut. No SDR framework is involved; this is all in
+<code class="language-plaintext highlighter-rouge">demod.py</code>.</p>
+
+<h2 id="the-signal-chain">The signal chain</h2>
+
+<p>Power above the noise floor cannot tell voice from static, a signal too
+weak to hear, or a digital channel. On 2026-12-19 most of my bad stops
+passed a 10 dB squelch, and P25 control channels read up to 30 dB. So
+each stop meets twelve checks, grouped by the question each answers, from
+the most certain (a frequency, a modulation signature) to the most a
+matter of opinion (a classifier’s), and the first that fires decides:</p>
+
+<pre><code class="language-mermaid">flowchart TD
+  STOP["Stop: a channel above squelch"] --&gt; SK{"Should it stop here at all?&lt;br/&gt;skip list, wide signal"}
+  SK -- listed --&gt; PASS["not stopped"]
+  SK -- no --&gt; DIG{"Is it digital?&lt;br/&gt;P25 check, noise squelch: first 0.5 s&lt;br/&gt;non-P25 digital: 2 s"}
+  DIG -- fires --&gt; A1["its action"]
+  A1 -. "Try the decoder" .-&gt; DEC["Decoder: dsd-neo"]
+  DEC --&gt; TR{"Trunked control&lt;br/&gt;channel?"}
+  TR -- yes --&gt; A2["its action, or&lt;br/&gt;follow its calls"]
+  DIG -- no --&gt; ST{"Real signal or junk?&lt;br/&gt;static: 2 s"}
+  ST -- fires --&gt; A3["its action"]
+  ST -- no --&gt; PLAY["plays"]
+  PLAY --&gt; CAR{"steady carrier:&lt;br/&gt;10 s, no audio"}
+  PLAY --&gt; SND{"What does it sound like?&lt;br/&gt;speech, music, other sound&lt;br/&gt;about 1 s, once admitted"}
+  CAR -- fires --&gt; A4["its action"]
+  SND -- fires --&gt; A5["its action"]
+</code></pre>
+
+<p><strong>Reading the diagram.</strong> Diamonds are checks, labeled with the question
+their group answers on the page and when each runs. Down the left is the
+path of a stop that passes everything. “Its action” is whatever that
+check is set to on the page: <em>Play and classify</em> (keep playing and write
+the verdict in Heard), <em>Pass over</em> (leave the frequency for the check’s
+own time), <em>Temporary skip</em> (leave it for the slider’s time), <em>Add to
+skip list</em>, or, for the three digital checks, <em>Try the decoder</em> (the
+dotted arrow). The trunking check runs inside the decoder, once dsd-neo
+reports that a stop is a trunked system’s control channel; there <em>Play
+and classify</em> becomes <em>Follow its calls</em>. The noise squelch sits with the
+digital checks because, besides dropping hiss, it is the main way DMR and
+NXDN reach the decoder: neither quiets an FM receiver, so both read as
+noise to it. The checks are exclude filters: everything none of them
+drops plays. Choosing what to listen to is a program’s job, described
+under Scanner programs below.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-design-2026-12/skiplist.png" alt="The Skip list tab. At the top, three temporary skips in the UHF land mobile group, each with why it was skipped (timed hold over, digital stop over with no voice decoded, neither speech nor music), marked automatic, with the seconds left and an End now button. Below, the permanent list grouped by band, with the built-in entries: RSPduo clock harmonics at 48, 120, 144 and 168 MHz, a steady carrier at 144.385 MHz heard at this station, and APRS on 144.390 MHz. The frequencies of the temporary skips are blacked out." width="100%" /></p>
+
+<p><em>The Skip list tab. Temporary skips sit on top with a countdown; the
+permanent list below starts with the built-in entries, among them the
+RSPduo’s own clock harmonics.</em></p>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-design-2026-12/signal_chain.png" alt="The signal chain panel in four groups. Should it stop here at all: Skip list. Is it digital: Decoder, P25 check, Noise squelch, Non-P25 digital, and Trunked control channel indented under it. Is it a real signal, or junk: Static, Steady carrier. What does it sound like: Speech, Music, Other sound. Each row has an on/off button, an action menu, and when it runs and how long Pass over leaves the frequency." width="45%" /></p>
+
+<p style="text-align: center"><em>The signal chain panel, with its four questions.</em></p>
+
+<h3 id="noise-squelch-and-p25">Noise squelch and P25</h3>
+
+<p>Both look at the FM discriminator output of the held channel at 25 kHz over
+the last half second, and the audio is held back until they decide.</p>
+
+<ul>
+  <li><strong>Noise squelch.</strong> With no signal, an FM discriminator outputs loud hiss,
+because the phase of pure noise jumps at random. A carrier holds the phase
+steady and pushes that hiss down, which FM listeners know as the receiver
+going quiet between words. This is called FM quieting. A carrier quiets the discriminator: the noise between
+5 and 10 kHz falls as the signal rises, talking or not. With no signal it
+sits at 67.6 dB, set by the channel filter. A channel is noise unless that
+band is under 58 dB. Measuring the absolute level rather than a ratio to
+the voice band keeps pauses in a conversation open.</li>
+  <li><strong>P25.</strong> Phase 1 is four-level FSK (frequency-shift keying): the
+transmitter jumps between four set frequencies, 4,800 times a second,
+each jump carrying two bits. Through a discriminator that becomes a signal
+stepping between four levels. Its spectrum is a flat band ending sharply
+at 2.4 kHz, its level is steady, and its kurtosis is low. Kurtosis
+measures how peaky a signal’s distribution of values is; four equally
+likely levels have almost no peaks, unlike voice. All of those must hold.</li>
+</ul>
+
+<p>Measured on the RSPduo on 2026-12-19, from 111 scanner stops and 3 s on each
+of 32 frequencies I had skipped by hand:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Recording</th>
+      <th>Noise from 5 to 10 kHz (dB)</th>
+      <th>P25 rule fired</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pure noise</td>
+      <td>67.1 to 68.3</td>
+      <td>never</td>
+    </tr>
+    <tr>
+      <td>Weak or noise-like stops</td>
+      <td>58 to 63</td>
+      <td>never</td>
+    </tr>
+    <tr>
+      <td>FM voice, pauses included</td>
+      <td>33 to 43</td>
+      <td>never</td>
+    </tr>
+    <tr>
+      <td>P25 control channels (7)</td>
+      <td>35 and 52 (the two measured)</td>
+      <td>91 to 100% of half-second windows</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> The middle column is the discriminator’s noise
+power between 5 and 10 kHz, in dB relative to an arbitrary fixed level
+(only differences mean anything). Lower means more FM quieting, so a
+stronger, cleaner signal. The threshold is 58 dB. The voice stops sit 15 to
+25 dB under it, and pure noise 9 to 10 dB over it, so there is margin on
+both sides. The P25 column is the share of half-second windows in which
+every P25 rule held. The two measured P25 channels read 35 and 52 dB, under
+the noise threshold, which is why P25 needs its own check.</p>
+
+<p>Digital signals that are not P25 never quiet the discriminator, so they
+fail the noise squelch. That is why the noise squelch offers <em>Try the
+decoder</em>. A stop it rejects at 20 dB or more above the floor goes to dsd-neo
+for 3 s, and is released as noise only if no sync turns up. In the 10-hour
+run that hand-off carried 63 of the 89 recorded calls.</p>
+
+<p>The P25 check also fires on DMR. In the live runs of 2026-12-22, dsd-neo
+decoded 20 of 24 P25-flagged frequencies as DMR: both are four-level FSK at
+4,800 symbols/s. That is harmless when decoding, since dsd-neo’s P25 mode
+also takes DMR, and the wording should change to “four-level FSK” until
+dsd-neo names the protocol.</p>
+
+<h3 id="tones-and-access-codes">Tones and access codes</h3>
+
+<p>Many repeaters and business channels key with a subaudible CTCSS tone, one
+of 50 from 67.0 to 254.1 Hz. The discriminator output is filtered to
+300 Hz, decimated to 1 kHz, and each tone measured with the Goertzel
+algorithm over the last second. Goertzel computes a single bin of a Fourier
+transform, so 50 tones cost 50 short sums rather than a full spectrum; a tone 15 dB above the median from 60 to
+260 Hz is reported. Digital systems carry the same kind of identifier as
+an access code: a P25 network access code (NAC, 12 bits, written in hex),
+a DMR color code (0 to 15), an NXDN radio access number (RAN, 0 to 63).</p>
+
+<p>Discovery records these and filters on none of them. A tone filter on
+discovery was an include filter in a chain of exclude filters, so it
+moved into programs, where a pick or a skip can name a tone or a code.</p>
+
+<p>The access code comes from dsd-neo two ways. Its API reports one only
+while a call is in progress. Its log prints one on every frame it syncs,
+calls or not, so the scanner also reads the log from where the stop began.
+Heard shows which source each code came from (<em>api</em>, <em>log</em> or
+<em>api+log</em>). The log’s format belongs to dsd-neo and can change between
+versions, so three failed reads in a row turn log reading off for the
+session and the API’s codes carry on. In a 20-minute run on VHF and UHF
+on 2026-12-23, every stop dsd-neo identified as P25 (22) or DMR (49) got
+a code, nearly all of them from the log. One P25 call reported its NAC
+through the API too, which confirmed the API’s field mapping. No NXDN
+stop synced, so RAN is untested on the air.</p>
+
+<h3 id="static-and-digital-buzz">Static and digital buzz</h3>
+
+<p>Two measures of the audio over its last 2 s, no model needed:
+spectral flatness from 300 Hz to 3 kHz (1 is white noise, 0 a pure tone),
+and level spread, the standard deviation of 100 ms frame levels in dB.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Heard as</th>
+      <th>Flatness</th>
+      <th>Spread</th>
+      <th>Level</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Static</td>
+      <td>0.65 to 0.96</td>
+      <td>under 1.5 dB</td>
+      <td>any</td>
+    </tr>
+    <tr>
+      <td>Digital buzz (NXDN-like)</td>
+      <td>0.37 to 0.61</td>
+      <td>under 1.5 dB</td>
+      <td>loud, about −18 dBFS</td>
+    </tr>
+    <tr>
+      <td>Speech</td>
+      <td>0.15 to 0.78</td>
+      <td>4 to 14 dB</td>
+      <td>any</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Flatness has no units, from 0 (a pure tone) to 1
+(white noise). Spread is in dB: speech comes in bursts, so its frame levels
+vary by 4 dB or more, while static and digital signals hold steady.
+Spread separates speech from the other two, and flatness then separates
+static from digital. The ranges come from recordings I labeled by ear on
+2026-12-21. The static verdict also needs the noise squelch’s reading at
+44 dB or more, so a quiet carrier or a P25 channel is never called static.</p>
+
+<h3 id="speech-music-and-other-sound">Speech, music and other sound</h3>
+
+<p>YAMNet is Google’s AudioSet classifier: 521 sound classes, scored on
+0.975 s of 16 kHz audio. The scanner resamples the held audio, scores it
+every 0.5 s, and names each window speech or music if the stronger of the
+two scores is at least 0.3, otherwise <em>other sound</em>. Each of the three is a
+separate check, so Music and Other sound set to <em>Pass over</em> keep the scanner
+on speech.</p>
+
+<p>YAMNet was trained on full-range audio, not 3 kHz radio channels, so I
+measured it first on FM broadcast (2026-12-20, 13 stations), full band and
+band-limited to 300 to 3000 Hz as narrow FM audio would be:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Station audio</th>
+      <th>Windows over 0.3, full band</th>
+      <th>Band-limited</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Talk, 2 stations</td>
+      <td>speech 100%, music 0%</td>
+      <td>speech 95 to 100%</td>
+    </tr>
+    <tr>
+      <td>Music, 11 stations</td>
+      <td>music 89 to 100% (one at 57%), speech 0%</td>
+      <td>music 61 to 100%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each cell is the share of half-second windows whose
+score for that class reached 0.3, the threshold the scanner uses. Higher
+is better for the class that matches the station. The band-limited column
+is the one that predicts scanner audio, and narrow audio costs music more
+than speech. Thirteen stations is a small sample; this shows the classifier
+can work on narrow audio, not how often it is right on two-way radio.</p>
+
+<h2 id="digital-voice-and-trunking">Digital voice and trunking</h2>
+
+<p>A channel handed to the decoder goes to
+<a href="https://github.com/arancormonk/dsd-neo">dsd-neo</a>, which runs as its own
+process and reads the scanner’s audio. It identifies the protocol, plays
+clear voice, records each call, and on a trunked system’s control channel
+reports each call’s voice frequency; the scanner retunes there and comes
+back. The stop’s first seconds, held back while the checks ran, go to
+dsd-neo too, so a short call is not cut off.</p>
+
+<p>Following a trunked system is also where the 10-hour run lost the most
+time. A control channel transmits data without a pause and carries voice
+only when the system grants a call on another channel, so a stop there
+never goes quiet. Control channels took 52% of that run’s receiver time,
+and of about 1,500 stops on them only 18 followed a call. The trunking
+check, the last in the chain, came out of that. It fires as soon as
+dsd-neo reports a control channel. <em>Pass over</em> leaves it 5 minutes,
+<em>Temporary skip</em> leaves it for the slider’s time (30 minutes suits a long
+run), <em>Add to skip list</em> leaves it for good, and <em>Follow its calls</em> stays,
+as before. It never fires on a frequency tuned by hand, on a program pick
+with a digital mode, or during Hold, and a call already playing finishes
+first. On the air on 2026-12-23 it fired 32 times on <em>Pass over</em> in the
+first hour; set to <em>Follow its calls</em> after that, 7 stops followed calls,
+4 of them with voice. Control channels took 18% of that run’s receiver
+time against 52% in the 10-hour run. The two runs scanned different
+groups at different hours, so the drop is not a measurement of the check
+alone.</p>
+
+<p>The scanner cannot follow a trunked system and scan at the same time for
+a plain reason: it has one tuner window, and catching call grants means
+decoding the control channel without a break. The RSPduo has a second
+tuner that could stay on a system while the first scans, which is among
+the options for next.</p>
+
+<p>A scanner program can name a frequency’s digital mode. A pick marked DMR,
+for example, goes straight to dsd-neo started in DMR mode alone, with no
+check’s wait. A pick marked digital and analog both (a System Fusion
+repeater in automatic mode) plays as FM until a check sees digital, then
+returns to analog once dsd-neo has decoded no voice and logged no sync for
+a second and the channel reads as FM voice. I held a DMR repeater that the program had marked mixed, and
+after every call the stop turned analog and played the repeater’s idle
+frames as a burst of hash, then went back to DMR with the next call. The
+check that recognizes digital on the FM side knows P25 and System Fusion’s
+four-level FSK but not DMR, so it read the idle frames as voice. Waiting
+for dsd-neo’s own sync lines to stop fixes that; the fix is tested on the
+simulator, and the return on a System Fusion repeater has still run only
+there.</p>
+
+<p>A decoded call shorter than half a second, or with nothing audible in it,
+is a few frames rather than a call. Since 2026-12-23 those recordings are
+deleted, and a stop with only such calls counts as no voice decoded. Of
+the 89 calls recorded overnight on 2026-12-22, 28 were not voice by ear,
+most of them fragments of that kind.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Digital picks, both radios, 2026-12-22</th>
+      <th>Mode known</th>
+      <th>Mode not set</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Stop to dsd-neo, median</td>
+      <td>0.0 s</td>
+      <td>0.55 s</td>
+    </tr>
+    <tr>
+      <td>dsd-neo’s first sync after hand-off, median</td>
+      <td>0.77 to 0.9 s</td>
+      <td>0.8 to 0.9 s</td>
+    </tr>
+    <tr>
+      <td>Stops synced</td>
+      <td>33 of 33</td>
+      <td>37 of 37</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Times are seconds, medians over the stops in each
+column, from the earlier live runs on both radios. Smaller is better. A
+known mode removes the half second the checks take; dsd-neo’s own time to
+sync is the same either way, so the saving is 0.55 s per stop, not more.</p>
+
+<h2 id="scanner-programs">Scanner programs</h2>
+
+<p>Discovery fills Heard; a program is what I keep from it. It is one JSON
+file with a published format and JSON Schema: picks (what to listen to),
+groups to scan whole, and skips (what to pass over). A pick has a
+frequency, a mode, a name, notes and the evidence from Heard. Picks and
+skips can both carry conditions: a CTCSS tone, a digital mode, an access
+code, talkgroups. A condition left empty means any. Right-clicking a Heard
+or skip list row adds it. A pick takes its tone only when the same tone
+was read on two or more played stops and on most of those that read one,
+after a pick took 250.3 Hz from a single reading on a spur. The repository
+ships a sample of US national calling and service channels.</p>
+
+<p><strong>A skip always wins.</strong> A stop plays when at least one pick matches it and
+no skip does. A frequency inside one of the program’s groups with no pick
+on it counts as picked for anything, so a skip there excludes only what
+it names. Block wins is the rule dsd-neo’s own filters use (block wins,
+and every condition must pass), so a program means the same thing to the
+scanner and to the decoder, and “everything on 443.000 except NAC 456”
+does not depend on counting which entry is more specific.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>A program on one frequency</th>
+      <th>Stop heard</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Pick: tone 100.0 Hz</td>
+      <td>analog, 100.0 Hz</td>
+      <td>plays</td>
+    </tr>
+    <tr>
+      <td>Pick: tone 100.0 Hz</td>
+      <td>analog, 123.0 Hz, or no tone after 1.5 s</td>
+      <td>passed over: <em>not in the program</em></td>
+    </tr>
+    <tr>
+      <td>Pick: anything. Skip: tone 123.0 Hz</td>
+      <td>analog, 123.0 Hz</td>
+      <td>passed over: <em>excluded in the program</em></td>
+    </tr>
+    <tr>
+      <td>Pick: P25, NAC 123</td>
+      <td>P25, NAC 456</td>
+      <td>passed over</td>
+    </tr>
+    <tr>
+      <td>Pick: P25, talkgroups 10 and 20</td>
+      <td>P25, call on talkgroup 30</td>
+      <td>channel plays, that call muted</td>
+    </tr>
+    <tr>
+      <td>Pick: P25. Skip: talkgroup 30</td>
+      <td>P25, calls on 10 and 30</td>
+      <td>10 plays, 30 muted</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one frequency with the picks and skips
+in the first column, and what the scanner does with the stop in the
+second. The tones, codes and talkgroups are made up. “Passed over” leaves
+the frequency for 30 s and writes the reason shown in italics in Heard.
+A muted call is decoded and recorded in Heard but not played, and it
+does not hold the stop open.</p>
+
+<p><strong>It decides as soon as it can.</strong> What identifies a stop arrives over
+time: a tone within about a second, an access code when dsd-neo syncs, a
+talkgroup when a call starts. The scanner lists every value the unknowns
+could still take and decides as soon as all of them give the same answer.
+It waits only while they disagree, up to 1.5 s for a tone and 3 s for a
+code, and then counts what was not read as absent. Audio is held until
+the stop plays. A frequency whose picks and skips name no tone or code
+plays at once.</p>
+
+<p><strong>The scanner decides the channel; dsd-neo decides the calls.</strong> On a
+digital pick, dsd-neo is started with what it can enforce exactly:
+receive filters for the access codes and a talkgroup list, with picked
+talkgroups allowed and skipped ones locked out. When every digital pick
+on a frequency lists its talkgroups, every other talkgroup is locked out
+too, and dsd-neo follows only the listed ones on a trunked system. What
+dsd-neo cannot be told (a talkgroup skipped on one access code only) the
+scanner checks per call and mutes. Discovery never filters by code or
+talkgroup.</p>
+
+<p>The matching rules have table tests, and the scanner runs on its
+simulated radio against a stand-in dsd-neo that reports access codes and
+talkgroups. The page was checked headless against the simulator. None of
+the matching on codes or talkgroups has run on the air yet.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-design-2026-12/program.png" alt="The Program tab on made-up data, a program named Club and repeaters. Picks: 146.9400, Club repeater, NFM, tone 100, any code, every talkgroup, 5 stops in Heard; 443.0000, P25 repeater, club talkgroups, NFM, digital P25, any tone, code NAC 123, talkgroups 10 and 20. Groups: 2 m amateur. Skips: 145.0000 with no conditions, Birdie; 146.9400 tone 123, a distant repeater on the same frequency; 443.0000 talkgroup 30, Linked net." width="100%" /></p>
+
+<p><em>The Program tab on made-up data. The club repeater plays only on
+100.0 Hz, and 123.0 Hz on the same frequency is skipped even though 2 m
+amateur is in the program. On 443.000 only NAC 123 plays, talkgroups 10
+and 20 play, and talkgroup 30 is muted.</em></p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-design-2026-12/heard-menu.png" alt="The Heard tab on made-up data with a right-click menu open on a P25 stop on 443.0000 MHz, NAC 123, talkgroups 10 and 20. The menu: Update its evidence in the program; Add to program's skips; TG 10 is in the program (grayed); Exclude TG 10 in program; TG 20 is in the program (grayed); Exclude TG 20 in program." width="100%" /></p>
+
+<p><em>A digital stop’s right-click menu lists each talkgroup dsd-neo decoded
+on it, to add to the program or exclude. Grayed items are already
+there.</em></p>
+
+<h2 id="priority-channels">Priority channels</h2>
+
+<p>A priority channel is a program pick the scanner keeps checking while it
+does something else. A tick box on the pick marks it. The requirement:
+a known repeater or net keeps being heard while discovery goes on. Three scan modes share
+the design: <em>Discovery</em> scans the checked groups, <em>Discovery + priority</em>
+scans them with the priority picks watched, and <em>Program</em> scans the
+program and watches its priority picks.</p>
+
+<p><strong>Where the receiver has to be.</strong> A priority pick is often outside the
+window the scanner is looking at, so it costs a retune and an 8 ms read.
+The picks are grouped into as few tuner positions as possible, each pick
+at least 12.5 kHz clear of its position’s center spike, since a priority
+channel cannot wait for the alternate sweep that would uncover it. My 29
+picks on 2026-12-23 took 4 positions on one antenna; the page shows that
+count under the setting.</p>
+
+<p><strong>When it looks.</strong></p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>sweeping:         look at every priority position each 2 s
+holding a stop:   picks inside the held window: watched on samples already read
+                  picks outside it: a look there and back, a gap of tens of ms
+                  never during a digital stop (dsd-neo would lose its sync)
+                  never on the other antenna (that pauses the stream)
+</code></pre></div></div>
+
+<p><strong>When it takes over.</strong> An active pick takes over at the held channel’s
+next pause, the default, or at once. A frequency typed or stepped to, a
+seek’s stop, a stop on Hold and another priority stop are never taken
+over. The pick’s own tone or access code still decides its stop, so a
+priority repeater keyed by a user on a different tone is passed over as
+<em>not in the program</em>.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Discovery + priority, RSPduo, 2026-12-23, 3 h 14 min</th>
+      <th>Count</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Stops, all kinds</td>
+      <td>1,496</td>
+    </tr>
+    <tr>
+      <td>Priority stops</td>
+      <td>188, on 12 of the 29 picks</td>
+    </tr>
+    <tr>
+      <td>Share of the receiver’s time on priority stops</td>
+      <td>27%</td>
+    </tr>
+    <tr>
+      <td>Takeovers from another stop</td>
+      <td>30, each followed by a stop on the pick</td>
+    </tr>
+    <tr>
+      <td>Priority stops passed over for lacking the pick’s tone</td>
+      <td>24</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Counts are stops logged in Heard between 22:34
+and 01:48 UTC, with Strongest first on and the RSPduo on VHF and UHF. A
+priority stop is any stop on a priority pick, whether a priority look or
+the sweep found it. A takeover is a stop that ended because a priority
+pick was active; the pick’s stop follows in the same second. The tone
+row is the program’s tone matching at work: those picks name a tone, and
+a stop without it is not played. A priority call the scanner never
+looked at in time leaves no entry, so this table shows the
+mechanism works and says nothing about how many calls it missed.</p>
+
+<h2 id="the-page">The page</h2>
+
+<p>The page is one HTML file served by the scanner, opened in a Chrome or
+Chromium app window by <code class="language-plaintext highlighter-rouge">launcher.py</code>. Closing the window stops the server,
+which closes the radio. The Info tab carries a quick start, a description
+of how it works, and a reference entry for each control, with a section
+on setting the signal chain to avoid false digital syncs; Ctrl-click on a
+control opens its entry. A right-click on a recording in Heard shows the
+file in its folder or copies its path.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-design-2026-12/window.png" alt="The SDRScannerPy window on the simulator. Left: the frequency display holding on 146.940 MHz in the 2 m amateur group, no tone, the activity strip, the transport buttons, the Discovery and Program scan buttons, the settings and the start of the signal chain. Right: the Bands to scan tab, with the Broadcast and HF categories folded and the VHF category open to its groups and what each is used for." width="100%" /></p>
+
+<h2 id="how-i-tested-it">How I tested it</h2>
+
+<p>Four layers, from the cheapest to the most expensive:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>What</th>
+      <th>How much</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Unit and integration tests</td>
+      <td>The scanner on a simulated radio (keyed transmitters, noise, P25-like and tone signals), the server, the launcher, programs, priority channels, the classifier with a fake model</td>
+      <td>401 tests, run with pytest by GitHub Actions on every push; 8 of them run only on request, against the radio or as a one-hour soak</td>
+    </tr>
+    <tr>
+      <td>The page in a browser</td>
+      <td>Headless Chrome driven over the DevTools protocol against the simulator: every chain control, the countdown setting, Ctrl-click help, layout at two widths; on 2026-12-23, Group by channel with tones and access codes, the program editor, and Heard’s right-click menus</td>
+      <td>21 checks, then two scripted runs on 2026-12-23</td>
+    </tr>
+    <tr>
+      <td>Scripted live runs</td>
+      <td>The real server on each radio, driven through the page’s own commands, phases of 4 to 5 minutes with different settings</td>
+      <td>3 runs on the RSPduo, 2 on the RTL-SDR</td>
+    </tr>
+    <tr>
+      <td>Unattended runs and listening</td>
+      <td>Hours on the air, then recordings reviewed by ear with <code class="language-plaintext highlighter-rouge">tools/review_recordings.py</code></td>
+      <td>5 runs, 18 h 0 min, 7,809 stops; 298 recordings labeled</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row costs more than the one above and catches
+things the one above cannot. The simulator proves the logic. Only the air
+shows what real signals do to a threshold, and only listening shows whether
+a verdict was right.</p>
+
+<h3 id="the-computer">The computer</h3>
+
+<p>Every run and every timing in this article came from one laptop.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>This laptop</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Computer</td>
+      <td>HP Spectre x360 convertible, built 2016, BIOS dated 2017</td>
+    </tr>
+    <tr>
+      <td>Processor</td>
+      <td>Intel Core i7-6500U (2015): 2 cores, 4 threads, 2.5 GHz, up to 3.1 GHz</td>
+    </tr>
+    <tr>
+      <td>Memory</td>
+      <td>8 GB, 7.6 GB usable, plus compressed swap in memory (zram)</td>
+    </tr>
+    <tr>
+      <td>Graphics</td>
+      <td>Intel HD Graphics 520, built into the processor; no separate GPU</td>
+    </tr>
+    <tr>
+      <td>Storage</td>
+      <td>256 GB SSD</td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>Fedora Linux 45 Workstation, kernel 7.3.3, GNOME on Wayland</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> These are the resources the scanner had, and they
+are small. The processor is a 2015 dual-core laptop chip, too old for
+Windows 11 to accept, and there is no GPU, so the YAMNet sound classifier
+runs on the processor. The scanner, dsd-neo, the classifier and the browser
+window all share the two cores and 8 GB. Memory is the tight one: the
+afternoon run below ended when a second job ran the laptop out of it. The
+stop counts and timings are what this laptop sustained, not what the
+software needs.</p>
+
+<h3 id="the-runs">The runs</h3>
+
+<p>Every run was on the RSPduo, with the radio left alone once Play was
+pressed. The first four were on its tuner 2 and a 2 m and 70 cm whip,
+over the same eight VHF and UHF groups.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Run</th>
+      <th>Length</th>
+      <th>Stops</th>
+      <th>Tried for the first time</th>
+      <th>What it showed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Afternoon, 2026-12-21</td>
+      <td>82 min</td>
+      <td>260</td>
+      <td>Recording every stop, for review</td>
+      <td>Static took 75% of the time spent stopped, which made the case for a static check</td>
+    </tr>
+    <tr>
+      <td>Evening, 2026-12-21</td>
+      <td>2 h 8 min</td>
+      <td>674</td>
+      <td>The static and non-P25 digital checks</td>
+      <td>Digital stops took 93 of 128 stopped minutes; the noise squelch rejected 360 stops and cost 25 minutes doing it</td>
+    </tr>
+    <tr>
+      <td>Night, 2026-12-21</td>
+      <td>67 min</td>
+      <td>711</td>
+      <td>Pass-over times that double on each repeat</td>
+      <td>The first decoded digital voice. Noise rejects fell to 3.5 minutes; digital took 85% of the time, control channels 62%</td>
+    </tr>
+    <tr>
+      <td>Overnight, 2026-12-22</td>
+      <td>10 h 9 min</td>
+      <td>4,668</td>
+      <td>Strong noise rejects handed to dsd-neo first</td>
+      <td>No radio errors in 10 hours; 89 decoded calls; control channels 52% of the time</td>
+    </tr>
+    <tr>
+      <td>Evening, 2026-12-23</td>
+      <td>3 h 14 min</td>
+      <td>1,496</td>
+      <td>Priority channels, Strongest first, the trunking check</td>
+      <td>30 takeovers; a held DMR repeater marked mixed turned analog between calls, fixed the same night; control channels 18% of the time</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Stops are the times the scanner stopped on a
+signal, whatever happened next. Each run tried one to three changes, and its
+last column is what the next run was built around. The afternoon run ended
+early for a reason worth knowing: a container build on the same laptop ran
+it out of memory, and the radio’s driver service crashed. Since then no
+heavy job runs while the radio streams. The scripted live runs of
+2026-12-22, below, are separate: shorter, and driven phase by phase.</p>
+
+<h3 id="the-10-hour-run">The 10-hour run</h3>
+
+<p>10 h 9 min unattended on the RSPduo, 2026-12-22, 4,668 stops, every VHF and
+UHF group, strong noise-squelch rejects handed to dsd-neo first. No radio
+errors and no reopen.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Stops</th>
+      <th>Count</th>
+      <th>Minutes</th>
+      <th>Share of time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Digital: trunked control channels</td>
+      <td>1,518</td>
+      <td>287.2</td>
+      <td>52%</td>
+    </tr>
+    <tr>
+      <td>Digital: other</td>
+      <td>878</td>
+      <td>111.7</td>
+      <td>20%</td>
+    </tr>
+    <tr>
+      <td>Digital: past the noise squelch, synced</td>
+      <td>443</td>
+      <td>53.7</td>
+      <td>10%</td>
+    </tr>
+    <tr>
+      <td>Digital: past the noise squelch, no sync</td>
+      <td>583</td>
+      <td>37.2</td>
+      <td>7%</td>
+    </tr>
+    <tr>
+      <td>Analog stops, voice and other</td>
+      <td>125</td>
+      <td>39.6</td>
+      <td>7%</td>
+    </tr>
+    <tr>
+      <td>Noise squelch, static check, static after a signal</td>
+      <td>1,121</td>
+      <td>22.5</td>
+      <td>4%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a kind of stop; minutes is the total
+receiver time spent on them, and the share is of the whole run. The
+finding is the first row: trunked control channels took half the
+receiver’s time, and one P25 control channel alone took 151 minutes. A
+scanner that listens to one channel at a time cannot afford that, which is
+what the trunking check, added after this run, is for (see <em>Digital voice
+and trunking</em>). The
+rejected stops in the last row are 24% of the stops and 4% of the time,
+which is the checks working: they are dropped in about a second each.</p>
+
+<h3 id="listening-reviews">Listening reviews</h3>
+
+<p>After the evening, night and overnight runs, a selection of each run’s
+recordings went through the review page. Every recording got one label
+from the menu, and most got a typed note as well.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Review</th>
+      <th>Recordings</th>
+      <th>Voice</th>
+      <th>Static or hiss</th>
+      <th>Something else</th>
+      <th>Can’t tell</th>
+      <th>Other labels</th>
+      <th>Typed notes</th>
+      <th>Audio</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Evening, 2026-12-21</td>
+      <td>46</td>
+      <td>26</td>
+      <td>13</td>
+      <td>6</td>
+      <td>0</td>
+      <td>1</td>
+      <td>35</td>
+      <td>9.6 min</td>
+    </tr>
+    <tr>
+      <td>Night, 2026-12-21</td>
+      <td>48</td>
+      <td>17</td>
+      <td>18</td>
+      <td>7</td>
+      <td>0</td>
+      <td>6</td>
+      <td>33</td>
+      <td>4.6 min</td>
+    </tr>
+    <tr>
+      <td>Overnight, 2026-12-22</td>
+      <td>204</td>
+      <td>126</td>
+      <td>20</td>
+      <td>34</td>
+      <td>22</td>
+      <td>2</td>
+      <td>189</td>
+      <td>22.0 min</td>
+    </tr>
+    <tr>
+      <td>All three</td>
+      <td>298</td>
+      <td>169</td>
+      <td>51</td>
+      <td>47</td>
+      <td>22</td>
+      <td>9</td>
+      <td>257</td>
+      <td>36.2 min</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one review session, and the label
+columns add up to its recordings. “Other labels” are beeps or tones, data
+or digital buzz, and a weak signal under static. The review tool picks
+recordings rather than taking all of them (the longest on each frequency,
+grouped by what the scanner made of it, plus every decoded digital call),
+so the columns describe the selection and not the band: 169 voice labels
+do not mean 57% of the band is voice. Most of the overnight run’s 22
+“can’t tell” are decoded calls under half a second long. The notes are
+where the labels become useful. “Roger beep with no talking around it” and
+“static hiss with a quieter tone under it” are exactly the cases a check
+has to learn to tell apart.</p>
+
+<h3 id="scored-by-ear">Scored by ear</h3>
+
+<p>The scoring is done on a page of its own, <code class="language-plaintext highlighter-rouge">tools/review_recordings.py</code>. It
+lists every recording a run saved, grouped by what the classifier made of
+it, with a player, a menu for what it sounds like and a box for notes, and
+saves each answer as it is typed. My answers are then counted against what
+the checks decided.</p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-design-2026-12/review-other-sounds.png" alt="The recording review page, rows 17 to 26 of the night run: recordings the classifier called noise, then ones it called neither speech nor noise. Each row has the stop's facts, the classifier's top labels and how the stop ended, a player, a menu set to static or hiss only, voice, beeps or tones, or something else, and a typed note such as this sounds like a frequently repeating roger beep with no talking in between." width="100%" /></p>
+
+<p><em>Part of the review of the night run of 2026-12-21, rendered from its saved
+notes. Non-amateur frequencies, tones and file names, and a station ID in
+one note, are blacked out.</em></p>
+
+<p><img src="/hamradio/assets/images/sdrscannerpy-design-2026-12/review-digital-calls.png" alt="The recording review page for the overnight run of 2026-12-22, opening with the calls dsd-neo decoded, one file per call: each row shows the decoded P25 call and the protocols seen on the stop, a menu set to voice or can't tell, and notes such as this is voice but it was like 1 phoneme or syllable." width="100%" /></p>
+
+<p><em>The overnight run’s review opens with the decoded calls, which is where
+the 61 of 89 in the table below comes from. Frequencies, system and radio
+identifiers, and the words copied from each call are blacked out.</em></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check</th>
+      <th>Run</th>
+      <th>Right</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Static check, rejected stops</td>
+      <td>2026-12-21 evening</td>
+      <td>16 of 19</td>
+    </tr>
+    <tr>
+      <td>Static check, rejected stops</td>
+      <td>2026-12-21 night</td>
+      <td>19 of 19</td>
+    </tr>
+    <tr>
+      <td>Speech, stops scored as speech</td>
+      <td>2026-12-21 afternoon</td>
+      <td>23 of 23</td>
+    </tr>
+    <tr>
+      <td>Speech, stops scored as speech</td>
+      <td>2026-12-21 night</td>
+      <td>15 of 15</td>
+    </tr>
+    <tr>
+      <td>Decoded digital calls that were voice</td>
+      <td>2026-12-22 overnight</td>
+      <td>61 of 89</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> n is the count after “of”. “Right” means my
+judgment on listening agreed with the check. Of the evening run’s three
+static misses, two were voice followed by a repeater’s squelch tail
+(handled since) and one was voice under static at a spread of 1.95 dB,
+which is why the spread limit is 1.5 dB and not 2. Most of the 28 digital
+calls that were not voice were fragments under half a second. One listener,
+one station: these are existence checks, not error rates.</p>
+
+<h3 id="live-runs-on-both-radios-2026-12-22">Live runs on both radios, 2026-12-22</h3>
+
+<p>The last two runs drove the current version through seven phases each:
+defaults; Music and Other sound set to Pass over (speech only); every check
+set to <em>Play and classify</em>; temporary skips with the decoder off; the
+sample program; a program built from Heard; digital picks with the mode
+known.</p>
+
+<p><img style="display:block; margin:0 auto" src="/hamradio/assets/images/sdrscannerpy-design-2026-12/both-radios-desk.jpg" alt="Both radios on a dining table: the RTL-SDR in a mason jar with its whip in front of an open laptop, and the RSPduo on a small tripod with two antennas behind it." width="45%" /></p>
+
+<p style="text-align: center"><em>Both radios on the table: the RTL-SDR in its jar in front, the RSPduo on
+its tripod behind the laptop.</em></p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>RSPduo</th>
+      <th>RTL-SDR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Stops</td>
+      <td>424</td>
+      <td>221</td>
+    </tr>
+    <tr>
+      <td>Digital stops (dsd-neo synced)</td>
+      <td>56</td>
+      <td>40</td>
+    </tr>
+    <tr>
+      <td>Stops passed over as other sound, speech-only phase</td>
+      <td>27</td>
+      <td>24</td>
+    </tr>
+    <tr>
+      <td>Play and classify: stops that kept playing</td>
+      <td>14 of 15</td>
+      <td>14 of 15</td>
+    </tr>
+    <tr>
+      <td>Temporary skips, radio off 60 s, <em>count down always</em></td>
+      <td>each down 59 to 60 s</td>
+      <td>each down 59 to 60 s</td>
+    </tr>
+    <tr>
+      <td>Temporary skips, radio off 30 s, <em>count down while running</em></td>
+      <td>each down 0 s</td>
+      <td>each down 0 s</td>
+    </tr>
+    <tr>
+      <td>Radio errors</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Driver overflows</td>
+      <td>188, all at one resume</td>
+      <td>34, all at one program change</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Counts are stops over the whole run, about 30
+minutes on each radio. The skip rows check the setting directly: with
+<em>count down always</em> every running skip lost the 60 s the radio was off, and
+with the default it lost none. The run found three bugs, fixed the same
+evening: a check’s note repeated on one stop, a misleading release reason,
+and 188 driver overflows counted just after the RSPduo’s stream resumed
+from a pause, which are now logged instead. The RTL-SDR ran on the fixed
+version and stopped on about half as often, as its slower sweep predicts.
+Its 34 overflows came in one burst as the digital picks were loaded and
+none followed in the next four minutes; the cause is not yet found.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>One station, one antenna per tuner, one listener.</strong> Every threshold was
+set on my own VHF and UHF environment, and every by-ear score is mine.</li>
+  <li><strong>The scored samples are small.</strong> 19, 15 and 23 are enough to show a check
+can work, not how often it fails.</li>
+  <li><strong>YAMNet’s scores on two-way radio are not calibrated.</strong> The broadcast
+measurement shows it can separate talk from music on narrow audio; tones
+on amateur channels scored as music.</li>
+  <li><strong>Priority misses are not counted.</strong> A priority call that came and went
+between looks leaves no record, so the 30 takeovers show the mechanism
+working, not its miss rate.</li>
+  <li><strong>Simulator only:</strong> sideband and the HF groups, the return from digital to
+analog on a System Fusion repeater, the DMR idle-frame fix, recovery
+from a real radio fault, a program’s matching on access codes and
+talkgroups, and six radio families built in from specifications.</li>
+  <li><strong>Not yet decoded on the air:</strong> D-STAR, System Fusion and NXDN voice, and
+DMR trunked voice. NXDN’s access code (RAN) has not been read on the air.
+dsd-neo reported P25 Phase 2 voice on 4 stops on 2026-12-23, which I
+have not yet checked by ear.</li>
+</ul>
+
+<h2 id="what-is-not-done-and-options-for-next">What is not done, and options for next</h2>
+
+<p>From the project plan, roughly in the order I expect to take them:</p>
+
+<ul>
+  <li><strong>A program with access codes and talkgroups on the air</strong>, on a P25 and
+a DMR repeater: does the stop decide within the 3 s wait, and do muted
+calls stay muted.</li>
+  <li><strong>The trunking check, measured against a control.</strong> It has run on the
+air, but the run with it scanned different groups at different hours
+from the run without it. The same groups and hours, with the check on
+and off, would measure the time it gives back.</li>
+  <li><strong>Following a trunked system on the RSPduo’s second tuner</strong>, while the
+first keeps scanning. Dual-tuner mode narrows each tuner’s window, and
+the RTL-SDR has one tuner, so this would be an RSPduo feature.</li>
+  <li><strong>A steady AM signal holds “Until the signal stops” forever.</strong> The RSPduo
+sat 300 s on white noise 15 dB up on airband: AM has no noise squelch and
+the static check is narrow FM only.</li>
+  <li><strong>Audio gaps under load.</strong> With recording, the classifier and dsd-neo all
+running, the reader’s queue overflowed 43 times on the RSPduo in one run.
+On 2026-12-23 there were 5 gaps in 2 hours, each one pause of 0.8 to
+1.0 s, one of them as the speech classifier loaded. The log lines now
+carry the time, to line them up with priority looks.</li>
+  <li><strong>Better automatic picks.</strong> Two or more stops is a weak rule: nine of 15
+automatic picks on the RSPduo were airband frequencies on round MHz
+values, most likely local interference.</li>
+  <li><strong>CTCSS leaking into the audio.</strong> The 4th-order band-pass from 300 Hz
+passes 254.1 Hz at only −7.6 dB, and I heard the tone under voice on two
+channels.</li>
+  <li><strong>Planned features:</strong> replaying the last transmission, a CHIRP CSV
+bridge for programs, DCS code detection, and testing the radios built in
+but not yet tried. The project plan’s Phase 8 lists further additions
+drawn from a survey of what scanner users ask for.</li>
+  <li><strong>Using both of the RSPduo’s tuners</strong>, one scouting the spectrum while the
+other listens. Speculative.</li>
+  <li><strong>A different kind of program.</strong> SDRScannerPy listens to one channel at a
+time because it is built around a person listening. A spectrum
+surveillance receiver would use the same wide stream the other way: stay
+on a window, find every active signal in it, and demodulate and record many
+at once with a channelizer (a polyphase filter bank), with no one listening
+live. Its limits would be CPU for many demodulators, disk for continuous
+recording, and the radio’s width as a hard ceiling on coverage. That is a
+separate project I am considering, not a feature of this one.</li>
+</ul>
+
+<h2 id="learning-the-pieces">Learning the pieces</h2>
+
+<p>Each step above is a standard technique with free teaching material:</p>
+
+<ul>
+  <li><a href="https://pysdr.org/">PySDR</a>, Marc Lichtman’s free online textbook: IQ
+samples, the Fourier transform, filters, sampling and digital modulation,
+all in Python with NumPy.</li>
+  <li><a href="https://www.dspguide.com/">The Scientist and Engineer’s Guide to Digital Signal
+Processing</a>, by Steven W. Smith, free online:
+FIR filters and the Fourier transform, explained without heavy math.</li>
+  <li>The <a href="https://docs.scipy.org/doc/scipy/reference/signal.html">SciPy signal reference</a>,
+for <code class="language-plaintext highlighter-rouge">welch</code>, <code class="language-plaintext highlighter-rouge">firwin</code>, <code class="language-plaintext highlighter-rouge">upfirdn</code> and the rest, each with examples.</li>
+  <li>The source of the projects below. dsd-neo’s decoders and SoapySDR’s
+driver modules are open, readable code.</li>
+  <li>SDRScannerPy’s own
+<a href="https://github.com/hatandspecs/SDRScannerPy/blob/main/docs/how-it-works.md">how-it-works</a>
+and tests. Each check has a test on the simulator that shows the signal it
+is meant to catch.</li>
+</ul>
+
+<p>An RTL-SDR, a Linux computer and those pages are enough to rebuild every
+piece of this, and to build something different from it.</p>
+
+<h2 id="what-it-is-built-on">What it is built on</h2>
+
+<p>SDRScannerPy is mostly glue and experiments on top of other people’s work:</p>
+
+<ul>
+  <li><a href="https://numpy.org/">NumPy</a> and <a href="https://scipy.org/">SciPy</a> do all of the
+signal processing: <code class="language-plaintext highlighter-rouge">welch</code> for the sweep, <code class="language-plaintext highlighter-rouge">firwin</code>, <code class="language-plaintext highlighter-rouge">butter</code>, <code class="language-plaintext highlighter-rouge">lfilter</code>,
+<code class="language-plaintext highlighter-rouge">sosfilt</code> and <code class="language-plaintext highlighter-rouge">upfirdn</code> for the channelizer and the demodulators,
+<code class="language-plaintext highlighter-rouge">resample_poly</code> for the classifier.</li>
+  <li><a href="https://github.com/pothosware/SoapySDR">SoapySDR</a>, from Pothosware,
+gives one interface to every radio, with
+<a href="https://github.com/pothosware/SoapySDRPlay3">SoapySDRPlay3</a> and
+<a href="https://github.com/pothosware/SoapyRTLSDR">SoapyRTLSDR</a> as the driver
+modules.</li>
+  <li><a href="https://osmocom.org/projects/rtl-sdr/wiki">rtl-sdr (librtlsdr)</a>, from
+Osmocom, drives the RTL-SDR.</li>
+  <li>The SDRplay API, from SDRplay, is the RSPduo’s driver service. It is free
+to use and not open source.</li>
+  <li><a href="https://github.com/arancormonk/dsd-neo">dsd-neo</a> decodes digital voice and
+follows trunked systems. GPL-3.0.</li>
+  <li><a href="https://github.com/tensorflow/models/tree/master/research/audioset/yamnet">YAMNet</a>,
+from Google Research, classifies sound, run on
+<a href="https://ai.google.dev/edge/litert">LiteRT</a> (formerly TensorFlow Lite).</li>
+  <li><a href="https://docs.aiohttp.org/">aiohttp</a> serves the page and its WebSocket.</li>
+  <li><a href="https://pytest.org/">pytest</a> runs the tests, and
+<a href="https://mermaid.js.org/">Mermaid</a> draws the diagrams in this article.</li>
+</ul>
+
+<p>My main tooling: Claude Code, Anthropic’s AI coding assistant, in VS Code,
+writing open-source Python (3.13, in a conda environment), on Fedora 45.
+Claude Code wrote the code, the tests and most of the documentation; I
+decided what to build, set the thresholds from measurements, and ran and
+listened to the tests on the air. Python and Fedora are open source, VS Code is
+free, and Claude Code is a monthly subscription.</p>
+
+  </main>
+
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2026 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+  <!-- Mermaid diagrams: only on pages with "mermaid: true" in their front matter.
+       kramdown renders a ```mermaid fence as either <pre><code class="language-mermaid">
+       or, with Rouge highlighting, <div class="language-mermaid highlighter-rouge">.
+       Both are turned into <div class="mermaid"> before rendering. -->
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    document.querySelectorAll('div.language-mermaid, pre > code.language-mermaid').forEach(function (el) {
+      var code = el.matches('code') ? el : el.querySelector('code');
+      var block = el.matches('code') ? el.parentElement : el;
+      if (!code || !block) return;
+      var diagram = document.createElement('div');
+      diagram.className = 'mermaid';
+      diagram.textContent = code.textContent;
+      block.replaceWith(diagram);
+    });
+    mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+    await mermaid.run({ querySelector: '.mermaid' });
+  </script>
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>
