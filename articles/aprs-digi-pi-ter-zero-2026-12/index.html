@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>A Raspberry Pi Digipeater on a Digirig Zero: Build, First Tests and an Overnight Soak | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="A Raspberry Pi Digipeater on a Digirig Zero: Build, First Tests and an Overnight Soak" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Documentation and Research" />
+<meta property="og:description" content="Documentation and Research" />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/aprs-digi-pi-ter-zero-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/aprs-digi-pi-ter-zero-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-27T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="A Raspberry Pi Digipeater on a Digirig Zero: Build, First Tests and an Overnight Soak" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-27T00:00:00+00:00","datePublished":"2026-12-27T00:00:00+00:00","description":"Documentation and Research","headline":"A Raspberry Pi Digipeater on a Digirig Zero: Build, First Tests and an Overnight Soak","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/aprs-digi-pi-ter-zero-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/aprs-digi-pi-ter-zero-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>A Raspberry Pi Digipeater on a Digirig Zero: Build, First Tests and an Overnight Soak</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 27, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide:</strong> <a href="/hamradio/guides/aprs-digi-pi-ter/">APRS Digi-Pi-ter: a Raspberry Pi Digipeater on One SD Card</a>.
+</div>
+    <!-- Photos looked at 2026-12-26 and 2026-12-27: no phone numbers,
+coordinates, serials or people; EXIF and XMP stripped (the board close-up
+carried GPS). Web monitor screenshots, 2026-12-27: browser bar with the
+LAN address cropped off; NJ3T-4's object position masked; the two Mic-E
+mobiles above the excerpt cut. Map: own station at its exact position; other fixed stations
+at their broadcast positions, 3 decimals. -->
+
+<h2 id="the-short-version">The short version</h2>
+
+<p><strong>What it is.</strong> The digi-pi-ter is my Raspberry Pi APRS digipeater: a Pi
+3B+, a radio interface, a handheld radio, and Dire Wolf, the software modem
+that decodes and sends packets. A digipeater listens on 144.390 MHz and
+retransmits other stations’ packets so they travel farther than the sender’s
+own signal. This build swaps the USB sound card and UPS HAT of the first
+version for one board on the Pi’s header, a Digirig Zero.</p>
+
+<p><strong>What it is good for.</strong> A small digipeater fills gaps: a valley, a building,
+a stretch of road where a handheld or a car radio cannot reach the big
+mountaintop digipeaters. It can also stand in for a club digipeater while
+that one is down for repairs. A card that builds itself from a settings file
+and runs read-only makes that a matter of flashing a card and plugging in a
+radio.</p>
+
+<p><strong>Beyond a home station.</strong> The same hardware runs a third mode, <code class="language-plaintext highlighter-rouge">wide</code>, the
+configuration of a mountaintop digipeater, when it is connected to a radio
+and antenna suited to that job. The overnight soak supports using it as a
+short-term backup at such a site, for a few hours. Long-term stability has
+not been measured yet.</p>
+
+<p><strong>What was done.</strong> It went on the air as KD3CCO-1 at 300 mW from a Yaesu
+VX-6R on a signal stick antenna indoors, which is low on purpose,
+because the point was to test the station, not to cover anything. It ran two tests.</p>
+
+<ol>
+  <li><strong>Call-only</strong>, relaying only packets that asked for KD3CCO-1 by name.</li>
+  <li><strong>An overnight soak in fill-in mode</strong>, 18.8 hours relaying any nearby
+station’s first hop, the way a typical home digipeater runs.</li>
+</ol>
+
+<p>My iGate, KD3CCO-10, in the same house on an outdoor antenna, checked every
+transmission independently.</p>
+
+<p><strong>The result.</strong> It works, and it ran unattended overnight without a fault.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Overnight soak, 2026-12-26 21:16 to 2026-12-27 16:05 UTC</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Relays decoded at my iGate</td>
+      <td>231 in all; 164 of the 164 in the digi-pi-ter’s own log</td>
+    </tr>
+    <tr>
+      <td>Its own position beacons decoded at my iGate</td>
+      <td>102 of 102 in the digi-pi-ter’s own log</td>
+    </tr>
+    <tr>
+      <td>Time from hearing a packet to relaying it</td>
+      <td>1 s or less every time (median 0 s, n = 164)</td>
+    </tr>
+    <tr>
+      <td>Stations relayed</td>
+      <td>KD3CCO-7 (my FT5DR), KD3CCO-10 (my iGate) and W3TM-9</td>
+    </tr>
+    <tr>
+      <td>Restarts, crashes, overheating, low-voltage warnings</td>
+      <td>none in 16.9 h since the last boot</td>
+    </tr>
+    <tr>
+      <td>Web monitor memory</td>
+      <td>29.8 MB at start, 30.6 MB at the end</td>
+    </tr>
+    <tr>
+      <td>Reboots</td>
+      <td>1, when I moved the setup at 23:13 UTC; back on the air 2 min 24 s after its last relay</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> A relay is the digipeater’s retransmission of
+someone else’s packet. “Decoded at my iGate” means a separate receiver with
+its own antenna copied that transmission cleanly, which is the check that
+the relay went out on the air and was readable. The digi-pi-ter’s own log covers
+only the 16.9 hours since the reboot, because it lives in memory; the 231
+adds the 67 relays my iGate heard before the move. Zero restarts and flat
+memory are what an unattended station needs; a slow climb in memory would
+have been the warning sign.</p>
+
+<p>One of those relays made the night. At 14:15 UTC the digi-pi-ter relayed W3TM-9,
+the mobile of a ham who was a volunteer examiner at my first license exam
+and who I talk APRS with. Two of his packets went out through KD3CCO-1.</p>
+
+<p>The code is public in my
+<a href="https://github.com/hatandspecs/aprs-digi-pi-ter">aprs-digi-pi-ter repository</a>,
+and the <a href="/hamradio/guides/aprs-digi-pi-ter/">digi-pi-ter build guide</a>
+walks through building one from a blank card.</p>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/soak-setup-ferrites.jpg" alt="The soak test station on a wooden table: the Raspberry Pi 3B+ with the Digirig Zero on its header, the VX-6R handheld with its signal stick antenna, and the audio cable between them threaded through a string of ferrite beads." width="70%" /></p>
+
+<p>The station as it ran overnight, after the move: the Pi and Digirig Zero,
+the VX-6R on a signal stick, and ferrites on the radio cable.</p>
+
+<p>The rest of this article is the detail: what a fill-in digipeater does, the
+hardware, getting receive right, and what the soak data shows.</p>
+
+<h2 id="what-a-digipeater-does-and-what-fill-in-means">What a digipeater does, and what “fill-in” means</h2>
+
+<p>An APRS packet carries a path, a short list of requests for help. The usual
+path from a handheld or a car is <code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code>.</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">WIDE1-1</code></strong> asks for one hop from any nearby digipeater. Home and
+fill-in digipeaters answer it.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">WIDE2-1</code></strong> asks for one more hop from a wide-area digipeater, usually
+on a mountaintop.</li>
+</ul>
+
+<p>A digipeater that relays a packet replaces the request it used with its own
+callsign and a star, so everyone can see who handled it. That is how the
+logs below tell a relay from an original.</p>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/fill_in_relay.png" alt="Diagram of one relay from the soak. Box 1, W3TM-9 mobile, sends W3TM-9&gt;T0TW2R,WIDE1-1,WIDE2-1 at 14:21:37 UTC. An arrow labeled RF leads to box 2, KD3CCO-1 relays it, W3TM-9&gt;T0TW2R,KD3CCO-1*,WIDE2-1, under 1 s later. From box 2, one arrow leads to box 3, a wide digipeater, which can spend WIDE2-1 for a second hop farther out, and another to box 4, iGates: KD3CCO-10 decoded both the original and the relay and gated the first copy to APRS-IS. A note says WIDE1-1 asks for one hop from any nearby fill-in digipeater, and the digi-pi-ter spends it and marks the path with its own call and a star." /></p>
+
+<p><strong>Reading the diagram.</strong> Box 1 is the packet exactly as W3TM-9 sent it;
+box 2 is the same packet as KD3CCO-1 retransmitted it. The only change is
+in the path, where <code class="language-plaintext highlighter-rouge">WIDE1-1</code> became <code class="language-plaintext highlighter-rouge">KD3CCO-1*</code>. The rest of the packet,
+his position and status, goes out untouched.</p>
+
+<p>The digi-pi-ter has two relay modes, set by one line in its settings file.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Mode</th>
+      <th>Relays</th>
+      <th>Use</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">call-only</code></td>
+      <td>only packets naming KD3CCO-1 in their path</td>
+      <td>testing, or a link that only my own stations use</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fill-in</code></td>
+      <td>any station’s unused <code class="language-plaintext highlighter-rouge">WIDE1-1</code>, plus packets naming KD3CCO-1</td>
+      <td>a normal home or gap-filling digipeater</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">wide</code></td>
+      <td><code class="language-plaintext highlighter-rouge">WIDE1-1</code> and <code class="language-plaintext highlighter-rouge">WIDE2-n</code>, plus packets naming the station; paths asking for three or more hops are trapped</td>
+      <td>a wide-area digipeater on a hill or mountaintop, with a site radio and antenna</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one setting of <code class="language-plaintext highlighter-rouge">DIGI_MODE</code>. Call-only
+adds no traffic for anyone who did not ask for this station by name, which
+is why it came first. Fill-in is what most home digipeaters run. Both drop
+a packet they already relayed in the last 30 seconds, so the same packet
+heard twice does not go out twice.</p>
+
+<p><strong>The third mode.</strong> <code class="language-plaintext highlighter-rouge">wide</code> adds the second hop that <code class="language-plaintext highlighter-rouge">WIDE2-1</code> asks for,
+which is the job of the big mountaintop digipeaters. It needs what this
+bench did not have: a radio rated for continuous duty at a useful power,
+and an antenna up high. The repository ships an <code class="language-plaintext highlighter-rouge">example-wide</code> profile for
+that case. The mode passed frame-by-frame tests against Dire Wolf in a
+container, but has not been on the air. The
+soak covers the station itself running unattended: 16.9 hours with no
+restarts and flat memory. That is evidence for a backup measured in hours.
+It is not evidence for weeks on a mountaintop.</p>
+
+<h2 id="the-hardware">The hardware</h2>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/zero-on-pi-vx6r.jpg" alt="The Digirig Zero seated on a Raspberry Pi 3B+, its power LED green, with the VX-6R's audio cable in port A's black jack. Two teal serial jacks sit beside the black audio jacks, and the DIP switches are above them. The VX-6R stands in its charger behind, with a ferrite on the cable." width="45%" />
+<img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/zero-vx6r-window.jpg" alt="The station on a table by a window: the Pi and Digirig Zero in front, the VX-6R in its charger on 144.390 with the signal stick antenna, and the cable between them." width="45%" /></p>
+
+<p>The first setup: the Digirig Zero on the Pi 3B+, and the VX-6R on
+144.390 MHz at Low1 with a signal stick, indoors by a window.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>This build</th>
+      <th>The USB build it replaces</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Computer</td>
+      <td>Raspberry Pi 3B+</td>
+      <td>Raspberry Pi 3B+</td>
+    </tr>
+    <tr>
+      <td>Radio interface</td>
+      <td>Digirig Zero HAT: ES8388 codec on I2C and I2S, SC16IS752 dual UART on SPI</td>
+      <td>Digirig Lite on USB: C-Media codec, PTT on a CM108 GPIO pin</td>
+    </tr>
+    <tr>
+      <td>PTT</td>
+      <td>RTS on <code class="language-plaintext highlighter-rouge">/dev/ttySC0</code>, routed to the radio by DIP switch 7</td>
+      <td>CM108 GPIO 3</td>
+    </tr>
+    <tr>
+      <td>Power</td>
+      <td>Raspberry Pi wall supply</td>
+      <td>Wall supply through a PiShop UPS HAT</td>
+    </tr>
+    <tr>
+      <td>Clock</td>
+      <td>NTP once WiFi is up</td>
+      <td>DS3231 on the UPS HAT</td>
+    </tr>
+    <tr>
+      <td>Radio</td>
+      <td>Yaesu VX-6R, Low1 (300 mW), signal stick, indoors</td>
+      <td>FT-2900R planned for the site</td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>Raspberry Pi OS Trixie, 64-bit</td>
+      <td>Raspberry Pi OS, 32-bit</td>
+    </tr>
+    <tr>
+      <td>Modem</td>
+      <td>Dire Wolf 1.7 from Debian</td>
+      <td>the same</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row compares one part between the two cards.
+Everything not in the table, including the settings file, the relay modes,
+the read-only root and the log archive, is the same on both.</p>
+
+<p><strong>The UPS HAT cannot stack under the Zero unmodified.</strong> The HAT signals “the
+Pi is alive” and “cut the power now” on GPIO18, and GPIO18 is the Zero’s I2S
+bit clock. I considered cutting and rerouting header pins to keep both, and
+set it aside for this test. The Zero card carries no <code class="language-plaintext highlighter-rouge">gpio-poweroff</code> overlay
+and no UPS monitor, and a pulled plug is a pulled plug. The read-only root is
+what protects the card.</p>
+
+<p><strong>64-bit because the vendor supports nothing else.</strong> The Zero’s codec driver
+is not in the Raspberry Pi kernel. Digirig’s installer builds it by DKMS
+against the running kernel, compiles the device tree overlay, and defines
+two ALSA devices, <code class="language-plaintext highlighter-rouge">radioA</code> and <code class="language-plaintext highlighter-rouge">radioB</code>, one per radio port. The repository
+ships none of Digirig’s files. The builder downloads them once on the
+laptop, the build checks them against a pinned checksum, and copies them
+onto the card.</p>
+
+<p><strong>PTT is RTS because Debian’s Dire Wolf 1.7 has no GPIOD support.</strong> The Zero
+can also key on GPIO22 or GPIO23, but Dire Wolf 1.7 as packaged cannot drive
+them. RTS on the board’s own UART works with DIP switch 7 ON. Linux raises
+RTS whenever a serial port is opened, so any program other than Dire Wolf
+that opens <code class="language-plaintext highlighter-rouge">/dev/ttySC0</code> keys the transmitter until it closes. I did that
+once by accident with a probe script; restarting Dire Wolf dropped it.</p>
+
+<p><strong>TXTAIL is 30, 300 ms.</strong> Digirig advises at least that on the Zero because
+its shared audio device buffers up to 200 ms, and a shorter tail can cut the
+end off the last packet.</p>
+
+<h2 id="first-boot">First boot</h2>
+
+<p>The card is built on a Linux laptop and boots straight into the digipeater.
+First boot upgrades the kernel, reboots into it, runs the vendor installer,
+and reboots again to load the overlay before switching the root filesystem
+to read-only. On this card that installed driver <code class="language-plaintext highlighter-rouge">digirig-es8328</code> 0.2 for
+kernel <code class="language-plaintext highlighter-rouge">6.18.65+rpt-rpi-v8</code> and the vendor software dated 2026-12-18.</p>
+
+<p>The first attempt stopped early with <code class="language-plaintext highlighter-rouge">usermod: user 'digi' does not exist</code>.
+First boot ran before Raspberry Pi OS had created the login account from
+the card’s settings. Starting it again by hand worked, and the build now
+waits up to five minutes for the account before using it.</p>
+
+<h2 id="the-web-monitor">The web monitor</h2>
+
+<p>The digi-pi-ter has a web page like my iGate’s: a live packet feed, what
+Dire Wolf did with each packet, health checks, and the station’s settings.
+Several versions of the iGate’s monitor crashed or misbehaved before its
+current one ran steadily, so this one was written against that history: a
+systemd watchdog on the service (90 s), a CPU cap, bounded buffers, and a
+600-row limit on the page.</p>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/web_monitor_traffic.png" alt="Phone screenshot of the Digipeater Monitor page for aprs-digi-zero. Status chips read state running, call KD3CCO-1, mode fill-in, feed live. The Traffic panel is open: 18.3 h since boot, heard 783, relayed 174, own tx 110, dupes dropped 0, median audio level 43. Four tiles show frames heard 782, stations heard 77, relayed 174 and own transmissions 110, each with a seven-day bar strip marked 2 of 7 days measured. A table of today's relays by source lists KD3CCO-7 118, KD3CCO-10 16 and W3TM-9 2, last at 14:21:37 UTC." width="60%" /></p>
+
+<p>The Traffic panel on my phone, 18.3 hours after the last boot. The relays
+by source are the soak’s three senders. “2 of 7 days measured” is the page
+declining to draw days before the card existed as quiet days.</p>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/web_monitor_feed.png" alt="Phone screenshot of the same page with every panel collapsed: Station and settings, Traffic today 744 heard and 136 relayed, Health no warnings, Logging and archive 113 kB today. Below a dashed line, an excerpt of the live feed: at 17:24:41 OWN TX, the digi-pi-ter's beacon; at 17:27:12 HEARD, an NJ3T-4 object heard via digipeater W3YA-1, with its position masked; at 17:29:06 HEARD, KD3CCO-7 with path WIDE1-1,WIDE2-1, heard direct at audio level 47; at 17:29:07 RELAYED, the same packet with path KD3CCO-1*,WIDE2-1." width="60%" /></p>
+
+<p>The same page with the panels closed, then the live feed. Each line says
+what Dire Wolf did: heard, relayed, or its own transmission. The last two
+lines are one relay, my FT5DR heard at 17:29:06 and sent back out at
+17:29:07 with <code class="language-plaintext highlighter-rouge">WIDE1-1</code> spent as <code class="language-plaintext highlighter-rouge">KD3CCO-1*</code>. The dashed line marks where
+earlier feed lines were cut, and the gray bar masks another station’s
+position.</p>
+
+<p>Two things turned up on the Pi that no test on the laptop caught.</p>
+
+<ul>
+  <li><strong>Every systemd query came back empty.</strong> The service first ran under
+systemd’s <code class="language-plaintext highlighter-rouge">DynamicUser</code>, and on this release of Raspberry Pi OS a dynamic
+user cannot reach the system bus. The page showed the digipeater as
+stopped and the watchdog as unarmed while both were fine. A fixed system
+account fixed it.</li>
+  <li><strong>The memory cap does nothing on this kernel.</strong> Raspberry Pi OS boots with
+<code class="language-plaintext highlighter-rouge">cgroup_disable=memory</code>, so <code class="language-plaintext highlighter-rouge">MemoryMax</code> is accepted and not enforced. The
+CPU cap works. Memory is watched instead, and the soak is the first long
+look: 29.8 MB at start and 30.6 MB after 16.9 hours.</li>
+</ul>
+
+<p>The Health panel also opened itself on every 15 s refresh while any check
+was a warning. It now opens once and stays closed after I close it.</p>
+
+<h2 id="receive">Receive</h2>
+
+<p>Getting clean receive took four fixes, none of them in software.</p>
+
+<ol>
+  <li><strong>The VX-6R was off frequency.</strong> I had bumped the VFO. Nothing decoded
+until it was back on 144.390 MHz.</li>
+  <li><strong>A USB power bank opened the squelch.</strong> With the Pi on a power bank, the
+VX-6R’s busy light stayed on and the squelch opened whenever the audio
+cable was plugged into the Zero, at a squelch setting that held closed
+with the cable out. On a Raspberry Pi wall supply the squelch held at
+setting 5. That looks like supply noise conducted through the audio
+cable’s ground; I have not measured it.</li>
+  <li><strong>The PTT LED glowed with the radio off.</strong> With the VX-6R plugged in and
+switched off, the Zero’s red PTT LED lit dimly. With the radio on it went
+dark, and the radio received. The kernel showed RTS down throughout, and
+toggling RTS did not change the glow, so it looks like current from the
+PTT circuit into the radio’s microphone bias, not a key.</li>
+  <li><strong>The volume knob set the level.</strong> Dire Wolf read KD3CCO-7, my FT5DR, at
+11 to 28 with the knob where I had left it, with tone levels of 3 and 2.
+One knob change later it read 49 to 50 on every beacon over 8 minutes,
+with tone levels of 14 and 8. Other stations read 46 to 50 at the same
+setting.</li>
+</ol>
+
+<p>With the radio unplugged, the Zero’s input sat at -83 dBFS, which is the
+floor the codec starts from. The level held overnight, at a median of 45 for
+KD3CCO-7, W3YA-1 and KD3CCO-10 across 215 packets heard directly, and 43
+for W3TM-9.</p>
+
+<p><strong>Levels from two receivers are not comparable.</strong> Dire Wolf’s audio level
+has no unit, and about 50 is its suggested target. The same KD3CCO-7 beacon
+read 49 at the digi-pi-ter and 37 at my iGate, because each radio’s volume knob
+sets its own scale. Comparing two transmitters on one receiver works;
+comparing one transmitter across two receivers does not.</p>
+
+<h2 id="first-transmit-test-call-only">First transmit test, call-only</h2>
+
+<p>For the first transmit test the digi-pi-ter relayed only packets that named it
+(<code class="language-plaintext highlighter-rouge">DIGI_MODE = call-only</code>), so it could be proven on the air without adding
+copies of anyone else’s traffic. The FT5DR was set to path <code class="language-plaintext highlighter-rouge">KD3CCO-1</code>, at
+low power, beaconing every 60 s.</p>
+
+<p>From the moment relaying was switched on, 20:57 UTC, to the switch to
+fill-in at 21:16, my iGate heard 23 packets from the FT5DR naming KD3CCO-1,
+and the digi-pi-ter’s relay of each one second later: 23 of 23. That included a
+message and its acks.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Time, UTC</th>
+      <th>Packet</th>
+      <th>Digi-pi-ter</th>
+      <th>My iGate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>20:57 to 21:01</td>
+      <td>5 KD3CCO-7 beacons</td>
+      <td>relayed each, 1 s later</td>
+      <td>heard each beacon and each relay</td>
+    </tr>
+    <tr>
+      <td>21:02:35</td>
+      <td>message to WXYO, <code class="language-plaintext highlighter-rouge">fn10cs</code></td>
+      <td>relayed at 21:02:36</td>
+      <td>gated it to APRS-IS</td>
+    </tr>
+    <tr>
+      <td>21:02:45 to 47</td>
+      <td>WXYO’s two-part reply</td>
+      <td>heard, not relayed (the reply’s path did not name it)</td>
+      <td>transmitted both parts on RF</td>
+    </tr>
+    <tr>
+      <td>21:02:51 to 21:03:56</td>
+      <td>the FT5DR’s 3 acks</td>
+      <td>relayed each</td>
+      <td>gated each</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one packet or group of packets, in order.
+The digi-pi-ter column says what the digipeater did with it; the iGate column says
+what KD3CCO-10 heard and did. WXYO is an APRS-IS service that answers a
+grid square with a weather report. My iGate heard most packets twice, once
+from the FT5DR and once from the digi-pi-ter’s relay, and APRS-IS keeps the first
+copy and drops the second.</p>
+
+<p><strong>A note on the reply’s route.</strong> My iGate transmits gated messages with the
+path <code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code>, which names no digipeater, so the digi-pi-ter in call-only
+mode correctly ignored the reply. Two other digipeaters, N3DXC-2 and WO3T-1,
+repeated it, and the FT5DR acked one part a second time after hearing it
+again. Thanks to both.</p>
+
+<h2 id="the-overnight-soak-fill-in">The overnight soak, fill-in</h2>
+
+<p>At 21:16 UTC on 2026-12-26 the digi-pi-ter switched to <code class="language-plaintext highlighter-rouge">fill-in</code>, with its own
+beacon every 10 minutes, and the FT5DR went back to the usual
+<code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code>. Then I left it alone, apart from moving the setup that
+evening. It ran until 16:05 UTC the next day.</p>
+
+<h3 id="it-relayed-every-first-hop-it-heard-and-every-relay-got-out">It relayed every first hop it heard, and every relay got out</h3>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/relays_per_hour.png" alt="Bar chart of KD3CCO-1 relays decoded at my iGate per hour, from 21:00 UTC on December 26 to 15:00 UTC on December 27. About 6 in the partial first hour, 52 and 47 in the next two, 14 at midnight, then a steady 6 to 10 per hour through the night and morning. A dashed line at 23:12 UTC marks the setup move and digi-pi-ter reboot, 23:11 to 23:13 UTC." /></p>
+
+<p><strong>Reading the chart.</strong> Each bar is one hour, in UTC, and its height is the
+number of the digi-pi-ter’s relays my iGate decoded in that hour. The tall bars at
+the start are the FT5DR beaconing once a minute; shortly after 00:00 UTC it
+dropped to once every 10 minutes, and from there the count is steady. A
+station that hung, crashed or lost its radio would show as a gap; the only
+break is the two minutes at the move.</p>
+
+<ul>
+  <li><strong>Every relay was a first hop.</strong> All 164 relays in the digi-pi-ter’s log were
+<code class="language-plaintext highlighter-rouge">WIDE1-1</code> requests, from KD3CCO-7 (144), KD3CCO-10 (18) and W3TM-9 (2).</li>
+  <li><strong>Every relay was decoded at my iGate</strong>, 164 of 164, at a level of 62 to
+81, median 65. My iGate heard the original directly for 146 of them; the
+other 18 are my iGate’s own beacons, which it cannot hear itself send.</li>
+  <li><strong>Every one of its own beacons was decoded at my iGate</strong>, 102 of 102.</li>
+  <li><strong>It relayed fast.</strong> Median 0 s and never more than 1 s from hearing a
+packet to sending the relay. A relay that waits risks landing on top of
+the next station’s transmission.</li>
+</ul>
+
+<h3 id="w3tm-9">W3TM-9</h3>
+
+<p>At 14:15:38 and 14:21:37 UTC the digi-pi-ter relayed W3TM-9’s first hop. His
+packets carry <code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code>, the digi-pi-ter heard them directly, and it sent
+each one back out in under a second as <code class="language-plaintext highlighter-rouge">W3TM-9&gt;...,KD3CCO-1*,WIDE2-1</code>. My
+iGate decoded both his originals and both relays. W3TM was one of the
+volunteer examiners at my first license exam, so that one made me smile.</p>
+
+<p>The digi-pi-ter decoded 3 of the 7 packets my iGate heard directly from W3TM-9
+during the run. A mobile moves in and out of an indoor signal stick’s
+reach, and the digi-pi-ter relays only what it hears.</p>
+
+<h3 id="what-the-digi-pi-ter-heard-against-my-igate">What the digi-pi-ter heard, against my iGate</h3>
+
+<p>My iGate is the better receiver by design, with an outdoor antenna where
+the digi-pi-ter has a signal stick by a window. Comparing the two shows how far the digi-pi-ter’s
+own ears reach.</p>
+
+<p><img src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/receive_vs_pigate.png" alt="Horizontal bar chart of the share of each fixed station's packets that my iGate heard directly which the digi-pi-ter also decoded, stations ordered by distance. KD3CCO-7, same house, 144 of 144. W3TM-10, 4 km, 10 of 12. W3YA-1, 9 km, 53 of 56. K3DNA, 26 km, 1 of 7. WO3T-1, 40 km, 5 of 250. W3VO-1, 58 km, 0 of 12. N3SNN-3, 74 km, 10 of 14. N3DXC-2, 97 km, 2 of 55." /></p>
+
+<p><strong>Reading the chart.</strong> Each bar is one station, nearest at the top, with its
+distance from my house. The denominator is the packets my iGate decoded
+straight from that station, with no digipeater between; the blue length and
+the count are how many of those same packets the digi-pi-ter also decoded. A full
+bar means the digi-pi-ter missed nothing my iGate heard; an empty bar means it
+heard none. A digipeater can only relay what it decodes, so these bars are
+its reach on receive.</p>
+
+<p><a href="/hamradio/assets/aprs-digi-pi-ter-zero-2026-12_map.html" target="_blank" rel="noopener"><img class="no-zoom" src="/hamradio/assets/images/aprs-digi-pi-ter-zero-2026-12/heard_map.png" alt="OpenStreetMap of central Pennsylvania with my house marked as a pentagon, labeled KD3CCO-1 digi-pi-ter and KD3CCO-10 iGate. Lines run to each fixed station my iGate heard directly, labeled with how many of its packets the digi-pi-ter decoded and its distance. Solid blue lines to W3TM-10 (10 of 12, 4 km), W3YA-1 (53 of 56, 9 km) and N3SNN-3 (10 of 14, 74 km to the north). Gray dashed lines to K3DNA (1 of 7, 26 km), WO3T-1 (5 of 250, 40 km), W3VO-1 (0 of 12, 58 km) and N3DXC-2 (2 of 55, 97 km)." /></a></p>
+
+<p><strong>Reading the map.</strong> The pentagon is my house, where both the digi-pi-ter and my
+iGate sat. A solid blue line means the digi-pi-ter decoded at least half of what my
+iGate heard directly from that station; a gray dashed line, fewer than half.
+Click the map for the interactive version.</p>
+
+<ul>
+  <li><strong>Close in, the digi-pi-ter hears nearly everything.</strong> KD3CCO-7, W3TM-10 and
+W3YA-1 at 9 km, 207 of 212 together.</li>
+  <li><strong>The digipeaters to the southwest and west are another matter.</strong> WO3T-1
+was the station my iGate heard most in this window, 250 packets direct,
+and the digi-pi-ter decoded 5. W3VO-1, K3DNA and N3DXC-2 fared about the same.
+My iGate’s outdoor antenna clears what a signal stick behind a window
+does not.</li>
+  <li><strong>N3SNN-3, 74 km north, is the exception</strong>, 10 of 14. One window and one
+night are not enough to say why.</li>
+  <li><strong>The digi-pi-ter heard nothing directly that my iGate missed</strong>, which is what
+the better antenna should give.</li>
+</ul>
+
+<p>The other 511 of the digi-pi-ter’s 729 decoded packets came by way of W3YA-1, the
+digipeater on Pine Grove Mountain, which is how most of the area’s traffic
+reaches a low indoor antenna here.</p>
+
+<h3 id="duplicates-are-the-cost-of-fill-in-where-coverage-is-good">Duplicates are the cost of fill-in where coverage is good</h3>
+
+<p>This area already has W3YA-1, and W3YA-1 also answers <code class="language-plaintext highlighter-rouge">WIDE1-1</code>. Of the
+231 relays my iGate heard, it also heard W3YA-1 take the same packet’s first
+hop within 30 seconds for at least 95. On those packets both digipeaters
+transmitted, and one of the two transmissions added nothing.</p>
+
+<p>No wide digipeater took the second hop from a KD3CCO-1 relay; my iGate
+logged none. They had already heard the original, or W3YA-1’s copy, and
+dropped the digi-pi-ter’s as a duplicate. That is the network doing its job, and it
+is why fill-in belongs where the big digipeaters do not reach, rather than
+in a house they already cover. Here it was a test, and I kept it to one
+night.</p>
+
+<h3 id="health-over-the-run">Health over the run</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Check, at the end of the run</th>
+      <th>Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Uptime since the move</td>
+      <td>16.9 h</td>
+    </tr>
+    <tr>
+      <td>Restarts of the digipeater service</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Restarts of the web monitor</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Pi under-voltage or throttling flags</td>
+      <td>none (<code class="language-plaintext highlighter-rouge">throttled=0x0</code>)</td>
+    </tr>
+    <tr>
+      <td>CPU temperature</td>
+      <td>38.6 °C</td>
+    </tr>
+    <tr>
+      <td>Watchdog</td>
+      <td>armed, 1 minute</td>
+    </tr>
+    <tr>
+      <td>Clock</td>
+      <td>NTP synchronized</td>
+    </tr>
+    <tr>
+      <td>Memory, Dire Wolf</td>
+      <td>10.7 MB</td>
+    </tr>
+    <tr>
+      <td>Memory, web monitor</td>
+      <td>29.8 MB at start, 30.6 MB at the end</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one figure read from the Pi at 16:05 UTC.
+Restarts count how many times systemd had to start a service again after it
+died; zero is the goal. The throttling flags are the Pi’s own record of a
+weak power supply or overheating since boot, and <code class="language-plaintext highlighter-rouge">0x0</code> means it never saw
+either. The Pi 3B+ first lowers its clock at 60 °C, so 38.6 °C leaves a lot
+of room. Memory is resident memory in RAM; a figure that stays flat over
+hours is the sign of a program that can run for weeks.</p>
+
+<p><strong>The reboot was me.</strong> At 23:13 UTC I moved the setup, which pulled the
+power. My iGate heard the digi-pi-ter’s last relay before the move at 23:11:26
+and its first after at 23:13:50. It came back on its own, on a read-only
+card, without anyone logging in. It was not a planned pulled-plug test, and
+one is still on the list.</p>
+
+<h2 id="how-the-numbers-were-made">How the numbers were made</h2>
+
+<p>Every figure here comes from two logs, compared packet by packet.</p>
+
+<ul>
+  <li><strong>The digi-pi-ter’s log</strong> is Dire Wolf’s output in the Pi’s system journal.
+It lives in memory, so it starts at the reboot.</li>
+  <li><strong>My iGate’s log</strong> is Dire Wolf’s log on KD3CCO-10, which covers the whole
+run.</li>
+</ul>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>for each packet in the digi-pi-ter's log after its clock was set (23:13:54 UTC):
+    a relay is a transmission with KD3CCO-1* in its path
+    match it in the iGate's log by sender, destination and contents,
+        within 8 s
+for each packet the iGate decoded straight from a station:
+    look for the same sender, destination and contents in the digi-pi-ter's log,
+        within 10 s
+</code></pre></div></div>
+
+<p>Two details matter. The digi-pi-ter has no battery-backed clock, so every boot
+starts at the time saved when the card was built, and the network corrects
+it about 45 seconds later; the 44 seconds of the digi-pi-ter’s log before that are
+dropped. And matching on contents, not timestamps alone, keeps a small
+difference between the two Pis’ clocks from mattering inside the window.</p>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>Range.</strong> 300 mW into a signal stick indoors was chosen to test the
+station, not to reach anything. My iGate is in the same house; it shows
+the relays are decodable, not how far they go.</li>
+  <li><strong>A pulled plug on purpose.</strong> The move rebooted it once and it came back.
+One unplanned reboot is one data point.</li>
+  <li><strong>A site radio.</strong> The VX-6R is the radio on the bench.</li>
+  <li><strong>Long-term stability.</strong> One overnight run is one overnight run. It
+supports a few hours as a backup, not unattended service for weeks.</li>
+  <li><strong>The squelch cause.</strong> The power bank result is one supply against one
+other supply. It is the fix I used, not a measurement of the noise.</li>
+  <li><strong>Transmit deviation.</strong> My iGate decoded every relay, which says the
+deviation is workable, not that it is right. That wants a second receiver.</li>
+</ul>
+
+<h2 id="whats-next">What’s next</h2>
+
+<ul>
+  <li>Back to call-only, so the digi-pi-ter stops adding copies of W3YA-1’s work.</li>
+  <li>Transmit deviation against a second receiver.</li>
+  <li>A deliberate pulled-plug test on the read-only root.</li>
+  <li>The same Zero on my iGate: its repository now has a <code class="language-plaintext highlighter-rouge">digirig-zero</code> radio
+profile and a <code class="language-plaintext highlighter-rouge">--variant zero</code> card build, written from what this card
+proved. It has not run on a Pi yet.</li>
+</ul>
+
+<h2 id="thanks">Thanks</h2>
+
+<p>Thanks to W3YA-1, WO3T-1, N3DXC-2 and N3SNN-3, whose digipeaters carried
+traffic through this whole test, to W3TM-10, K3DNA and W3VO-1, which my iGate
+heard all night, and to W3TM for the packets that made this run more fun
+than a test bench has any right to be.</p>
+
+<p>The build and the analysis were done with Claude Code.</p>
+
+  </main>
+
+  
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2027 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

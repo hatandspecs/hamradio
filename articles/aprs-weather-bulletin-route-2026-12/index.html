@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>The Route a Virginia Weather Bulletin Took to My Handheld | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="The Route a Virginia Weather Bulletin Took to My Handheld" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Documentation and Research" />
+<meta property="og:description" content="Documentation and Research" />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/aprs-weather-bulletin-route-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/aprs-weather-bulletin-route-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-27T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="The Route a Virginia Weather Bulletin Took to My Handheld" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-27T00:00:00+00:00","datePublished":"2026-12-27T00:00:00+00:00","description":"Documentation and Research","headline":"The Route a Virginia Weather Bulletin Took to My Handheld","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/aprs-weather-bulletin-route-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/aprs-weather-bulletin-route-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>The Route a Virginia Weather Bulletin Took to My Handheld</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 27, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <!-- Figures looked at 2026-12-27: no phone numbers or serials. Map: my
+house at its exact position; every other station at its broadcast position,
+3 decimals. Profiles (leg1..6) from tools/elevation_profile.py via
+bulletin_route.py in the iGate repo; digipeaters snapped to the highest
+ground within 300 m. -->
+
+<p>A National Weather Service bulletin sent by KR4GPI-4 in central Virginia
+reached my house on 2026-12-27 through five digipeaters, 504 km of hops to
+cover 283 km in a straight line. My Dire Wolf iGate, KD3CCO-10, logged the
+full digipeater trace of every copy it decoded, which is how I know the
+route. None of the six legs has a clear line of sight, even with every
+digipeater on an 80 ft tower: each one crosses a ridge.</p>
+
+<p>The bulletin was BLN2WX from the Sterling, Virginia forecast office
+(KLWX): first “FLOOD WATCH AREA UPDATED”, later “MULTIPLE HAZ IN FRCST
+AREA”. My FT5DR, KD3CCO-7, is in the same house as the iGate. The whole
+analysis took some networked sensors/systems, two prompts from an engineer to his computer (and a few refinements); that section
+is near the end.</p>
+
+<p><a href="/hamradio/assets/aprs-weather-bulletin-route-2026-12_map.html" target="_blank" rel="noopener"><img class="no-zoom" src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/route_map.png" alt="OpenStreetMap of Virginia, Maryland and central Pennsylvania. A solid red route with numbered legs runs from KR4GPI-4 near Charlottesville north to W4VA-13 (leg 1), north to N3KTX-4 near Hagerstown (leg 2), west to NJ3T-4 on Mt Davis (leg 3), north to N3DXC-2 (leg 4), southeast to WO3T-1 on Tussey Mountain (leg 5), and northeast to my house at State College, labeled KD3CCO-7 / KD3CCO-10 (leg 6). Gray dashed lines show the legs only the other copies used: W4VA-13 to WX4EMC near Fredericksburg and on to N3KTX-4; N3KTX-4 to K3ARL-6 and on to WO3T-1; W4VA-13 to KV3B-1 at Germantown, to N3KTX-1 near Baltimore, to K3DNA at Lewistown and on to WO3T-1; and N3DXC-2 directly to my house." /></a></p>
+
+<p>The route of the 07:15 and 15:44 UTC copies in red, legs numbered; gray
+dashes are legs only the other three copies used. Click the map for the
+interactive version.</p>
+
+<h2 id="five-copies-four-routes">Five copies, four routes</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Decoded (UTC)</th>
+      <th>Bulletin</th>
+      <th>Digipeaters, in the order they relayed it</th>
+      <th>Last hop</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>12-27 07:15:50</td>
+      <td>FLOOD WATCH AREA UPDATED</td>
+      <td>W4VA-13, N3KTX-4, NJ3T-4, N3DXC-2, WO3T-1</td>
+      <td>WO3T-1</td>
+    </tr>
+    <tr>
+      <td>12-27 15:44:30</td>
+      <td>FLOOD WATCH AREA UPDATED</td>
+      <td>W4VA-13, N3KTX-4, NJ3T-4, N3DXC-2, WO3T-1</td>
+      <td>WO3T-1</td>
+    </tr>
+    <tr>
+      <td>12-27 21:09:45</td>
+      <td>MULTIPLE HAZ IN FRCST AREA</td>
+      <td>W4VA-13, WX4EMC, N3KTX-4, NJ3T-4, N3DXC-2</td>
+      <td>N3DXC-2</td>
+    </tr>
+    <tr>
+      <td>12-27 21:09:46</td>
+      <td>MULTIPLE HAZ IN FRCST AREA</td>
+      <td>W4VA-13, WX4EMC, N3KTX-4, K3ARL-6, WO3T-1</td>
+      <td>WO3T-1</td>
+    </tr>
+    <tr>
+      <td>12-28 01:11:29</td>
+      <td>MULTIPLE HAZ IN FRCST AREA</td>
+      <td>W4VA-13, KV3B-1, N3KTX-1, K3DNA, WO3T-1</td>
+      <td>WO3T-1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one frame my iGate decoded over the air.
+Every digipeater that relays a frame writes its call into the path, so the
+list is the route in order, sender first. The last hop is the station my
+receiver actually heard. The two rows at 21:09 are one transmission: it
+split after N3KTX-4 and arrived by two routes one second apart.</p>
+
+<ul>
+  <li><strong>W4VA-13 took the first hop every time.</strong> After that the routes vary.</li>
+  <li><strong>Four of five came in through WO3T-1</strong>, 40 km from me on Tussey
+Mountain. One came straight from N3DXC-2, 97 km away.</li>
+  <li><strong>Five relays is more than the usual path asks for.</strong> Most stations use
+<code class="language-plaintext highlighter-rouge">WIDE1-1,WIDE2-1</code> or <code class="language-plaintext highlighter-rouge">WIDE2-2</code>. The frame records who used the path, not
+what KR4GPI-4 set, so I cannot say which settings allowed five.</li>
+</ul>
+
+<h2 id="every-leg-crosses-a-ridge">Every leg crosses a ridge</h2>
+
+<p><img src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/leg1_profile.png" alt="Terrain profile, leg 1, KR4GPI-4 to W4VA-13, 66.6 km. Gray terrain drawn with earth curvature, a blue direct path between antennas on 80 ft towers inside a pale blue first Fresnel zone, and a dashed orange line over the ridges that block it: one ridge 496 ft above the direct path at 20.7 km, 15 dB." /></p>
+
+<p><img src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/leg2_profile.png" alt="Terrain profile, leg 2, W4VA-13 to N3KTX-4, 103.2 km. Gray terrain drawn with earth curvature, a blue direct path between antennas on 80 ft towers inside a pale blue first Fresnel zone, and a dashed orange line over the ridges that block it: a ridge 820 ft above the direct path at 37.6 km, 17 dB, and a smaller ridge near W4VA-13, 8 dB; 26 dB in all." /></p>
+
+<p><img src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/leg3_profile.png" alt="Terrain profile, leg 3, N3KTX-4 to NJ3T-4, 104.4 km. Gray terrain drawn with earth curvature, a blue direct path between antennas on 80 ft towers inside a pale blue first Fresnel zone, and a dashed orange line over the ridges that block it: the ground rises toward NJ3T-4 on Mt Davis, with ridges of 9 dB and 7 dB and a 3 dB Fresnel-zone intrusion; 19 dB in all." /></p>
+
+<p><img src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/leg4_profile.png" alt="Terrain profile, leg 4, NJ3T-4 to N3DXC-2, 111.6 km. Gray terrain drawn with earth curvature, a blue direct path between antennas on 80 ft towers inside a pale blue first Fresnel zone, and a dashed orange line over the ridges that block it: one broad ridge mid-path, 668 ft above the direct path at 49.4 km, 15 dB plus two Fresnel-zone intrusions; 20 dB in all." /></p>
+
+<p><img src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/leg5_profile.png" alt="Terrain profile, leg 5, N3DXC-2 to WO3T-1, 78.2 km. Gray terrain drawn with earth curvature, a blue direct path between antennas on 80 ft towers inside a pale blue first Fresnel zone, and a dashed orange line over the ridges that block it: ridges of 6 and 13 dB, the higher 415 ft above the direct path at 50 km, and a 6 dB Fresnel-zone intrusion; 25 dB in all." /></p>
+
+<p><img src="/hamradio/assets/images/aprs-weather-bulletin-route-2026-12/leg6_profile.png" alt="Terrain profile, leg 6, WO3T-1 to KD3CCO-7, 40.5 km. Gray terrain drawn with earth curvature, a blue direct path between antennas on 80 ft towers inside a pale blue first Fresnel zone, and a dashed orange line over the ridges that block it: from WO3T-1 at 2,349 ft the path falls across a valley to a ridge 739 ft above the direct path 6 km from my house, 23 dB, plus a 4 dB Fresnel-zone intrusion; 27 dB in all." /></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Leg</th>
+      <th>From, to</th>
+      <th>Length</th>
+      <th>Highest terrain above the direct path, 80 ft towers</th>
+      <th>Ridge loss, Epstein-Peterson / Deygout</th>
+      <th>Tower height for line of sight</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>KR4GPI-4, W4VA-13</td>
+      <td>66.6 km</td>
+      <td>496 ft, at 20.7 km</td>
+      <td>15 / 15 dB</td>
+      <td>576 ft</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>W4VA-13, N3KTX-4</td>
+      <td>103.2 km</td>
+      <td>820 ft, at 37.6 km</td>
+      <td>25 / 26 dB</td>
+      <td>900 ft</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>N3KTX-4, NJ3T-4</td>
+      <td>104.4 km</td>
+      <td>202 ft, at 58.6 km</td>
+      <td>15 / 19 dB</td>
+      <td>282 ft</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>NJ3T-4, N3DXC-2</td>
+      <td>111.6 km</td>
+      <td>668 ft, at 49.4 km</td>
+      <td>15 / 20 dB</td>
+      <td>748 ft</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>N3DXC-2, WO3T-1</td>
+      <td>78.2 km</td>
+      <td>415 ft, at 50.0 km</td>
+      <td>18 / 25 dB</td>
+      <td>495 ft</td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>WO3T-1, KD3CCO-7</td>
+      <td>40.5 km</td>
+      <td>739 ft, at 34.5 km (6 km from my house)</td>
+      <td>23 / 27 dB</td>
+      <td>about 5,100 ft at WO3T-1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the profiles and the table.</strong> The gray silhouette is the ground
+between the two stations, drawn with the earth’s curvature, so a long leg
+shows the bulge in the middle. The solid blue line is the direct path
+between the antennas. Mountaintop digipeaters are usually on towers, so I
+drew every one 80 ft up, a generous typical height rather than a known one,
+and my handheld 5 ft up. The pale blue band around the line is the first
+Fresnel zone at 144.39 MHz, the region a VHF link wants mostly clear.
+Terrain above the blue line blocks the direct path. The dashed orange line
+is the likely path over the ridges, and each orange dot is labeled with the
+extra loss that ridge costs; a hollow dot is a ridge below the direct path
+that costs signal only by intruding into the zone. The ridge-loss column is
+the total from two standard ways of estimating it, on top of free-space loss
+of 108 to 117 dB over these distances; zero would mean a clear path. The
+last column does not depend on the 80 ft assumption: it is the height both
+towers would need for the direct path to clear the terrain.</p>
+
+<p>No leg clears. Compared with antennas on an ordinary 33 ft mast, 80 ft lowers each
+shortfall by only about 47 ft and the ridge loss by at most 6 dB. Line of
+sight would take towers of 280 to 900 ft at both ends of legs 1 to 5. Leg 6
+cannot be fixed from WO3T-1’s end at all: the ridge is 6 km from my house,
+so only height at my end would clear it. A 2 m signal gets past a ridge by
+bending over its crest, and the estimates put that cost at 15 to 27 dB per
+leg. That is the likely mechanism here, and it is an inference: the
+estimates are a model, and I have no transmit powers or signal levels to
+check them against.</p>
+
+<h2 id="what-my-own-log-has-that-aprs-is-does-not">What my own log has that APRS-IS does not</h2>
+
+<p><strong>APRS-IS keeps one copy.</strong> The servers drop any copy of a packet they saw
+in the last 30 seconds, so the second copy at 21:09:46 exists only in my
+log. KR4GPI-4 also puts the same bulletins straight onto APRS-IS through
+its own internet gateway, KR4GPI-P5, so a map built from APRS-IS can show
+the bulletin with no radio path at all.</p>
+
+<p><strong>Dire Wolf writes the whole frame.</strong> My iGate runs Dire Wolf on a
+Raspberry Pi, and its log has every frame it decoded, with the full path
+and the time. From it I get the route, the time of each copy, and which
+digipeaters carried it. The web monitor on my pi-gate keeps only the last
+few minutes of events, so a question like this one goes to the log on the
+Pi.</p>
+
+<h2 id="computer-trace-that-bulletin-star-trek-engineering-at-my-desk">“Computer, trace that bulletin”: Star Trek engineering at my desk</h2>
+
+<p>This analysis was done start to end with Claude Code, two prompts and a few refinements. I usually use Claude Code iteratively over many hours while doing projects. It saves time, structures my writing, makes this hobby fit into the time I have for it, and it is very good at finding blind spots in my own thinking and gaps in my knowledge. I am learning and doing more, faster, as a “chief engineer” talking to his computer than ever before.</p>
+
+<p>Claude Code already had what it needed on my laptop:</p>
+
+<ul>
+  <li><strong>The pi-gate itself</strong>, KD3CCO-10, with Dire Wolf logging every frame it decodes.</li>
+  <li><strong>SSH access to the pi-gate</strong>, a permission I allow Claude Code on this laptop.</li>
+  <li><strong>Detailed instructions in my local repos</strong> for accessing the pi-gate and for doing this type of analysis.</li>
+  <li><strong>Examples of maps and terrain profiles</strong> in my other code repos, from earlier articles.</li>
+  <li><strong>An aprs.fi API key</strong> on the laptop, for the stations’ positions, with instructions in my iGate repo for querying aprs.fi from a script.</li>
+  <li><strong>Public elevation data</strong>, AWS Terrain Tiles, for the terrain profiles. My other projects already read elevation data from scripts, and the terrain-profile tool from an earlier article did the work here.</li>
+</ul>
+
+<p>Most of that list is documentation, not hardware or a better model. Every one of my repositories starts with an AGENTS.md file that records how the project works, where it stands, and the mistakes that cost me time, and I keep it current at the end of each session instead of saving it for later. I write the design document before the code, and findings go into a lab notebook as I get them. Those habits have made AI more useful to me than waiting for a better AI to come along would have. In my opinion, a simpler model on the smallest subscription, working from good documentation, can do more than a more powerful model on a bigger subscription working without it.</p>
+
+<p>I also write a lot down. Scientific and engineering practice both teach recording failures as well as successes, and time and expedience usually leave that undone. Doing it anyway has turned out to be powerful. What the AI can do very fast is read a lot, so notes a person would call long-winded are often just better context for the model.</p>
+
+<p>So I was simply able to ask Claude:</p>
+
+<blockquote>
+  <p>“Please access my KD3CCO-10 pi-gate and find the path a bulletin from KR4GPI-4 took to reach me.”</p>
+</blockquote>
+
+<p>Claude Code accessed the pi-gate and found the path in its logs, then pulled the stations’ positions from aprs.fi and the terrain from AWS Terrain Tiles with my existing terrain-profile tool. Then because it’s not every day I get a five-hop APRS bulletin from Virginia, I asked:</p>
+
+<blockquote>
+  <p>“Please make a short APRS article about this for my hamradio blog.  It’s marginally interesting and shows how it could be useful to run your own direwolf pi-gate!  Create a map showing the route that the bulletin took from the sender to my kd3cco-7 HT at my QTH, and also for each leg of the path, show the terrain profile.”</p>
+</blockquote>
+
+<p>The table answers the first prompt; the map and the terrain profiles above answer the second.</p>
+
+<h2 id="how-the-numbers-were-made">How the numbers were made</h2>
+
+<ul>
+  <li><strong>Paths and times</strong> are the five <code class="language-plaintext highlighter-rouge">[rx&gt;ig]</code> lines for KR4GPI-4 in
+<code class="language-plaintext highlighter-rouge">run/direwolf.log</code> on my pi-gate, 2026-12-27. Dire Wolf stamps them in
+local time; the table converts to UTC.</li>
+  <li><strong>Positions</strong> come from aprs.fi on 2026-12-28 UTC, each station’s own
+broadcast position, rounded to 3 decimals (about 100 m). KR4GPI-4 sends an
+ambiguous position, to the whole minute, and the rounded point sits inside
+that box. My house is at its exact position.</li>
+  <li><strong>Terrain</strong> comes from the public AWS Terrain Tiles at zoom 12, about
+29 m per pixel, read by <code class="language-plaintext highlighter-rouge">tools/elevation_profile.py</code>, the same tool as my
+<a href="/hamradio/articles/2m-hill-pop-williamsport/">2 m hill-pop article</a>.
+It fetches whole tiles about 10 km on a side, so no station’s position is
+sent to an elevation service. Each leg has 800 points along the great
+circle, with a 4/3 effective earth radius, the standard allowance for how
+the atmosphere bends VHF.</li>
+  <li><strong>Sites.</strong> Each digipeater is moved to the highest ground within 300 m of
+its broadcast position, as in the hill-pop article, and drawn 80 ft up
+rather than that article’s 33 ft, because mountaintop digipeaters are
+usually on towers. My handheld is at the house’s exact position, 5 ft up.</li>
+  <li><strong>Tower height for line of sight</strong> is found by raising both antennas
+together until the direct path clears every point; on leg 6 only
+WO3T-1’s end rises, since my handheld stays at 5 ft.</li>
+  <li><strong>Ridge loss</strong> is Epstein-Peterson and Deygout, two levels, as the tool
+computes them.</li>
+  <li><strong>The script</strong> is <code class="language-plaintext highlighter-rouge">analysis/bulletin_route.py</code>, in the private working
+copy of my pi-gate repository, available on request.</li>
+</ul>
+
+<h2 id="what-this-does-not-establish">What this does not establish</h2>
+
+<ul>
+  <li><strong>Antenna heights.</strong> 80 ft is an assumption for every digipeater. Real
+heights shift each leg’s ridge loss by a few dB; the last table column
+shows how tall they would have to be to change the line-of-sight answer.</li>
+  <li><strong>Signal levels.</strong> The ridge losses are model estimates. Without each
+station’s transmit power and a measured level, there is no link budget to
+check them against.</li>
+  <li><strong>The other routes’ terrain.</strong> Only the red route has profiles.</li>
+  <li><strong>Whether this is the usual route.</strong> Five copies on one day. Two took the
+red route; that is two observations, not a rate.</li>
+  <li><strong>Which copy my handheld displayed.</strong> I did not record it. The times
+above are my iGate’s, on an outdoor antenna at 27 ft.</li>
+</ul>
+
+
+  </main>
+
+  
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2027 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

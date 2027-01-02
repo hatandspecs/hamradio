@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>APRS Digi-Pi-ter: a Raspberry Pi Digipeater on One SD Card | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="APRS Digi-Pi-ter: a Raspberry Pi Digipeater on One SD Card" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Documentation and Research" />
+<meta property="og:description" content="Documentation and Research" />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/guides/aprs-digi-pi-ter/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/guides/aprs-digi-pi-ter/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2027-01-02T04:39:47+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="APRS Digi-Pi-ter: a Raspberry Pi Digipeater on One SD Card" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2027-01-02T04:39:47+00:00","datePublished":"2027-01-02T04:39:47+00:00","description":"Documentation and Research","headline":"APRS Digi-Pi-ter: a Raspberry Pi Digipeater on One SD Card","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/guides/aprs-digi-pi-ter/"},"url":"https://hatandspecs.github.io/hamradio/guides/aprs-digi-pi-ter/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>APRS Digi-Pi-ter: a Raspberry Pi Digipeater on One SD Card</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Last checked: December 27, 2026
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+      </p>
+    
+  </header>
+
+  <main>
+    <div class="guide-box" style="border-left: 4px solid #2a78d6; padding: 0.6rem 1rem; margin: 1rem 0 1.5rem; background: #f4f7fb;">
+  <strong>Build guide.</strong>
+  Status: built, partly measured, last checked against its articles December 27, 2026.
+  Source articles: <a href="/hamradio/articles/aprs-digi-pi-ter-zero-2026-12/">A Raspberry Pi Digipeater on a Digirig Zero: Build, First Tests and an Overnight Soak</a>; <a href="/hamradio/articles/digipeater-frame-length-threshold/">The Digipeater That Cannot Relay My Messages</a>.
+</div>
+    <!-- Variant A followed on hardware 2026-12-26 and 2026-12-27, through an
+18.8 h fill-in soak. Variants B and C built and flashed, not yet followed
+on hardware; the guide says so where it matters. -->
+
+<p>A digi-pi-ter is a Raspberry Pi that does the job of a hardware TNC in an
+APRS digipeater. It listens on 144.390 MHz and repeats the packets that ask
+to be relayed, so handhelds and cars out of an iGate’s reach still reach the
+network. It runs Dire Wolf on a Raspberry Pi 3B+ and drives a 2 m radio
+through a Digirig, either the USB Digirig Lite or the Digirig Zero HAT. The
+station is one settings file on the card’s boot partition, so the card can
+be reconfigured from any computer with a card reader, and a read-only root
+filesystem means a pulled plug does not corrupt it.</p>
+
+<p>The code, the bench tests and the full settings reference are in the
+<a href="https://github.com/hatandspecs/aprs-digi-pi-ter">aprs-digi-pi-ter repository</a>
+on GitHub.</p>
+
+<p><strong>Where it stands.</strong> Variant A is on the air as KD3CCO-1, a Pi 3B+ with a
+Digirig Zero and a VX-6R at 300 mW, since 2026-12-26. First boot, receive,
+call-only relaying, the web monitor and an 18.8 hour fill-in soak are
+checked on hardware: every relay in the digi-pi-ter’s log was decoded by a second
+receiver, 164 of 164, with no service restarts. Variants B and C have been
+built and flashed, not yet run through this guide. The results and the fixes
+that came out of them are in
+<a href="/hamradio/articles/aprs-digi-pi-ter-zero-2026-12/">the Digirig Zero article</a>.</p>
+
+<h2 id="three-hardware-variants">Three hardware variants</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Variant</th>
+      <th>Computer</th>
+      <th>Radio interface</th>
+      <th>UPS HAT</th>
+      <th>Build command</th>
+      <th>Bench test in the repository</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A</td>
+      <td>Pi 3B+</td>
+      <td>Digirig Zero HAT, radio on port A</td>
+      <td>no (cannot stack)</td>
+      <td><code class="language-plaintext highlighter-rouge">./build_image.sh --variant zero build PROFILE TXTAIL=30</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BENCH-TEST-ZERO.md</code></td>
+    </tr>
+    <tr>
+      <td>B</td>
+      <td>Pi 3B+</td>
+      <td>Digirig Lite on USB</td>
+      <td>no</td>
+      <td><code class="language-plaintext highlighter-rouge">./build_image.sh build PROFILE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BENCH-TEST.md</code></td>
+    </tr>
+    <tr>
+      <td>C</td>
+      <td>Pi 3B+</td>
+      <td>Digirig Lite on USB</td>
+      <td>PiShop UPS HAT</td>
+      <td><code class="language-plaintext highlighter-rouge">./build_image.sh build PROFILE</code></td>
+      <td><code class="language-plaintext highlighter-rouge">BENCH-TEST.md</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one way to build the station. B and C use
+the same card: it looks for the UPS HAT at every boot and acts on a mains
+loss only when the HAT is there, so the same SD card moves between a bare
+Pi and one with the HAT. A is a separate card, with its own image and host
+name, because the Zero needs 64-bit Raspberry Pi OS, a vendor driver, and
+the GPIO pin the UPS HAT uses.</p>
+
+<p><strong>Why A cannot have the UPS HAT.</strong> The HAT’s power-cut line is GPIO18, and
+GPIO18 is the Zero’s I2S bit clock. Variant A has no clean shutdown on a
+mains loss and no battery-backed clock; it relies on the read-only root for
+the card and on NTP for the time.</p>
+
+<h2 id="design-summary">Design summary</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Software</td>
+      <td>Dire Wolf 1.7 from Debian, installed by first boot; the card’s own scripts and services around it</td>
+    </tr>
+    <tr>
+      <td>Settings</td>
+      <td><code class="language-plaintext highlighter-rouge">digipeater.conf</code> on the boot partition: callsign, digipeat mode, timing, beacon, audio levels</td>
+    </tr>
+    <tr>
+      <td>Stations</td>
+      <td>Profiles carried on every card, switched with <code class="language-plaintext highlighter-rouge">sudo digi-config use NAME</code></td>
+    </tr>
+    <tr>
+      <td>Digipeat modes</td>
+      <td><code class="language-plaintext highlighter-rouge">listen</code>, <code class="language-plaintext highlighter-rouge">call-only</code> (the bench default), <code class="language-plaintext highlighter-rouge">fill-in</code>, <code class="language-plaintext highlighter-rouge">wide</code>, <code class="language-plaintext highlighter-rouge">custom</code> (a KPC-3’s exact aliases)</td>
+    </tr>
+    <tr>
+      <td>Card protection</td>
+      <td>Read-only root (<code class="language-plaintext highlighter-rouge">overlayroot</code>): writes go to RAM</td>
+    </tr>
+    <tr>
+      <td>Recovery</td>
+      <td>Hardware watchdog, panic reboot, and a systemd watchdog on the web monitor</td>
+    </tr>
+    <tr>
+      <td>PTT</td>
+      <td>A: RTS on <code class="language-plaintext highlighter-rouge">/dev/ttySC0</code>. B and C: CM108 GPIO 3 on the Digirig Lite</td>
+    </tr>
+    <tr>
+      <td>Audio device</td>
+      <td>A: the vendor’s <code class="language-plaintext highlighter-rouge">radioA</code>. B and C: the Digirig Lite, found by USB id</td>
+    </tr>
+    <tr>
+      <td>Operating system</td>
+      <td>A: Raspberry Pi OS Lite 64-bit. B and C: 32-bit</td>
+    </tr>
+    <tr>
+      <td>Clock</td>
+      <td>C: DS3231 on the HAT. A and B: NTP once on a network with internet</td>
+    </tr>
+    <tr>
+      <td>Logs</td>
+      <td>Dire Wolf’s daily log of every decoded frame, archived to the card daily</td>
+    </tr>
+    <tr>
+      <td>Access</td>
+      <td>SSH, and a read-only web monitor on port 8080</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="materials">Materials</h2>
+
+<p>Every variant:</p>
+
+<ul>
+  <li>Raspberry Pi 3B+, a case that fits what goes on the header, and a 5 V
+2.5 A Raspberry Pi wall supply</li>
+  <li>microSD card, 8 GB or more, a name brand</li>
+  <li>A 2 m FM radio that takes external PTT, and the Digirig cable made for it</li>
+  <li>A 2 m antenna and coax</li>
+  <li>An amateur license; the digipeater transmits under it</li>
+</ul>
+
+<p>Variant A adds:</p>
+
+<ul>
+  <li>Digirig Zero HAT</li>
+</ul>
+
+<p>Variant B adds:</p>
+
+<ul>
+  <li>Digirig Lite and a short USB cable</li>
+</ul>
+
+<p>Variant C adds:</p>
+
+<ul>
+  <li>Digirig Lite and a short USB cable</li>
+  <li>PiShop UPS HAT with its cell</li>
+</ul>
+
+<p>For the bench, all variants: a dummy load or attenuator sized to the radio’s
+power, and a second receiver to listen to the relays. My pi-gate was the
+second receiver.</p>
+
+<h2 id="tools">Tools</h2>
+
+<ul>
+  <li>A Linux computer with <code class="language-plaintext highlighter-rouge">sudo</code>, <code class="language-plaintext highlighter-rouge">git</code>, <code class="language-plaintext highlighter-rouge">curl</code>, <code class="language-plaintext highlighter-rouge">xz</code>, <code class="language-plaintext highlighter-rouge">rsync</code>, <code class="language-plaintext highlighter-rouge">openssl</code>,
+<code class="language-plaintext highlighter-rouge">losetup</code>, <code class="language-plaintext highlighter-rouge">mount</code> and <code class="language-plaintext highlighter-rouge">dd</code></li>
+  <li><code class="language-plaintext highlighter-rouge">docker</code> or <code class="language-plaintext highlighter-rouge">podman</code>, for the repository’s Dire Wolf test</li>
+  <li>A microSD card reader</li>
+  <li>WiFi with internet for first boot</li>
+</ul>
+
+<h2 id="steps">Steps</h2>
+
+<ol>
+  <li>
+    <p><strong>Clone the repository</strong> on the Linux computer.</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/hatandspecs/aprs-digi-pi-ter.git ~/git_repos/aprs-digi-pi-ter
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Add the secrets.</strong> Copy <code class="language-plaintext highlighter-rouge">build.secrets.example</code> to <code class="language-plaintext highlighter-rouge">build.secrets</code>
+and set <code class="language-plaintext highlighter-rouge">PI_USER_PASSWORD</code> and each WiFi network, in order of
+preference: the bench network first, a phone hotspot second if the site
+has no WiFi.</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> <span class="nb">cp </span>build.secrets.example build.secrets <span class="o">&amp;&amp;</span> <span class="nb">chmod </span>600 build.secrets
+</code></pre></div>    </div>
+  </li>
+  <li><strong>Set up the Pi in <code class="language-plaintext highlighter-rouge">build.conf</code>:</strong> <code class="language-plaintext highlighter-rouge">PI_WIFI_COUNTRY</code> (required, or WiFi
+stays off), <code class="language-plaintext highlighter-rouge">PI_SSH_PUBKEY</code>, and <code class="language-plaintext highlighter-rouge">PI_IMAGE_PATH</code> blank to download
+Raspberry Pi OS. Leave <code class="language-plaintext highlighter-rouge">PI_RTC = ds3231</code> for variants B and C: they are
+the same card, and without the HAT the clock overlay finds no chip and
+does nothing. Variant A reads <code class="language-plaintext highlighter-rouge">build-zero.conf</code> over <code class="language-plaintext highlighter-rouge">build.conf</code>,
+which already sets the 64-bit image, the host name <code class="language-plaintext highlighter-rouge">aprs-digi-zero</code>, no
+clock and no UPS.</li>
+  <li><strong>Make a profile for the station.</strong> Copy one of the examples in
+<code class="language-plaintext highlighter-rouge">profiles/</code> (<code class="language-plaintext highlighter-rouge">example-bench</code>, <code class="language-plaintext highlighter-rouge">example-home</code> or <code class="language-plaintext highlighter-rouge">example-wide</code>) to a new
+name and set <code class="language-plaintext highlighter-rouge">MYCALL</code>, <code class="language-plaintext highlighter-rouge">LICENSEE</code>, <code class="language-plaintext highlighter-rouge">CONTROL_OP</code>, <code class="language-plaintext highlighter-rouge">DIGI_MODE</code> (<code class="language-plaintext highlighter-rouge">call-only</code>
+for the bench), and the beacon. The examples ship with the placeholder
+<code class="language-plaintext highlighter-rouge">N0CALL</code>, which the build refuses. A profile for another licensee’s call leaves
+<code class="language-plaintext highlighter-rouge">CONTROL_OP</code> blank, and the build refuses it until it names the control
+operator.</li>
+  <li>
+    <p><strong>Variant A only: fetch the vendor software</strong> into the gitignored
+<code class="language-plaintext highlighter-rouge">vendor/</code> folder. The script checks it against the version the card was
+tested with and keeps a changed download beside it rather than over it.</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> tools/fetch_digirig_zero.sh
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Check, preview and test.</strong> <code class="language-plaintext highlighter-rouge">preview</code> prints the Dire Wolf
+configuration the settings produce; <code class="language-plaintext highlighter-rouge">test</code> runs the unit tests and the
+digipeat test against real Dire Wolf 1.7 in a container. For variant A,
+put <code class="language-plaintext highlighter-rouge">--variant zero</code> before each command and <code class="language-plaintext highlighter-rouge">TXTAIL=30</code> after the
+profile.</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> ./build_image.sh check PROFILE
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> ./build_image.sh preview PROFILE
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> ./build_image.sh <span class="nb">test</span>
+</code></pre></div>    </div>
+  </li>
+  <li>
+    <p><strong>Build and write the card.</strong> <code class="language-plaintext highlighter-rouge">flash</code> refuses anything that is not a
+removable disk and asks for the name twice. Find the card with <code class="language-plaintext highlighter-rouge">lsblk</code>
+and put its name in place of the placeholder <code class="language-plaintext highlighter-rouge">/dev/sdX</code>.</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> ./build_image.sh build PROFILE
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> ~/git_repos/aprs-digi-pi-ter <span class="o">&amp;&amp;</span> ./build_image.sh flash PROFILE /dev/sdX
+</code></pre></div>    </div>
+  </li>
+  <li><strong>Variant A: set the Zero’s DIP switches and seat it.</strong> Port A: 1, 3 and
+7 ON, 8 off. Port B: 1 and 3 ON. Switch 7 routes RTS to PTT; with it off
+the radio is never keyed and Dire Wolf still reports every transmission
+as sent. The radio cable goes in port A’s black AUDIO/PTT jack, the one
+nearer the barrel jack. The teal jack beside it is the serial port.</li>
+  <li><strong>Variant C: seat the UPS HAT</strong> with its cell charged.</li>
+  <li><strong>Set up the radio:</strong> 144.390 MHz FM, battery saver off, a transmit
+time-out timer (nothing in software can unkey a radio whose PTT line is
+held), squelch just closed, and the volume about where it would be for
+listening.</li>
+  <li><strong>Boot on the bench, with internet.</strong> Card in, radio cabled, power last,
+from a wall supply. First boot installs Dire Wolf and reboots into the
+read-only root. Variant A also upgrades the kernel, builds the Zero’s
+driver and reboots once or twice more; allow 20 to 30 minutes.</li>
+  <li>
+    <p><strong>Log in and check health.</strong></p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh digi@aprs-digi-zero.local
+</code></pre></div>    </div>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>digi-health
+</code></pre></div>    </div>
+
+    <p>For variants B and C the host is <code class="language-plaintext highlighter-rouge">aprs-digi.local</code>. The web monitor is
+at port 8080 of the same host.</p>
+  </li>
+  <li><strong>Set the receive level</strong> with the radio’s volume knob, against a known
+transmitter such as a handheld beaconing every minute. Dire Wolf
+reports an audio level for each decoded frame; about 50 is the target.</li>
+  <li><strong>Relay test in <code class="language-plaintext highlighter-rouge">call-only</code>.</strong> Set the handheld’s path to the digi-pi-ter’s
+call. Every beacon should come back marked with the digi-pi-ter’s call and a
+<code class="language-plaintext highlighter-rouge">*</code>, heard on the second receiver.</li>
+  <li>
+    <p><strong>Change modes as needed</strong>, on the running card:</p>
+
+    <div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>digi-config <span class="nb">set </span><span class="nv">DIGI_MODE</span><span class="o">=</span>fill-in
+</code></pre></div>    </div>
+
+    <p><code class="language-plaintext highlighter-rouge">digi-config</code> writes the setting to the card and restarts the
+digipeater, so it survives a reboot.</p>
+  </li>
+</ol>
+
+<h2 id="tests">Tests</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>How</th>
+      <th>Target</th>
+      <th>Variant A, 2026-12-26 and 27</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First boot complete</td>
+      <td><code class="language-plaintext highlighter-rouge">digi-health</code></td>
+      <td>every line <code class="language-plaintext highlighter-rouge">ok</code></td>
+      <td>all <code class="language-plaintext highlighter-rouge">ok</code></td>
+    </tr>
+    <tr>
+      <td>Sound card</td>
+      <td><code class="language-plaintext highlighter-rouge">aplay -l</code></td>
+      <td>A: card <code class="language-plaintext highlighter-rouge">DigirigZero</code>. B and C: the Digirig’s C-Media card</td>
+      <td>card 1 <code class="language-plaintext highlighter-rouge">DigirigZero</code></td>
+    </tr>
+    <tr>
+      <td>Rendered config</td>
+      <td><code class="language-plaintext highlighter-rouge">grep -E '^(ADEVICE\|PTT\|DIGIPEAT)' /run/digipeater/direwolf.conf</code></td>
+      <td>the interface’s device and PTT, and the mode’s rule</td>
+      <td><code class="language-plaintext highlighter-rouge">radioA</code>, <code class="language-plaintext highlighter-rouge">PTT /dev/ttySC0 RTS</code></td>
+    </tr>
+    <tr>
+      <td>PTT idle</td>
+      <td>A: <code class="language-plaintext highlighter-rouge">cat /proc/tty/driver/sc16is7xx</code></td>
+      <td>no <code class="language-plaintext highlighter-rouge">RTS</code> on line 0 while idle</td>
+      <td><code class="language-plaintext highlighter-rouge">CTS\|DTR</code>, no RTS</td>
+    </tr>
+    <tr>
+      <td>Receive level</td>
+      <td>the digi-pi-ter’s log while a known station beacons</td>
+      <td>about 50</td>
+      <td>46 to 50 after the volume knob</td>
+    </tr>
+    <tr>
+      <td>Relay heard</td>
+      <td>a second receiver during the <code class="language-plaintext highlighter-rouge">call-only</code> test</td>
+      <td>each beacon relayed, with the digi-pi-ter’s call and <code class="language-plaintext highlighter-rouge">*</code></td>
+      <td>every frame naming KD3CCO-1 after the switch; heard at the pi-gate at level 64 to 65</td>
+    </tr>
+    <tr>
+      <td>Web monitor</td>
+      <td><code class="language-plaintext highlighter-rouge">http://HOST.local:8080/</code></td>
+      <td>page loads; service active, watchdog armed</td>
+      <td>active, watchdog 90 s, 29.8 MB at start</td>
+    </tr>
+    <tr>
+      <td>Overnight soak</td>
+      <td>leave it in <code class="language-plaintext highlighter-rouge">fill-in</code> for a night; compare its log with a second receiver’s</td>
+      <td>every relay heard; no restarts; flat memory</td>
+      <td>164 of 164 relays and 102 of 102 beacons heard; 0 restarts in 16.9 h; web monitor 30.6 MB; <code class="language-plaintext highlighter-rouge">throttled=0x0</code></td>
+    </tr>
+    <tr>
+      <td>Power loss</td>
+      <td>unplug and replug</td>
+      <td>back on the air unattended</td>
+      <td>came back in under 2.5 min after an unplanned unplug; a planned test not yet run</td>
+    </tr>
+    <tr>
+      <td>Read-only root</td>
+      <td><code class="language-plaintext highlighter-rouge">findmnt -no OPTIONS /media/root-ro</code></td>
+      <td>starts with <code class="language-plaintext highlighter-rouge">ro</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ro</code></td>
+    </tr>
+    <tr>
+      <td>UPS, C only</td>
+      <td>pull mains with the Pi running</td>
+      <td>clean shutdown 60 s in; boots when mains returns</td>
+      <td>not yet run</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a check, in the order to run it after
+first boot. The last column is what variant A showed on its first evening
+and over the soak that followed; variants B and C get their own column when
+they are followed. A second receiver is any other station that logs what it
+decodes, such as an iGate. The PTT idle
+check reads the port’s state from the kernel without opening the port,
+because opening it raises RTS and keys the radio.</p>
+
+<h2 id="known-failure-modes">Known failure modes</h2>
+
+<ul>
+  <li><strong>First boot stops at <code class="language-plaintext highlighter-rouge">usermod: user 'digi' does not exist</code>.</strong> It ran
+before Raspberry Pi OS created the account. Fixed in the build on
+2026-12-26 (it now waits); on an older card, start it again with
+<code class="language-plaintext highlighter-rouge">sudo systemctl start --no-block digi-firstboot</code>.</li>
+  <li><strong>The radio’s squelch opens only while it is cabled to the Pi.</strong> A USB
+power bank did this to the VX-6R on variant A; a Raspberry Pi wall supply
+did not.</li>
+  <li><strong>Variant A’s PTT LED glows dimly with the radio off.</strong> Current into the
+radio’s microphone bias, not a key. With the radio on, it goes dark.</li>
+  <li><strong>Variant A keys the radio when anything opens <code class="language-plaintext highlighter-rouge">/dev/ttySC0</code>.</strong> Linux
+raises RTS on open. Read the port’s state from
+<code class="language-plaintext highlighter-rouge">/proc/tty/driver/sc16is7xx</code> instead, and restart the digipeater if
+something else had it open.</li>
+  <li><strong>Variant A transmits nothing while reporting every frame sent.</strong> DIP
+switch 7 is off.</li>
+  <li><strong>Variants B and C key permanently on plug-in.</strong> A 3-conductor plug in
+the Digirig Lite’s 4-conductor jack bridges PTT to ground; check the cable
+before the first boot.</li>
+  <li><strong>Logs carry a wrong time for the first minute after boot</strong> on variants A
+and B. With no battery-backed clock, the Pi starts at the time saved when
+the card was built and jumps to the right time when NTP answers, about
+45 s in.</li>
+  <li><strong>Two cards with the same profile run at once.</strong> Both transmit as the same
+call. Run one.</li>
+</ul>
+
+<h2 id="known-behavior">Known behavior</h2>
+
+<ul>
+  <li><strong>Half duplex.</strong> Dire Wolf decodes nothing while it transmits; a frame
+that arrives during a relay or beacon is lost.</li>
+  <li><strong>Duplicate suppression is what stops relay loops.</strong> Dire Wolf 1.7 does
+not check for its own call already used in a path; <code class="language-plaintext highlighter-rouge">DEDUPE</code> (30 s) stops
+a relay that comes back from being relayed again.</li>
+  <li><strong>Receive levels from two receivers are not comparable.</strong> Each radio’s
+volume sets its own scale.</li>
+  <li><strong>Fill-in under a wide digipeater duplicates its work.</strong> A wide
+digipeater that also answers <code class="language-plaintext highlighter-rouge">WIDE1-1</code> relays the same first hop, so both
+transmit. In the soak, W3YA-1 took the same first hop for at least 95 of
+231 relays. Run <code class="language-plaintext highlighter-rouge">fill-in</code> where the wide digipeaters do not reach, and
+<code class="language-plaintext highlighter-rouge">call-only</code> where they do.</li>
+  <li><strong>The journal lives in memory.</strong> A reboot loses the digi-pi-ter’s own log; the
+archive under <code class="language-plaintext highlighter-rouge">/media/root-ro/var/lib/digipeater/archive/</code> keeps each
+day’s log once the nightly job has copied it there, and nothing newer.</li>
+</ul>
+
+  </main>
+
+  
+  
+
+  <footer>
+    <hr>
+    <p>© 2027 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

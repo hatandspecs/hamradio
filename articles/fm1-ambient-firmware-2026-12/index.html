@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Generative Ambient Firmware for the M-VAVE FM-1 | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Generative Ambient Firmware for the M-VAVE FM-1" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="This is a non-ham radio related project." />
+<meta property="og:description" content="This is a non-ham radio related project." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/fm1-ambient-firmware-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/fm1-ambient-firmware-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-28T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Generative Ambient Firmware for the M-VAVE FM-1" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-28T00:00:00+00:00","datePublished":"2026-12-28T00:00:00+00:00","description":"This is a non-ham radio related project.","headline":"Generative Ambient Firmware for the M-VAVE FM-1","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/fm1-ambient-firmware-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/fm1-ambient-firmware-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Generative Ambient Firmware for the M-VAVE FM-1</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 28, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>This is a non-ham radio related project.</p>
+
+<p><img src="/hamradio/assets/images/fm1-ambient-firmware-2026-12/aurora.webp" alt="A night scene in indigo, blue and violet: an aurora above dark hills, and an amber moon with a ring around it reflected in still water. The word AMBIENT is at the bottom." width="480" style="display: block; margin: 0 auto; max-width: 100%; height: auto;" /></p>
+
+<p><em>The picture for Ambient, drawn by a script in the colors of its screens. The ring
+around the moon stands for the filter’s resonance, and the reflection for the echo
+and reverb.</em></p>
+
+<p>I built custom firmware that turns the M-VAVE FM-1, a
+<a href="https://www.synthtopia.com/content/2026/07/13/m-vave-introduces-fm-1-fm-pocket-synthesizer/">pocket FM synthesizer</a>
+with 27 keys, into an instrument for generative ambient soundscapes. I
+wanted something for meditation and quiet listening that plays by itself
+and that I can steer by hand while it plays. It has 48 patches, a scale
+selector, a flexible arpeggiator, very long reverbs and two filters. It
+replaces the factory firmware, including its FM engine, and the factory
+firmware can be restored from a backup.</p>
+
+<p><strong><a href="https://hatandspecs.github.io/generative-ambient-fm1-firmware/">Ambient also runs in a web browser</a></strong>,
+so it can be played without an FM-1. <a href="#six-clips">Six clips</a> below show how it
+sounds on the real one.</p>
+
+<p>It is one of more than 600 community-made firmwares for the FM-1 on
+<a href="#the-firmware-hub">The Firmware Hub</a>.</p>
+
+<p>This article covers version 0.1.1. On the FM-1’s screen the firmware is called
+AMBIENT.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Link</th>
+      <th>What is there</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="https://hatandspecs.github.io/generative-ambient-fm1-firmware/">Web emulator</a></td>
+      <td>The firmware itself, playable in a browser</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/hatandspecs/generative-ambient-fm1-firmware">GitHub repository</a></td>
+      <td>The source code, and a README with every step for loading it</td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/hatandspecs/generative-ambient-fm1-firmware/blob/main/docs/manual.md">User manual</a></td>
+      <td>A quick start, then every control and patch. Also a <a href="https://github.com/hatandspecs/generative-ambient-fm1-firmware/releases/latest/download/ambient-manual-letter.pdf">PDF for letter paper</a></td>
+    </tr>
+    <tr>
+      <td><a href="https://github.com/hatandspecs/generative-ambient-fm1-firmware/releases/latest">Latest release</a></td>
+      <td>The firmware file for the FM-1</td>
+    </tr>
+    <tr>
+      <td><a href="https://thefirmwarehub.com/firmware/ambient/">Ambient on The Firmware Hub</a></td>
+      <td>Its page in a collection of open-source FM-1 firmware, with an installer that runs in the browser</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><img src="/hamradio/assets/images/fm1-ambient-firmware-2026-12/panel.svg" alt="Drawing of the FM-1 front panel with the firmware's name for each control above the printed label in brackets. Knobs: Volume [MASTER], Resonance [SELECT], Patch [PRESETS], Cutoff [ALGORITHM] and Knobs 1 to 4. Buttons: Space [FX], Mood [SEL], Tone [ENV], Generator [LFO], Filter [EDIT], Show Scale [GLO], Home [HOME], Output [SAVE], Play [PLAY/STOP], Tempo [REC], Keys Down [OCT-] and Keys Up [OCT+]. ARP and SEQ are unused. Below are 27 keys, F to G." width="100%" /></p>
+
+<p><em>The front panel. The firmware’s name for each control is on top, and the label
+printed on the FM-1 is in brackets.</em></p>
+
+<p>I relabeled my own FM-1 to match, so I do not have to translate the printed names
+while I play:</p>
+
+<p><img src="/hamradio/assets/images/fm1-ambient-firmware-2026-12/relabeled-fm1.jpg" alt="Photo from above of a cream-colored FM-1 on a wooden table, playing. Printed labels are stuck on the panel: AMBIENT CUSTOM above the screen, RESONANCE, PATCH and CUTOFF at the knobs on the left, SPACE, MOOD, TONE, GEN, FILTER and SHOW SCALE above the top row of buttons, and OUTPUT, PLAY and TEMPO below the bottom row. The screen shows the patch CHROME DRIFT in the Mood view with the scale C Kurd 9. The keys that belong to the scale glow brighter than the others." width="100%" /></p>
+
+<p><em>My FM-1 with its new labels, playing CHROME DRIFT. GEN is Generator. Show Scale
+is on, so the brighter keys are the notes of the scale on the screen, C Kurd 9.</em></p>
+
+<p>Five buttons open five views: Space, Mood, Tone, Generator and Filter. Knobs 1
+to 4 set the four values on the screen, and pressing the same button again opens
+a second page.</p>
+
+<p><img src="/hamradio/assets/images/fm1-ambient-firmware-2026-12/screens.png" alt="Six screens on the patch CHROME 8. Space: BINAURAL off, ECHO 25, SPACE 60, EXCITE 0. Mood: F# Kurd 9, with KEY F#, MODE minor, MYSTERY none, SIZE 9. Tone: WHISTLE 68, SCAN 30, BREATH 24, SWEEP 50. Generator: PATTERN WALK, ACTIVITY 20, LEAP 0, HISTORY 0. Filter, page 1: SHAPE LP 24, CUTOFF 50, RESONANCE 50, with the curve of the first filter peaking at 1000 Hz. Filter, page 2: SHAPE LP 24, CUTOFF 50, RESONANCE 0, JOIN SERIES, with the curves of both filters." width="100%" /></p>
+
+<p><em>Space, Mood and Tone above. Generator and the two pages of Filter below. From
+the simulator.</em></p>
+
+<p><strong>Reading the screens.</strong> In the first four, each row of dots is a voice. Its
+position left to right is the octave it plays in, and a larger dot is louder. An amber line is the filter whistling on that voice. In
+Filter, the curves show how much of each frequency passes, from about 30 Hz at
+the left to 16 kHz at the right. Page 1 is the first filter, and its peak is the
+resonance. Page 2 is the second filter, in green, with the first in gray behind
+it. KNOBS on page 1 is dimmed because the second filter was still off there.</p>
+
+<h2 id="the-web-emulator">The web emulator</h2>
+
+<p>The <a href="https://hatandspecs.github.io/generative-ambient-fm1-firmware/">web emulator</a>
+is the same firmware, compiled to run in a browser. It draws the FM-1’s panel
+with Ambient’s names on the knobs and buttons, and there is nothing to install.</p>
+
+<ol>
+  <li>Turn the computer’s volume down, open the emulator and click Switch on.</li>
+  <li>Click Play. The sound builds up over several seconds.</li>
+  <li>Turn Patch for another sound. Holding Home while turning it also loads the
+mood, pattern and room that the patch was designed with.</li>
+</ol>
+
+<p>The emulator is built on the browser simulator that comes with
+<a href="https://github.com/tidelands/fm1-base">fm1-base</a>.</p>
+
+<h2 id="the-firmware-hub">The Firmware Hub</h2>
+
+<p><a href="https://thefirmwarehub.com/">The Firmware Hub</a> (thefirmwarehub.com) is a free
+collection of community-made firmware for small music machines, and the M-VAVE FM-1 is
+the biggest part of it. On December 29, 2026, it listed 660 custom firmwares for
+the FM-1, from about 465 makers. The earliest was added on October 8, less than
+three months before.</p>
+
+<p>This is exciting for electronic music and synthesis. One pocket
+synthesizer can become hundreds of different instruments: about 300 of the 660 are
+synths and about 200 are grooveboxes, and the rest include drum machines, chord
+instruments and trackers. People are building the instruments they want to play and
+giving them away with the source code, so anyone can learn from them or build
+on them. About 500 also have a version that plays in a web browser, without an FM-1.</p>
+
+<p>Ambient is <a href="https://thefirmwarehub.com/firmware/ambient/">listed there too</a>. A
+<a href="https://thefirmwarehub.com/?q=ambient">search for “ambient”</a> finds 64 firmwares:</p>
+
+<p><a href="https://thefirmwarehub.com/?q=ambient"><img src="/hamradio/assets/images/fm1-ambient-firmware-2026-12/firmware-hub-ambient.webp" alt="Search results for the word ambient on The Firmware Hub, 64 firmwares. The first four cards are Ambient 0.1.1 by hatandspecs, with a picture of an aurora over still water, Hexambient 0.071 by Owi Mahn, AMB-1 1.3.3 by Charles Vestal, and FRASIL 3.5 by Styves Goupil. Each card has a rating, a short description, tags, an install count and an install button." width="100%" /></a></p>
+
+<p><em>The first four results on December 29, 2026: my Ambient, Hexambient by Owi Mahn,
+AMB-1 by Charles Vestal and FRASIL by Styves Goupil. Clicking the picture opens the
+search.</em></p>
+
+<p><strong>Reading the cards.</strong> The number after each name is the version, and the maker and
+license are below it. Then come the players’ rating, with the number of ratings in
+parentheses, and the number of installs. Ambient was new that day, with 5 installs and 2
+ratings, so its 4.5 stars say little yet. The green triangle plays a firmware in the browser.</p>
+
+<p>My thanks to Sven, who runs the hub, and to everyone who shares their firmware there.</p>
+
+<h2 id="why-i-call-it-generative-ambient">Why I call it generative ambient</h2>
+
+<ul>
+  <li><strong>Ambient</strong> describes the sound: slow, spacious, and usable as background
+or as something to listen to closely. Brian Eno’s 1978 notes for <em>Music
+for Airports</em> say it
+<a href="https://www.synthtopia.com/content/2008/10/28/ambient-music-defined/">“must be as ignorable as it is interesting”</a>.</li>
+  <li><strong>Generative</strong> describes how the notes are made. I set the rules (a scale,
+a pattern, the chance of a note, how much repeats) and the firmware
+chooses the notes within them. The timbre moves too, because random
+LFOs (slow modulators) push the filter, pitch and waveform of each voice
+separately.</li>
+</ul>
+
+<p>It can also be used without the generative part. At one end of the HISTORY
+knob a phrase repeats unchanged, and the keys can be played by hand at any time.</p>
+
+<h2 id="mood-generator-and-space">Mood, Generator and Space</h2>
+
+<p>These three modules set the vibe. They stay as they are when the patch
+changes, so I can set up a scale, a pattern and a room, then try patches
+in it.</p>
+
+<p>Like the patches, Mood and Generator are my own design. They bring together
+generative ambient features I have always wanted, and usually found missing on
+one device or another.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Module</th>
+      <th>FM-1 button</th>
+      <th>What it is</th>
+      <th>What I use it for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Mood</td>
+      <td>SEL</td>
+      <td>Musical scale selection: root, one of 23 modes, how many notes are in play, and which ones are left out</td>
+      <td>Bright, dark, tender or unsettled. PACE slows down or speeds up all of the slow motion</td>
+    </tr>
+    <tr>
+      <td>Generator</td>
+      <td>LFO</td>
+      <td>An arpeggiator with 13 patterns. It takes its notes from Mood’s scale, not from held keys</td>
+      <td>How busy it is, from a held drone to a wandering melody</td>
+    </tr>
+    <tr>
+      <td>Space</td>
+      <td>FX</td>
+      <td>Ambient effects: tape, digital or analog echo, six reverbs with tails from under 2 s to about a minute, and binaural beats</td>
+      <td>How far away the sound is and how long it lingers</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>Mood</strong> is based on keys and modes from basic music theory, plus a setting
+called MYSTERY that skips one or two degrees of the scale. Skipping the 4th
+and 7th of a major scale, or the 2nd and 6th of a minor one, leaves the
+familiar pentatonic. Other skips make scales from world traditions, such as
+the Japanese Hirajoshi and Akebono, and scales that people who play
+meditative handpans have given creative names, such as Ursa Minor and
+Milkyway. I used those names where they fit, and the screen shows one with
+its key and number of notes, such as “D Kurd 9”.</li>
+  <li><strong>Generator</strong> can randomize the notes, the leaps, the rests, the timing
+and the loudness, each by an amount set with a knob. Its DRONE pattern
+holds a chord and changes one note at a time.</li>
+  <li><strong>Space</strong> includes two reverbs that feed back their own tail,
+one an octave up (SHIMMER) and one an octave down (ABYSS). BINAURAL plays
+slightly different pitches to each ear, and needs headphones.</li>
+</ul>
+
+<p>Three of the generator’s patterns are random processes, which may interest the
+statistician ambient musicians out there. With LEAP and HISTORY at 0 and
+CHANCE at 100, they work like this:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Pattern</th>
+      <th>How the next note is chosen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>WALK</td>
+      <td>A random walk on the scale: the same note, one up or one down, a third of the time each</td>
+    </tr>
+    <tr>
+      <td>DRIFT</td>
+      <td>Any note but the present one, with odds that fall off geometrically with distance, so small steps are the most likely</td>
+    </tr>
+    <tr>
+      <td>RANDOM</td>
+      <td>Any open note, all equally likely, whatever came before</td>
+    </tr>
+  </tbody>
+</table>
+
+<ul>
+  <li><strong>LEAP</strong> moves the odds toward larger steps.</li>
+  <li><strong>HISTORY</strong> adds memory. The odds lean toward notes just heard, and above 50
+whole steps start to repeat. At 100 the same eight steps play over and over.</li>
+  <li><strong>CHANCE</strong> is the probability that a step sounds at all. As it comes down, the
+notes that remain favor the root and the fifth.</li>
+</ul>
+
+<h2 id="the-patches">The patches</h2>
+
+<p>I have made and remade these patches on several synthesizers over the years. I
+started on a microKORG in the early 2000s, moved to a Roland GAIA, then an Arturia
+MicroFreak, and eventually an ASM Hydrasynth Explorer. The versions rebuilt here
+come from the Hydrasynth. My favorites are the Burning Chrome patches, where a
+random LFO on the filter’s resonance makes whistles appear above the chord and
+vanish.</p>
+
+<p>I like knobs and buttons. Apart from the DRC synthesizer on Android, I have not
+stuck with any software-based workflow, and I keep coming back to hardware. In this
+firmware every sound setting is a knob, reached with one or two presses of a button.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Patches</th>
+      <th>Count</th>
+      <th>Where they came from</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Rebuilt from my own</td>
+      <td>14</td>
+      <td>Burning Chrome, Harm, AutoAmbient, PluckPad, FM 1, Anadon, Chaos and Klang</td>
+    </tr>
+    <tr>
+      <td>Generative versions of my own</td>
+      <td>14</td>
+      <td>Slower or sparser variations, such as CHROME RAIN and HARM DRIFT</td>
+    </tr>
+    <tr>
+      <td>New for this project</td>
+      <td>20</td>
+      <td>Drones and scenes, such as WOMB, BOWLS, SURF and IONOSPHERE</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>None is an exact copy. The Hydrasynth has a larger engine, so each patch was
+fitted to the nearest waveforms and settings available here.</p>
+
+<p>A patch is only a sound: its Tone and Filter settings. Holding HOME while
+choosing one also loads its scene, the Mood, Generator and Space settings it was
+designed with. The tempo stays where I set it.</p>
+
+<h2 id="tone-and-filter">Tone and Filter</h2>
+
+<p>Tone holds each patch’s macros, seven knobs that each move part of the sound
+without exposing everything underneath:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Knob</th>
+      <th>What it changes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>WHISTLE</td>
+      <td>How far the random LFO pushes the resonance</td>
+    </tr>
+    <tr>
+      <td>FLICKER</td>
+      <td>How fast it does so</td>
+    </tr>
+    <tr>
+      <td>SCAN</td>
+      <td>Which waveform the oscillators read</td>
+    </tr>
+    <tr>
+      <td>MORPH</td>
+      <td>How far the waveform drifts by itself</td>
+    </tr>
+    <tr>
+      <td>BREATH</td>
+      <td>Noise</td>
+    </tr>
+    <tr>
+      <td>SWEEP</td>
+      <td>How deeply a slow loop opens and closes the filter</td>
+    </tr>
+    <tr>
+      <td>The seventh</td>
+      <td>Depends on the patch: detuning, FM depth, random fades, or breathing rate. Eight patches have no use for it and show a dash</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>In WOMB, WHISTLE and FLICKER become the level and rate of a heartbeat.</p>
+
+<p>Filter holds the shape, cutoff and resonance of two filters. The patch
+modulates the first one. The second is off until I turn it on, and only the
+hand moves it. Two large knobs are always cutoff and resonance, for whichever
+filter I assign them to.</p>
+
+<h2 id="six-clips">Six clips</h2>
+
+<p>These clips are here to show how far Mood and Generator can take the
+instrument. Each one is named after its patch and uses a different scale, a
+different pattern and a different reverb.</p>
+
+<p>I recorded them from my FM-1 over USB on December 28, 30 seconds each, at 68
+beats per minute with the second filter off. The only editing was trimming,
+fades and one volume change for each whole clip.</p>
+
+<p><strong>Reading the settings.</strong> Most values run from 0 to 100. In Mood, the number of
+notes is how many the generator can choose from. In Generator, a higher ACTIVITY
+means shorter notes, or more frequent changes in DRONE. LOOSE is how uneven the
+timing and loudness are, and BASS is the level of a low note held under the
+pattern. In Space, SPACE is the amount of reverb. Settings not listed are at the
+patch’s own values or their defaults.</p>
+
+<h3 id="chrome-8">CHROME 8</h3>
+
+<p>One of the Burning Chrome patches, with slow whistles that come and go at random over the melody. PENDULUM swings between the outer notes of the scale and closes in on the middle.</p>
+
+<audio controls="" preload="none" style="width: 100%;" aria-label="CHROME 8, 30 second clip" src="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/chrome-8.mp3"><a href="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/chrome-8.mp3">Download the clip</a></audio>
+
+<ul>
+  <li><strong>Mood:</strong> D natural minor, 12 notes</li>
+  <li><strong>Generator:</strong> PENDULUM, one-beat steps, ACTIVITY 40, LEAP 10, LOOSE 20, BASS 35</li>
+  <li><strong>Space:</strong> LUSH reverb, SPACE 42, tape ECHO 20</li>
+  <li><strong>Tone and Filter:</strong> WHISTLE 35, FLICKER 15, RESONANCE 40</li>
+</ul>
+
+<h3 id="euphoria">EUPHORIA</h3>
+
+<p>In TIDES, each note comes back after its own number of steps, so the overlap keeps changing.</p>
+
+<audio controls="" preload="none" style="width: 100%;" aria-label="EUPHORIA, 30 second clip" src="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/euphoria.mp3"><a href="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/euphoria.mp3">Download the clip</a></audio>
+
+<ul>
+  <li><strong>Mood:</strong> C Lydian, 8 notes</li>
+  <li><strong>Generator:</strong> TIDES, half-beat steps, ACTIVITY 40, BASS 35</li>
+  <li><strong>Space:</strong> SHIMMER reverb, SPACE 42, tape ECHO 20</li>
+  <li><strong>Tone and Filter:</strong> WHISTLE 0, RESONANCE 25</li>
+</ul>
+
+<h3 id="auto-amb-0">AUTO AMB 0</h3>
+
+<p>DRIFT wanders in mostly small steps, and CHANCE leaves some of them out. The patch fades its oscillators in and out at random underneath.</p>
+
+<audio controls="" preload="none" style="width: 100%;" aria-label="AUTO AMB 0, 30 second clip" src="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/auto-amb-0.mp3"><a href="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/auto-amb-0.mp3">Download the clip</a></audio>
+
+<ul>
+  <li><strong>Mood:</strong> E Phrygian with MYSTERY 3 7, which makes E Akebono, 11 notes</li>
+  <li><strong>Generator:</strong> DRIFT, half-beat steps, ACTIVITY 65, LEAP 20, CHANCE 85, LOOSE 35, BASS 35</li>
+  <li><strong>Space:</strong> CHAMBER reverb, SPACE 42, analog ECHO 30, BINAURAL 25</li>
+  <li><strong>Tone and Filter:</strong> WHISTLE 10, SCAN 35, CUTOFF 60, RESONANCE 35</li>
+</ul>
+
+<h3 id="bowls">BOWLS</h3>
+
+<p>One strike every four beats, at random from six low notes. LOOSE makes the timing and the loudness uneven, and BASS at 0 removes the held low note.</p>
+
+<audio controls="" preload="none" style="width: 100%;" aria-label="BOWLS, 30 second clip" src="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/bowls.mp3"><a href="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/bowls.mp3">Download the clip</a></audio>
+
+<ul>
+  <li><strong>Mood:</strong> G Lydian with MYSTERY 4 7, which makes G Major Pentatonic, 6 notes</li>
+  <li><strong>Generator:</strong> RANDOM, four-beat steps, ACTIVITY 20, LOOSE 50, BASS 0</li>
+  <li><strong>Space:</strong> HALL reverb, SPACE 45, tape ECHO 20</li>
+  <li><strong>Tone and Filter:</strong> WHISTLE 10, CUTOFF 65, RESONANCE 45</li>
+</ul>
+
+<h3 id="womb">WOMB</h3>
+
+<p>Six low, muffled notes, slowly up and back down over a heartbeat. Headphones bring out the bass, and the binaural beat needs them.</p>
+
+<audio controls="" preload="none" style="width: 100%;" aria-label="WOMB, 30 second clip" src="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/womb.mp3"><a href="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/womb.mp3">Download the clip</a></audio>
+
+<ul>
+  <li><strong>Mood:</strong> C Mixolydian, 6 notes</li>
+  <li><strong>Generator:</strong> UP-DN, two-beat steps, ACTIVITY 25, BASS 35</li>
+  <li><strong>Space:</strong> ABYSS reverb, SPACE 35, tape ECHO 15, BINAURAL 45 (a beat of 2 Hz)</li>
+  <li><strong>Tone and Filter:</strong> HEART 20, SCAN 50, CUTOFF 70, RESONANCE 40</li>
+</ul>
+
+<h3 id="solar-wind">SOLAR WIND</h3>
+
+<p>Dark space ambient. DRONE has no beat: it holds a chord and changes one note at a time, and LEAP lets new notes come from the whole scale.</p>
+
+<audio controls="" preload="none" style="width: 100%;" aria-label="SOLAR WIND, 30 second clip" src="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/solar-wind.mp3"><a href="/hamradio/assets/audio/fm1-ambient-firmware-2026-12/solar-wind.mp3">Download the clip</a></audio>
+
+<ul>
+  <li><strong>Mood:</strong> C Double Harmonic, 11 notes, PACE 60</li>
+  <li><strong>Generator:</strong> DRONE, ACTIVITY 70, LEAP 40</li>
+  <li><strong>Space:</strong> VAST reverb, SPACE 68, tape ECHO 30</li>
+  <li><strong>Tone and Filter:</strong> WHISTLE 20, CUTOFF 65, RESONANCE 40</li>
+</ul>
+
+<h2 id="the-synth-engine">The synth engine</h2>
+
+<p>The engine is the kind I am used to: a basic subtractive synthesis
+architecture, where oscillators make a bright sound and filters carve it down,
+with plenty of extra LFOs and envelopes connected to modulate things. It has two
+filters because if one is fun, two is more fun!</p>
+
+<p>It was written for this project, with Claude Code, on top of the
+open-source <a href="https://github.com/tidelands/fm1-base">fm1-base</a> and
+<a href="https://github.com/hugelton/felucca-bsp">felucca-bsp</a>, which handle the
+FM-1’s hardware.</p>
+
+<p><a href="/hamradio/assets/images/fm1-ambient-firmware-2026-12/engine.svg"><img src="/hamradio/assets/images/fm1-ambient-firmware-2026-12/engine.svg" alt="Block diagram. Mood feeds Generator, which plays voices 1 to 4; the keys play voices 5 and 6. One voice has FM, two oscillators, a sub oscillator and noise, a level stage, the first filter and a final level, moved by 12 LFOs and 6 envelopes. All voices then share the second filter, a heartbeat, echo, reverb, limiter and output." width="100%" /></a></p>
+
+<p><strong>Reading the diagram.</strong> Sound flows left to right, then along the bottom row.
+Colored words are knob settings, and the color is the view they are in. A
+lettered dot on a block names an LFO or envelope that moves it, matching the
+boxes in the middle.</p>
+
+<ul>
+  <li><strong>Six voices</strong>, in stereo. The generator uses four and the keys two. The
+keys can borrow from the generator.</li>
+  <li><strong>Two main oscillators</strong> that scan through a patch’s set of waveforms, each
+as one copy or three detuned ones. A third oscillator, noise, and FM from two
+multiplied sines add to them.</li>
+  <li><strong>Two ladder filters</strong>, in series or in parallel, each with low-pass,
+band-pass and high-pass shapes. Each voice has its own first filter, and all
+voices share the second.</li>
+  <li><strong>12 LFOs and 6 envelopes in each voice.</strong> Eight of the LFOs are random. Each
+voice runs its own set, so held notes drift apart.</li>
+</ul>
+
+<p>I measured the processor load of version 0.1.0 on my FM-1 on December 28, holding
+six notes on each of the 48 patches.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Filters on</th>
+      <th>Lowest</th>
+      <th>Highest</th>
+      <th>Patches over 75%</th>
+      <th>Late blocks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>One</td>
+      <td>51%</td>
+      <td>69%</td>
+      <td>0 of 48</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Both</td>
+      <td>57%</td>
+      <td>75%</td>
+      <td>0 of 48</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Load is the share of the available processor time in use,
+so lower is better, and I aim for 75% or less. A late block is 5.8 ms of sound that was
+not ready in time and may be heard as a click, so the goal is 0. CHROME 13 and
+CHROME ORBIT had one each with both filters on. The second filter adds about 6
+points. From 88% the firmware drops to four voices, and no patch came near that.</p>
+
+<h2 id="getting-and-loading-it">Getting and loading it</h2>
+
+<p>The recommended way uses
+<a href="https://github.com/tidelands/m-flasher">M-Flasher</a>, a free, open-source app for
+Windows, macOS and Linux that many FM-1 owners already use to switch firmware. The
+<a href="https://github.com/hatandspecs/generative-ambient-fm1-firmware#readme">repository’s README</a>
+has every step, and in short they are:</p>
+
+<ol>
+  <li>Download the <code class="language-plaintext highlighter-rouge">.fwsc</code> file from the
+<a href="https://github.com/hatandspecs/generative-ambient-fm1-firmware/releases/latest">latest release</a>
+and install M-Flasher.</li>
+  <li>Turn the FM-1’s volume down, connect it by USB and click DOWNLOAD MODE.</li>
+  <li>Back up the whole flash. This is the way back to the factory firmware.</li>
+  <li>Install m-bootloader. With it, holding REC at power-on opens download mode
+even if a firmware does not start. Check that this works before going on.</li>
+  <li>Click FLASH FIRMWARE, choose the file and write it.</li>
+</ol>
+
+<p>I load it with my own scripts, which run M-Flasher from the Linux command line.
+They read the backup twice and compare the copies, test the firmware
+package first, and refuse to load it without a good backup. The README covers
+them after the recommended steps.</p>
+
+<p>Ambient has also been <a href="https://thefirmwarehub.com/firmware/ambient/">on The Firmware Hub</a>
+since December 29. The hub installs FM-1 firmware from a web page in Chrome or Edge,
+and its copy of 0.1.1 is the same file as the one in the release. I have used its
+installer to go from Ambient to AMB-1, but not to load Ambient itself. I still
+recommend making the full backup with M-Flasher first.</p>
+
+<ul>
+  <li><strong>Loading custom firmware can go wrong.</strong> I tested on one FM-1. Version 0.1.1
+loaded over the factory firmware and over another custom firmware, AMB-1. I also
+went from Ambient to AMB-1, and back to the factory firmware from the backup.</li>
+  <li><strong>Keep the volume down and headphones off.</strong> My FM-1 once screeched loudly in
+download mode. Switching it off and on stopped it.</li>
+  <li><strong>The backup is private.</strong> It holds M-VAVE’s firmware and keys belonging to
+that one unit, so it should not be shared.</li>
+</ul>
+
+<h2 id="where-it-might-go">Where it might go</h2>
+
+<p>Designing patches from scratch is not the main goal, and there is no patch
+editor. I may try to open up the engine for custom patches later, either on
+the FM-1 itself or in a companion Linux application.</p>
+
+<p>The patches, seven macros and two filters, on
+top of Mood, Generator and Space, leave a lot of soundscape to explore, and I
+do not want this to become another common synth workflow. As it stands,
+it is a little special and magical to me.</p>
+
+  </main>
+
+  
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2027 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Finding MeshCore Transmissions Too Weak to Decode, From the Packets a Nearby Repeater Relays | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Finding MeshCore Transmissions Too Weak to Decode, From the Packets a Nearby Repeater Relays" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="Documentation and Research" />
+<meta property="og:description" content="Documentation and Research" />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-27T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Finding MeshCore Transmissions Too Weak to Decode, From the Packets a Nearby Repeater Relays" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-27T00:00:00+00:00","datePublished":"2026-12-27T00:00:00+00:00","description":"Documentation and Research","headline":"Finding MeshCore Transmissions Too Weak to Decode, From the Packets a Nearby Repeater Relays","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Finding MeshCore Transmissions Too Weak to Decode, From the Packets a Nearby Repeater Relays</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 27, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    
+<p>With a software-defined radio (SDR) and some signal processing, I could
+tell that a MeshCore transmission was on the air when it was about 200
+times too weak for a standard MeshCore node on the same antenna to
+decode. For some of those transmissions I could also tell which packet
+it carried and which repeater sent it. One of those repeaters has never
+been decoded at my station, by either radio.</p>
+
+<p>To compare the two receivers, a RAK4631 MeshCore node and the SDR took
+turns on the same antenna on the same evening. Each radio measures
+signal-to-noise ratio (SNR) against the noise of its own receiver, so
+the same signal gets two different numbers. One steady repeater,
+measured by both:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th> </th>
+      <th>My SDR</th>
+      <th>The MeshCore node</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>That repeater’s SNR, as each radio measured it</td>
+      <td>about 0 dB</td>
+      <td>about -8 dB</td>
+    </tr>
+    <tr>
+      <td>The node’s share of the repeater’s packets decoded</td>
+      <td> </td>
+      <td>about 40%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The node’s radio adds more noise of its own, so the signal reads about
+8 dB lower there. Decoding 40% means the repeater sat right at the
+node’s limit. That puts the limit at about -8 dB on the node’s own
+scale, close to the -7.5 dB its SX1262 chip is rated for, so the node
+performs as specified. My SDR’s decoder needs slightly more SNR than
+the chip, -6 dB on its scale, but its quieter receiver more than makes
+up for that: the SDR decodes signals about 6 dB weaker than the node, a
+quarter of the power. Everything below is on the SDR’s scale, where the
+node’s limit is about 0 dB.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Receiver or method</th>
+      <th>Weakest signal it works on, SDR scale</th>
+      <th>Compared with what the node needs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>MeshCore node (RAK4631), decoding</td>
+      <td>about 0 dB</td>
+      <td>the reference</td>
+    </tr>
+    <tr>
+      <td>My SDR, decoding normally</td>
+      <td>-6 dB</td>
+      <td>4 times weaker</td>
+    </tr>
+    <tr>
+      <td>My SDR, confirming which packet a transmission carried</td>
+      <td>-19 dB</td>
+      <td>80 times weaker</td>
+    </tr>
+    <tr>
+      <td>My SDR, telling a transmission is present</td>
+      <td>-23 dB</td>
+      <td>200 times weaker</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> SNR is the signal’s power over the noise in the
+62.5 kHz MeshCore channel, in decibels (dB). More negative means a
+weaker signal, so lower rows reach further down. Every 3 dB halves the
+power, and every 10 dB divides it by ten. The SDR is the more sensitive
+receiver even before any signal processing.</p>
+
+<p>This article gives the short answers. How each one was measured, one
+technique at a time, is in the companion article,
+<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/">Methods and Measurements</a>.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/snr_ladder.png" alt="A chart on one SNR axis from -27 to +5 dB, shaded in three bands: from 0 dB up a node on the same antenna decodes; from -6 to 0 dB only my SDR decodes; below -6 dB signals are found without decoding. Gray dots: the node on the same antenna, measured, at 0 dB, and my SDR decoder at -6.0. Blue dots: the energy preamble detector at -18.5, the coherent preamble detector at -22.3, the exact-content search at -22.7 with a bar from -24.7 to -21.2 for short to long packets, and either of the last two at -23.5. Orange bars: live weak copies confirmed by content, -18.9 to -14.5 dB, and the repeater 25be named by its own hash, -17.3 to -16.3 dB." />
+<figcaption>Every limit on one axis. Gray: where decoding works. Blue: where each method still finds half the packets. Orange: the live weak signals that were identified.</figcaption>
+</figure>
+
+<h2 id="what-this-could-be-used-for">What this could be used for</h2>
+
+<p><strong>Surveying a site before changing it.</strong> A node only shows the packets
+it decodes. A listener like this one shows the MeshCore traffic that is
+on the air but just out of reach, and how far out: a repeater heard at
+-17 dB on my SDR’s scale needs roughly 17 dB more before a node on the
+same antenna decodes it. That
+gap is the number for choosing a fix, before buying anything:</p>
+
+<ul>
+  <li><strong>A better antenna, or a higher one</strong>, if the gap is a few dB.</li>
+  <li><strong>A directional antenna</strong>, if the weak repeaters sit in one direction.</li>
+  <li><strong>A low-noise amplifier or a filter</strong>, if the receiver’s own noise or
+strong signals nearby are what sets the limit.</li>
+  <li><strong>Several changes together</strong>, if the gap is 15 dB or more; no
+single one of these is likely to close it.</li>
+</ul>
+
+<p>The same listener then measures whether the change worked, on the same
+repeaters.</p>
+
+<p><strong>Asking the sender.</strong> When the hash ranking names a repeater I cannot
+decode, that hash can be looked up on the public MeshCore maps and in
+the paths of packets I do decode. The weak repeater’s operator can then
+be told how close it comes to reaching my station: a better antenna, a
+directional one aimed this way, more height, or more power within the
+Part 15 limits might close a gap of a few dB from that end. <a href="#from-weak-signals-to-named-repeaters">Four repeaters, worked through below</a>,
+show what that looks like.</p>
+
+<p><strong>Two limits on both uses.</strong> The gap is approximate until a node’s
+limit is measured on my listener’s SNR scale. And a hash is a short
+prefix of a repeater’s key, so two nodes can share one, and a lookup
+can name the wrong node.</p>
+
+<h2 id="how-a-decoded-relay-points-to-a-weaker-signal">How a decoded relay points to a weaker signal</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/relay_gives_away.png" alt="A diagram on a time axis: a weak dashed box, the previous repeater sending a packet with path A B, then under a second later a solid box, the nearby repeater relaying it with path A B C. An arrow from the relay to the weak copy reads: drop the last hash, one hop fewer, and every byte of the weak copy is known." />
+<figcaption>What the listener hears: a weak copy, then the nearby repeater relaying it. The relay gives away the weak copy's bytes.</figcaption>
+</figure>
+
+<p>MeshCore repeaters relay each other. A repeater changes only two things
+when it relays a packet: it adds its own short hash to the path and
+counts one more hop. So when a nearby repeater relays a packet I can
+decode, I know every byte the previous repeater sent a moment earlier
+(<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#why-relay">why that works</a>).</p>
+
+<p>Knowing the bytes means knowing every chirp of the transmission. A
+signal whose content is known can be found far below the level where
+it could be decoded, because the search only has to check whether
+energy sits where each chirp should be, and that evidence adds up
+across a whole packet (<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#content-search">the exact-content search</a>).</p>
+
+<h2 id="the-station">The station</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/vertical-on-tripod.jpg" alt="A white 5.8 dBi fiberglass vertical held upright by two clamps on a camera tripod indoors, its coax running down to a gold SAW filter and a black RSPduo on a dining table." />
+<figcaption>The 5.8 dBi vertical on a camera tripod indoors, with the SAW filter and the RSPduo on the table.</figcaption>
+</figure>
+
+<p>A 915 MHz vertical indoors, a SAW filter, and an SDRplay RSPduo running
+my own NumPy LoRa decoder and detectors. A RAK4631 node logged what it
+decoded, transmitting nothing: first on its own stubby antenna beside
+the SDR, then on the vertical itself, taking turns with the SDR. The
+two were never connected to the antenna together
+(<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#station">the full station</a>).</p>
+
+<h2 id="how-strong-a-signal-a-meshcore-node-needs">How strong a signal a MeshCore node needs</h2>
+
+<p>The SX1262, the radio in the RAK WisBlock and most MeshCore nodes, is
+rated to decode down to -7.5 dB in the 62.5 kHz channel at the settings
+used here (spreading factor 7, coding rate 4/5). My own decoder on the
+SDR decodes half the frames at -6 dB and every frame from -4 dB up, on
+its own scale (<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#decoding">how that was measured</a>).</p>
+
+<p>The two scales differ, so the rating says little about which receiver
+hears more. A RAK4631 node on the same vertical and filter answers that
+directly (<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#reference-node">the node on the vertical</a>):</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeater</th>
+      <th>Distance</th>
+      <th>My SDR, three hours: packets per hour, median SNR</th>
+      <th>Node, the two hours before: packets per hour</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">7e55</code> Shingletown Repeater</td>
+      <td>1.8 km</td>
+      <td>190, +12.1 dB</td>
+      <td>206</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code> CPAMe.sh RtlSnk Ovrlk</td>
+      <td>20.4 km</td>
+      <td>174, +0.1 dB</td>
+      <td>69</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">54a4</code> MoonGoat Base Repeater</td>
+      <td>8.2 km</td>
+      <td>60, -5.8 dB</td>
+      <td>7</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code> Wopsy Lookout</td>
+      <td>57.4 km</td>
+      <td>20, -6.8 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a347</code> Pine Grove Mills 2</td>
+      <td>8.8 km</td>
+      <td>2, -8.4 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code> Farmy McFarmface Base</td>
+      <td>20.7 km</td>
+      <td>2, -7.8 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code> Marty’s Wopsy Paradise.</td>
+      <td>57.7 km</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one repeater heard directly, as the
+last hop of a packet’s path, counting paths with 2-byte or longer hashes
+only; more packets per hour is better. The SNR column is my SDR’s
+measure; the node’s readings are on its own scale and are not shown
+against them. The two receivers took turns on the same antenna and
+filter: the node from 22:29 to 00:30 UTC, then the SDR from 00:34 to
+03:34 UTC. <code class="language-plaintext highlighter-rouge">d61f</code>’s SNR on my SDR held at +0.2,
++0.1 and 0.0 dB over the three hours, so it is a steady signal sitting
+at about 0 dB, and the node decoded about 40% of its packets: a node on
+this antenna stops at about 0 dB on my SDR’s scale. Read down the
+columns: my SDR keeps decoding repeaters down to about -8 dB, and the
+node decodes little below that 0 dB. The weaker repeaters
+swung by a factor of 7 or more from one hour to the next, so only the
+steady <code class="language-plaintext highlighter-rouge">d61f</code> gives the threshold. The strong <code class="language-plaintext highlighter-rouge">7e55</code> is the exception,
+where the node logged a few more; my decoder loses some strong frames
+that overlap others.</p>
+
+<p><strong>Finding: my SDR out-hears a standard node on the same antenna, by
+about 6 dB.</strong> The node stops at about 0 dB on my SDR’s scale, and my
+decoder decodes half its frames at -6 dB. It decoded three repeaters the
+node never decoded, and eight times as much of a fourth. That gain comes
+from the receiver and a careful decoder alone; the weak-signal methods
+below add another 16 to 17 dB on top of it, about 23 dB below what the
+node needs. My SDR’s hour from the night before, a day from the node’s
+turn, gave about the same lead.</p>
+
+<p>On its own scale the node decoded single packets down to -10.25 dB,
+with none of 670 lower, but those are a weak path’s best moments. The
+steady <code class="language-plaintext highlighter-rouge">d61f</code>, which it read at a median -8.0 dB, got through only
+about 40% of the time: in practice the node performs close to its
+-7.5 dB rating. Its scale reads about 8 dB below mine for the same
+signal, most likely because its receiver adds more noise of its own;
+part of the offset could be a difference in how the two radios estimate
+SNR, which the attenuator test below would separate.</p>
+
+<p><strong>Reading the numbers.</strong> SNR here is the signal’s power over the noise
+power in the 62.5 kHz channel, in dB. Lower is weaker, 0 dB means equal
+power, and negative values are normal for LoRa, which is designed to
+decode below the noise. The figures for the node on my SDR’s scale
+come from which repeaters each receiver decoded, not from a shared
+measurement; putting the node behind the step attenuator, by itself,
+would tie the two scales exactly.</p>
+
+<h2 id="how-far-below-that-a-transmission-can-still-be-found">How far below that a transmission can still be found</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/attenuator-30db-buttons.jpg" alt="A gold key-press step attenuator on a dining table, cabled between a small green splitter board and a black RSPduo, with a laptop beside it showing the NIST official U.S. time page." />
+<figcaption>The step attenuator between the splitter and the second receiver. The rest of the laptop screen is blurred.</figcaption>
+</figure>
+
+<p>To about -23 dB. To measure this, the antenna fed two receivers. One
+decoded each packet at full strength, which gave its time, its content
+and its SNR. The other heard the same packet through a fixed attenuator,
+about 21 dB weaker, too weak to decode. That made the answer known for
+every packet. Over eight hours, 1,239 packets were tested this way
+(<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#two-receiver">the two-receiver test</a>). Each dB of
+attenuation took a dB off the SNR, because the second receiver’s own
+noise, not the antenna’s, sets its floor: its noise floor stayed within
+0.3 dB of the first receiver’s at every setting. The attenuation was
+measured on the air, not read off the dial.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>What it has to know</th>
+      <th>Half the packets found at</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#energy-detector">Preamble detector, adding energy</a></td>
+      <td>Nothing</td>
+      <td>about -18.5 dB</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#coherent-detector">Preamble detector, adding waves coherently</a></td>
+      <td>Nothing</td>
+      <td>-22.3 dB</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#content-search">Exact-content search</a></td>
+      <td>The packet’s bytes</td>
+      <td>-22.7 dB; -24.7 dB for packets of 100 bytes or more</td>
+    </tr>
+    <tr>
+      <td>Either of the last two</td>
+      <td> </td>
+      <td>-23.5 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one way of finding a packet on the
+weakened receiver. The last column is the SNR where the method finds
+half the packets; more negative is better, and each 3 dB is a doubling
+of how weak a signal can be. The two preamble detectors know only what
+every MeshCore packet starts with. The content search tries the packet’s
+exact bytes at the place it must be. For comparison, a node on the
+same antenna needs about 0 dB on this scale; the SX1262’s rated
+-7.5 dB is on its own scale.</p>
+
+<p>The content search answers “is this packet here?”, not “what is on the
+air?”. Each test searches about 2,000 start positions and 256 carrier
+offsets for one known packet near where it has to be: about half a
+million combinations. The control, a wrong packet’s content, ran the
+same search at the same place.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/pad20_found.png" alt="Two charts of percent found against predicted SNR from -28 to +5 dB, with the region from 0 dB up shaded as where a node on the same antenna decodes. Left: exact content and the coherent preamble detector rise together from about -26 dB to 70 to 80 percent at -21.5 dB, while the energy detector stays under 8 percent. Right: the content search split by packet length, the longest packets found about 3.5 dB further down than the shortest, with the coherent detector between them." />
+<figcaption>The eight hours, 1,239 packets. Shaded: from about 0 dB up, where a node on the same antenna decodes. Left: the share each method found, by SNR, half of them about 23 dB below that. Right: longer packets are found further down by content; the preamble detector does not care about length.</figcaption>
+</figure>
+
+<p>None of the methods reported a packet that was not there. A different
+packet’s content, tried at the same place with the same search as a
+control, never matched in 1,239 tries. That measures false matches for
+a known packet at a known place; an open search of every time and every
+packet would need its own false-alarm count. The coherent detector never fired on 19 minutes of band
+noise searched for a pattern MeshCore never sends
+(<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#eight-hours">the eight hours in detail</a>).</p>
+
+<h2 id="what-can-be-learned-from-a-transmission-too-weak-to-decode">What can be learned from a transmission too weak to decode</h2>
+
+<p>The packet it carried, and sometimes which repeater sent it. This part
+was tested on live traffic with no attenuator: weak signals heard just
+before a decoded relay, searched for the packet as the previous repeater
+would have sent it.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Technique</th>
+      <th>What it recovered</th>
+      <th>SNR</th>
+      <th>How often</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#energy-detector">Preamble detection</a></td>
+      <td>That a transmission is present, its time, and its SNR to within 0.6 dB</td>
+      <td>down to about -22 dB</td>
+      <td>half the packets at the levels above</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#content-search">Exact-content search</a>, using the packet the nearby repeater relayed next</td>
+      <td>That the weak signal carried that exact packet: its message and its path</td>
+      <td>-14.5 to -18.9 dB</td>
+      <td>7 of 8 weak detections before a relay, in a two-minute recording</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#hash-ranking">Ranking the sender’s hash</a>: the one byte that differs between repeaters’ copies, tried at all 256 values</td>
+      <td>Which repeater transmitted it</td>
+      <td>-14.5 to -18.9 dB</td>
+      <td>Among the best 5 of 256 in 6 of those 7 copies; random guessing averages 0.14 such hits, and 6 or more of 7 by chance is about 4 in 10 billion</td>
+    </tr>
+    <tr>
+      <td>The same ranking on a repeater I never decode, <code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>Its identity, from its own transmissions</td>
+      <td>-16.3 to -17.3 dB</td>
+      <td>First of 256 in 3 of the 10 copies whose path names <code class="language-plaintext highlighter-rouge">25be</code> in full; 3 or more by chance is about 1 in 140,000, or 1 in 28,000 allowing for the five never-decoded hashes tested</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#live-hour">The same ranking over a full hour</a>, <code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>That it transmits all hour</td>
+      <td>median -15.5 dB (-19.3 to -5.3)</td>
+      <td>First of 256 before 45 of the 87 relays it fed, from minute 3 to minute 57; chance would put it first about 0.4 times</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#lookup">Looking up the hash in decoded adverts and the public map</a></td>
+      <td>The repeater’s full key, name and position</td>
+      <td>adverts decoded after relaying</td>
+      <td>All four repeaters named by hash: one key each; three signed adverts verify</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#carrier-offset">Carrier offset</a>, a fixed few hundred hertz per transmitter</td>
+      <td>A fingerprint that tells repeaters apart</td>
+      <td>decoded frames only</td>
+      <td>Five repeaters, +65 to +502 Hz, each steady to 25 Hz over an hour; not measurable on weak copies</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#coherent-templates">Whole-packet coherent templates</a></td>
+      <td>Nothing yet</td>
+      <td> </td>
+      <td>The repeater’s data chirps do not keep the textbook phase</td>
+    </tr>
+    <tr>
+      <td><a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#cancellation">Cancelling a strong repeater’s distortion</a></td>
+      <td>Nothing yet</td>
+      <td> </td>
+      <td>Cancels well enough to search only a few dB below decoding under its frames</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a technique tried on signals too weak
+for my decoder, what it learned about the signal or its sender, the SNR
+of the signals it worked on, and how often it worked. Two kinds of
+chance figure appear: how many hits random guessing averages (an
+expected count), and the probability of doing as well as the result by
+luck alone (a probability). The second is the one that says whether a
+result is real. The counts are small: the second and third
+rows come from one two-minute recording.</p>
+
+<p>One caveat on the seven weak copies. That recording used a reduced
+front-end gain, and at full gain the same repeaters decoded directly at
+-6 to +3 dB. They were weak because of my receiver setting, not their
+path. <code class="language-plaintext highlighter-rouge">25be</code> is the real case: it is in the path of 343 of 633 decoded
+frames, and none of its own transmissions has decoded at any setting.</p>
+
+<h2 id="from-weak-signals-to-named-repeaters">From weak signals to named repeaters</h2>
+
+<p><strong>Every signal in this section was far too weak for a normal MeshCore
+radio to decode.</strong> Each sat at -14.8 to -18.9 dB by my SDR’s SNR
+measurement, about 15 to 19 dB below what a node on the same antenna
+needed. None of them decoded on my SDR either.
+Yet each gave up the hash of the repeater that sent it, and the hash
+led to the repeater’s name and position.</p>
+
+<p>One of the four is a true discovery; three are demonstrations.
+<code class="language-plaintext highlighter-rouge">25be</code> has never been decoded, by my SDR at any setting or by the node
+on the same antenna. Over a full hour at full gain, its own hash ranked
+first in the weak copy before 45 of the 87 relays it fed, from minute 3
+to minute 57: it transmits all hour, and nothing at this station
+decodes it. The weak copies of <code class="language-plaintext highlighter-rouge">e0f8</code>, <code class="language-plaintext highlighter-rouge">d61f</code> and <code class="language-plaintext highlighter-rouge">2d27</code> came
+from a recording made at reduced receiver gain; at full gain my SDR
+decodes all three directly, and the node decodes <code class="language-plaintext highlighter-rouge">d61f</code>. For those
+three, the identification shows the method on signals I weakened, with
+the answer known.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hash</th>
+      <th>Repeater, as it names itself</th>
+      <th>Weak copies that named it</th>
+      <th>Their SNR</th>
+      <th>Hash rank, of 256</th>
+      <th>Lead over the runner-up</th>
+      <th>Distance and bearing</th>
+      <th>Terrain loss</th>
+      <th>Node on the same antenna</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>Farmy McFarmface Base</td>
+      <td>3</td>
+      <td>-14.8 to -16.9 dB</td>
+      <td>1, 1, 5</td>
+      <td>0.9, 0.9</td>
+      <td>20.7 km at 271 degrees</td>
+      <td>16 to 26 dB</td>
+      <td>never decoded</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>CPAMe.sh RtlSnk Ovrlk</td>
+      <td>1</td>
+      <td>-17.6 dB</td>
+      <td>4</td>
+      <td>none (0.1 behind first)</td>
+      <td>20.4 km at 327 degrees</td>
+      <td>0 to 1 dB</td>
+      <td>decoded, 69 an hour</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>Wopsy Lookout</td>
+      <td>1</td>
+      <td>-18.9 dB</td>
+      <td>3</td>
+      <td>none (0.2 behind first)</td>
+      <td>57.4 km at 247 degrees</td>
+      <td>0 to 8 dB</td>
+      <td>never decoded</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>Marty’s Wopsy Paradise.</td>
+      <td>3</td>
+      <td>-16.3 to -17.3 dB</td>
+      <td>1, 1, 1</td>
+      <td>3.3, 0.2, 0.1</td>
+      <td>57.7 km at 247 degrees</td>
+      <td>9 to 19 dB</td>
+      <td>never decoded</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a repeater identified from its own
+weak transmissions. “Hash rank” is where the repeater’s true hash byte
+placed when the weak copy was rebuilt with all 256 values; 1 is best,
+and random guessing lands in the best 5 about 1 time in 50. “Lead over
+the runner-up” is how far a first-place value beat the second, in
+standard deviations of the other 255 scores: under 0.5 is close to a
+tie, above about 2 is a clear win. Most ranks here are narrow wins or
+near misses, so the case rests on how often the true value lands near
+the top, not on any single copy; <code class="language-plaintext highlighter-rouge">25be</code>’s 3.3 is the one clear-cut
+copy. SNR is in
+dB in the 62.5 kHz channel by my SDR’s measurement; the SX1262’s rated
+limit is -7.5 dB on its own scale, and a node on this antenna needs
+about 0 dB on this one. The last column is whether that node
+decoded the repeater directly in two hours on the vertical. Terrain loss is the extra loss the ridges add beyond
+free space, by three standard models, with antennas assumed 10 m up at
+both ends; 0 dB is a clear path, and 20 dB is a hundredfold weaker
+signal.</p>
+
+<p>Three steps turn a hash into a named repeater, all from information
+each operator chose to broadcast:</p>
+
+<ol>
+  <li><strong>Look in the adverts already decoded.</strong> MeshCore repeaters
+periodically flood an advert carrying their full public key, their
+type, their name and usually their position; companion nodes
+advertise when their user asks. Repeaters relay flooded adverts like
+any other packet, so a repeater too weak to hear directly still
+reaches me through ones I can. Of 191 distinct keys in the adverts I decoded, exactly one
+starts with each of <code class="language-plaintext highlighter-rouge">e0f8</code>, <code class="language-plaintext highlighter-rouge">2d27</code> and <code class="language-plaintext highlighter-rouge">25be</code>.</li>
+  <li><strong>Check the signature.</strong> Each advert is signed with its node’s key,
+and all three signatures verify against the full keys. The names and
+positions were set by the holders of those keys, not by other nodes
+that happen to share the first two bytes.</li>
+  <li><strong>Look it up on the public map.</strong> All four are listed on the
+<a href="https://map.meshcore.io">MeshCore map</a> with the same keys, names
+and positions, on the local network’s settings. <code class="language-plaintext highlighter-rouge">d61f</code> is the
+weaker case: its own advert has not decoded at my station, so its
+identity rests on the map alone, which lists what users upload and
+is not complete. Its listing is the only one on the
+map with that prefix.</li>
+</ol>
+
+<p><strong>Only copies that name the sender in full count.</strong> Some packets use
+one-byte path hashes, and their paths say only <code class="language-plaintext highlighter-rouge">25</code>. Two repeaters
+heard here have keys starting <code class="language-plaintext highlighter-rouge">25</code>, so those copies cannot tell <code class="language-plaintext highlighter-rouge">25be</code>
+from the other. Eight weak copies were of that kind, and they are left
+out of the <code class="language-plaintext highlighter-rouge">25be</code> row; two of them ranked first, which confirms a <code class="language-plaintext highlighter-rouge">25</code>
+sender but not which one.</p>
+
+<p><strong>What the ranking tests, byte by byte.</strong> Each packet’s path byte says
+how long its path hashes are (1, 2 or 3 bytes, chosen by the packet’s
+original sender); the packets here carry 2-byte hashes. The ranking
+varies one byte, the first byte of the sender’s hash, through all 256
+values and asks whether the true one scores best. The second byte is
+not tested: it comes from the decoded relay’s path, which lists the
+previous hop’s full hash. So a first-place rank confirms that the weak
+copy carries <code class="language-plaintext highlighter-rouge">25</code>, and the relay’s path supplies <code class="language-plaintext highlighter-rouge">be</code>.</p>
+
+<p>Two bytes are what make the lookup unambiguous here. With one byte,
+<code class="language-plaintext highlighter-rouge">25be</code> would have had a second candidate 39 km away, and the one-byte
+<code class="language-plaintext highlighter-rouge">2d</code> would have had three. Two bytes are not unique worldwide either:
+the public map lists a second <code class="language-plaintext highlighter-rouge">25be</code> repeater, in New Mexico. The full
+key in a signed advert settles it.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/weak_nodes_map.png" alt="A shaded-relief map of central Pennsylvania. Blue lines run from my station near State College to four repeaters: e0f8, Farmy McFarmface Base, 20.7 km west; d61f, CPAMe.sh RtlSnk Ovrlk, 20.4 km north-northwest; and 2d27, Wopsy Lookout, and 25be, Marty's Wopsy Paradise, 0.4 km apart on one ridge north of Altoona, 57 km west-southwest." />
+<figcaption>The four repeaters identified from signals far below what a node on the same antenna decodes, at the positions they advertise.</figcaption>
+</figure>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/weak_nodes_profiles.png" alt="Four terrain profiles from my station, one per repeater. e0f8: a ridge at 10.8 km pokes 40 m above the straight sightline, terrain loss 16 to 26 dB. d61f: the ground stays below the shaded Fresnel zone except near a ridge at 13 km, 0 to 1 dB. 2d27: the line clears everything, grazing the Fresnel zone near 8 km, 0 to 8 dB. 25be: the same path, but a ridge 0.4 km in front of the repeater rises 4 m above the line, 9 to 19 dB." />
+<figcaption>The ground under each line, with the Earth's curvature. Antenna heights are assumed, 10 m at both ends.</figcaption>
+</figure>
+
+<p><strong>Reading the profiles.</strong> The gray is the ground along each line,
+raised for the Earth’s curvature. The dashed line is a straight
+sightline between antennas assumed to be 10 m (33 ft) above the ground
+at each end. The shaded band is the first Fresnel zone, the region
+around the sightline that a radio path needs mostly clear; ground
+inside it costs signal even when it does not cut the line. Ground well
+below the band is a clear path; ground through the dashed line blocks
+it.</p>
+
+<p>Each repeater has a different problem, and the profiles say which:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">e0f8</code> is behind a ridge.</strong> A ridge 10.8 km out rises 40 m above
+the sightline, the largest terrain loss of the four.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">d61f</code> has a nearly clear path</strong> at 20 km, and it is not weak at
+full receiver gain: my SDR decodes it at a median +3 dB, and the node
+on the same antenna decodes it too. It is here as a demonstration.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">2d27</code> and <code class="language-plaintext highlighter-rouge">25be</code> share a ridge, 0.4 km apart, and the terrain
+model separates them.</strong> <code class="language-plaintext highlighter-rouge">2d27</code>’s line clears the ground. For
+<code class="language-plaintext highlighter-rouge">25be</code>, at the assumed antenna heights, the 30 m terrain model places
+a crest 0.4 km in front of it about 4 m above the sightline. <code class="language-plaintext highlighter-rouge">2d27</code>
+decodes at my station at full receiver gain; <code class="language-plaintext highlighter-rouge">25be</code> never has. The
+crest is one candidate. The two stations could equally differ in
+antenna, feedline or power. About 4 m more mast would restore a
+straight line over that crest; clearing 60% of the Fresnel zone
+there, a common target, would take about 11 m, since the zone is
+11.4 m deep at that point.</li>
+</ul>
+
+<p>Terrain models put these losses at 0 to 26 dB. On this network such
+figures <a href="/hamradio/articles/terrain-models-915mhz-2026-12/">overstate the loss</a>: a test of 4,733 receiver-repeater
+pairs found one predicted dB showing up as about 0.5 to 0.75 dB. The
+profiles point to likely problems to investigate; they do not
+establish the cause of any signal’s level. They rest on assumed
+heights and a 30 m elevation grid, which can smooth or shift a narrow
+crest. They are what an operator can be
+offered, along with the name of the repeater and how far below a node’s
+limit it reached me (<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#lookup">the lookup in detail</a>).</p>
+
+<p>For a site survey the useful rows are <code class="language-plaintext highlighter-rouge">e0f8</code> and <code class="language-plaintext highlighter-rouge">2d27</code>. My SDR decodes
+both at full gain; the node on the same antenna decoded neither in two
+hours. Those are the repeaters a better antenna, more height, or a
+change at the repeater could bring within a node’s reach, and <code class="language-plaintext highlighter-rouge">25be</code>,
+which neither receiver decodes, is further out still.</p>
+
+<h2 id="what-i-cant-say-yet">What I can’t say yet</h2>
+
+<ul>
+  <li><strong>How many weak transmitters are on the air.</strong> Carrier offsets tell
+decoded repeaters apart but cannot be measured on weak copies yet.</li>
+  <li><strong>Whose the other half of <code class="language-plaintext highlighter-rouge">25be</code>’s weak copies are.</strong> Its own hash
+ranks first before 45 of the 87 relays; the rest are likely neighbors
+relaying the same packet, or copies too weak for the one differing
+byte to read (<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#live-hour">the hour’s search</a>).</li>
+  <li><strong>Exactly where a node’s limit sits on my listener’s scale.</strong> About
+0 dB, from how much of one steady repeater the node decoded. The two
+receivers took turns rather than listening together, so a shift of a
+dB or so between the turns would not show.</li>
+  <li><strong>Who sent most weak copies.</strong> The hash ranking named a sender in 6
+of 7 live copies in two minutes, and <code class="language-plaintext highlighter-rouge">25be</code> before about half its
+relays over an hour, but most copies behind the other never-decoded
+hashes rank at random.</li>
+  <li><strong>Where the other never-decoded senders are.</strong> The same hour found
+weak copies of packets passed on by three more never-decoded
+repeaters. The hash ranking confirms <code class="language-plaintext highlighter-rouge">f9d5</code> on the air, its hash first
+in 4 copies where chance expects 0.3, but it is on no map. <code class="language-plaintext highlighter-rouge">960d</code>
+(W3JAW SenseCap Rptr on the map, 5.5 km north) ranked first twice and
+<code class="language-plaintext highlighter-rouge">2eec</code> (Blue Knob, 83 km) once: too few to call.</li>
+  <li><strong>Why the front-end gain setting mattered so much</strong>, 10 to 20 dB on
+the weak repeaters. The two settings have not been compared on the
+same traffic.</li>
+</ul>
+
+<p>The full list, with the reasons, is in the
+<a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#cant-say">details article</a>.</p>
+
+<h2 id="whats-next">What’s next</h2>
+
+<p>Left to do, if another radio experiment does not get there first:</p>
+
+<ul>
+  <li><strong>A node’s own limit, exactly</strong>, by putting it behind the step
+attenuator on the antenna, by itself, and finding where it stops
+decoding the strong repeater.</li>
+  <li><strong>The front-end comparison</strong>: the receiver’s gain settings, and an
+amplifier ahead of the splitter, on the same traffic.</li>
+  <li><strong>Matching the node’s log against the SDR’s</strong>, packet by packet.</li>
+  <li><strong>A phase model for the data chirps</strong>, to make whole-packet coherent
+templates work.</li>
+</ul>
+
+<p>The longer list is in the <a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#next">details article</a>.</p>
+
+<p><strong>The code.</strong> The decoder, detectors and analysis tools behind these
+measurements are public on GitHub:
+<a href="https://github.com/hatandspecs/SDRMeshcoreListenerPy">SDRMeshcoreListenerPy</a>.
+Its <code class="language-plaintext highlighter-rouge">docs/reproduce.md</code> gives each experiment as commands, the files
+they write and the result to compare against.</p>
+
+<p><strong>Still running.</strong> The exact-content search is running over the three
+hours my SDR recorded right after the node’s turn, twice. One run uses a
+new version written to be more efficient: it stops early on detections
+that fail against the first few random templates, skips detections
+inside decoded frames, and searches only behind repeaters this station
+never decodes. On the two-minute recording it found the same 7 matches
+as the original, at the same z values. The other run uses the original
+exhaustive version, to check the new one on a full hour. A dated update
+below will add both sets of results and compare them.</p>
+
+<h2 id="update-three-more-hours-from-the-faster-search-2026-12-28">Update: three more hours, from the faster search (2026-12-28)</h2>
+
+<p>The faster search finished on the three hours my SDR recorded alone on
+the vertical the night of December 26. Of 2,512 preamble detections
+just before a relay, 1,355 matched the relayed packet’s exact content,
+between 52 and 56% in each hour. Ranking each match’s sender hash
+against all 256 values of that byte names three repeaters that my SDR
+did not decode in the hour they were found:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeater</th>
+      <th>Hours found</th>
+      <th>Weak copies ranked</th>
+      <th>Its own hash first of 256</th>
+      <th>First by chance</th>
+      <th>Median SNR when first</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code>, Marty’s Wopsy Paradise., 57.7 km</td>
+      <td>all three</td>
+      <td>348</td>
+      <td>149</td>
+      <td>about 1.4</td>
+      <td>-16.4 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code>, no public map entry</td>
+      <td>all three</td>
+      <td>495</td>
+      <td>71</td>
+      <td>about 1.9</td>
+      <td>-10.0 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code>, Farmy McFarmface Base, 20.7 km</td>
+      <td>third only</td>
+      <td>67</td>
+      <td>36</td>
+      <td>about 0.3</td>
+      <td>-11.2 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> A weak copy is a match found before a relay
+whose path names that repeater as the previous hop. Ranking first means
+the repeater’s own hash fit the weak copy better than all 255 other
+values, which chance does once in 256 copies; the chance column is that
+rate times the copies. SNR is on my SDR’s scale, where my decoder needs
+about -6 dB and a node on the same antenna about 0 dB. Far more firsts
+than chance means the repeater itself transmitted those copies.</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">25be</code> is on the air all night.</strong> Its own hash ranks first 34, 47
+and 68 times in the three hours, never decoded, at a median 10 dB
+below my decoder’s limit. The <a href="/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/#live-hour">full-hour result</a>
+holds over three more hours.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">e0f8</code> dropped below the decoder for an hour, and the listener
+still named it.</strong> My SDR decoded it as a relay 5 times in the first
+hour, once in the second and not at all in the third, where its own
+hash ranks first in 36 of 67 weak copies.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">f9d5</code> transmits too</strong>, but ranks first in only 14% of its copies,
+so most copies behind it are other stations relaying the same packet.</li>
+</ul>
+
+<p>Run times were 5.1, 5.1 and 7.4 hours, one processor core per hour of
+recording.</p>
+
+<p><strong>The original search on these hours is not done.</strong> My estimate of about
+a day on my old laptop was off. That run compared every detection
+against every other packet in the hour, not the 10 it used on the
+fixed-gain hour, and at that setting it would have needed a week or more
+per hour, so I stopped it. The faster version is now running on the
+fixed-gain hour, where the original finished in about 19 hours. After
+it, the original runs on the three night hours with the earlier setting,
+about a day. A later update will compare the faster version with itself
+and the original with itself across the two recordings, and the two
+versions on each.</p>
+
+<p><strong>The code is public:</strong> <a href="https://github.com/hatandspecs/SDRMeshcoreListenerPy">SDRMeshcoreListenerPy</a>, with every
+experiment’s commands and expected results in <code class="language-plaintext highlighter-rouge">docs/reproduce.md</code>.</p>
+
+<h2 id="update-the-faster-search-checked-against-the-original-2026-12-30">Update: the faster search checked against the original (2026-12-30)</h2>
+
+<p>The original search finished on all four hours: the fixed-gain hour of
+December 26 and the three night hours. On every detection both versions
+tested, they reached the same verdict.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Recording</th>
+      <th>Detections tested by both</th>
+      <th>Same verdict</th>
+      <th>Original run time</th>
+      <th>Faster run time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed-gain hour</td>
+      <td>687</td>
+      <td>687</td>
+      <td>about 19 h</td>
+      <td>2.0 h</td>
+    </tr>
+    <tr>
+      <td>Night, three hours</td>
+      <td>2,512</td>
+      <td>2,512</td>
+      <td>about 33 h each</td>
+      <td>5.1 to 7.4 h each</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> A detection is a burst found just before a
+decoded relay; the verdict is whether its exact content matches the
+relayed packet. The original tests every detection ahead of every
+relay. The faster one skips repeaters my SDR already decodes directly
+and bursts inside time taken by decoded packets, so it tests fewer.
+Same verdict on all of them means the shortcuts cost nothing where it
+looked.</p>
+
+<ul>
+  <li><strong>The original finds no repeater the faster search misses.</strong> Its
+extra matches belong to repeaters already decoded that hour: 1,062
+at night, all but 39 of them.</li>
+  <li><strong>The two weak repeaters lose almost nothing.</strong> <code class="language-plaintext highlighter-rouge">25be</code> has 382 night
+matches in the original against 378; <code class="language-plaintext highlighter-rouge">f9d5</code> 666 against 643.</li>
+  <li><strong>The ranking repeats.</strong> On the fixed-gain hour, 240 weak copies
+were ranked by both versions and every one got the same rank. <code class="language-plaintext highlighter-rouge">25be</code>
+ranks first in 45 copies either way.</li>
+</ul>
+
+<p>The original’s ranking on the night hours is still running; a later
+update compares it with the faster one’s.</p>
+
+<h2 id="update-the-ranking-on-the-original-search-all-four-hours-2026-12-31">Update: the ranking on the original search, all four hours (2026-12-31)</h2>
+
+<p>The hash ranking finished on the original search’s night matches, so
+every hour now has a ranking from the original as well as the faster
+search. <code class="language-plaintext highlighter-rouge">25be</code> comes out the same.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Weak repeater</th>
+      <th>Night copies, faster / original</th>
+      <th>Ranked first, faster / original</th>
+      <th>First by chance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>348 / 337</td>
+      <td>149 / 149</td>
+      <td>1.3</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code></td>
+      <td>495 / 426</td>
+      <td>71 / 61</td>
+      <td>1.7</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code> (third hour)</td>
+      <td>67 / 65</td>
+      <td>36 / 36</td>
+      <td>0.3</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> A copy is a weak burst whose content matches a
+packet a repeater later relayed, credited to the station that sent it
+just before. Ranked first means that station’s own address fit the
+burst better than every other possible address; by chance that happens
+in 1 copy of 256, the last column. More firsts than chance means the
+station really transmitted those copies.</p>
+
+<ul>
+  <li><strong>Where both rankings scored the same burst, they agree on all
+981.</strong></li>
+  <li><strong><code class="language-plaintext highlighter-rouge">25be</code> holds across four hours on two nights:</strong> first in 194 of
+438 copies, 44%, at about 16 dB below what my decoder needs, and
+never decoded as a relay.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">f9d5</code> loses about a seventh of its credit.</strong> The original search
+tries repeaters the faster one skips, and for 89 of <code class="language-plaintext highlighter-rouge">f9d5</code>’s bursts
+it finds a better-fitting packet from one of them, so the ranking
+credits the burst there instead. <code class="language-plaintext highlighter-rouge">f9d5</code> is still first far more
+often than chance.</li>
+  <li><strong>A new question.</strong> In 11 of the 14 <code class="language-plaintext highlighter-rouge">f9d5</code> firsts that moved, <code class="language-plaintext highlighter-rouge">f9d5</code>
+is in the better-fitting packet’s path too, just ahead of the station
+credited. The burst is probably <code class="language-plaintext highlighter-rouge">f9d5</code>’s own copy, two hops before
+the decoded relay, where the search assumes one. Not confirmed yet.</li>
+</ul>
+
+<!-- Next dated update goes here. -->
+
+  </main>
+
+  
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2027 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>

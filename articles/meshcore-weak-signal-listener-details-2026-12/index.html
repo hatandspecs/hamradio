@@ -1,0 +1,2487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="XD9nd-I0XFCZqo1WB_fJUw29g5_jPTMWmz7vvHAqN_w" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1"><title>Finding MeshCore Transmissions Too Weak to Decode: Methods and Measurements | KD3CCO</title><!-- Begin Jekyll SEO tag v2.8.0 -->
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Finding MeshCore Transmissions Too Weak to Decode: Methods and Measurements" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="This is the long companion to Finding MeshCore Transmissions Too Weak to Decode, which gives the short answers: how strong a signal a MeshCore node is rated to need, how far below that a transmission can still be found, and what can be learned from it. One caveat runs through both: every SNR here is my SDR’s measurement, and the SX1262’s -7.5 dB is its rating, on its own scale. A RAK4631 node on the same antenna and filter places a node’s practical limit at about 0 dB on my SDR’s scale (the node on the vertical), from how much of one steady repeater each receiver decoded rather than from a shared measurement. Here is how each answer was measured, one signal processing technique at a time. Each technique’s section opens with what it is, what it aims to do and how well it worked, then gives the detail." />
+<meta property="og:description" content="This is the long companion to Finding MeshCore Transmissions Too Weak to Decode, which gives the short answers: how strong a signal a MeshCore node is rated to need, how far below that a transmission can still be found, and what can be learned from it. One caveat runs through both: every SNR here is my SDR’s measurement, and the SX1262’s -7.5 dB is its rating, on its own scale. A RAK4631 node on the same antenna and filter places a node’s practical limit at about 0 dB on my SDR’s scale (the node on the vertical), from how much of one steady repeater each receiver decoded rather than from a shared measurement. Here is how each answer was measured, one signal processing technique at a time. Each technique’s section opens with what it is, what it aims to do and how well it worked, then gives the detail." />
+<link rel="canonical" href="https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/" />
+<meta property="og:url" content="https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/" />
+<meta property="og:site_name" content="KD3CCO’s Technical Notes &amp; Engineering Log" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-27T00:00:00+00:00" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Finding MeshCore Transmissions Too Weak to Decode: Methods and Measurements" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","dateModified":"2026-12-27T00:00:00+00:00","datePublished":"2026-12-27T00:00:00+00:00","description":"This is the long companion to Finding MeshCore Transmissions Too Weak to Decode, which gives the short answers: how strong a signal a MeshCore node is rated to need, how far below that a transmission can still be found, and what can be learned from it. One caveat runs through both: every SNR here is my SDR’s measurement, and the SX1262’s -7.5 dB is its rating, on its own scale. A RAK4631 node on the same antenna and filter places a node’s practical limit at about 0 dB on my SDR’s scale (the node on the vertical), from how much of one steady repeater each receiver decoded rather than from a shared measurement. Here is how each answer was measured, one signal processing technique at a time. Each technique’s section opens with what it is, what it aims to do and how well it worked, then gives the detail.","headline":"Finding MeshCore Transmissions Too Weak to Decode: Methods and Measurements","mainEntityOfPage":{"@type":"WebPage","@id":"https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/"},"url":"https://hatandspecs.github.io/hamradio/articles/meshcore-weak-signal-listener-details-2026-12/"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+  <link rel="stylesheet" href="/hamradio/assets/css/style.css">
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false /* Optional: cleans up the UI */
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+  
+  
+  <nav>
+    <a href="/hamradio/">← Back to Home</a>
+  </nav>
+
+  <hr>
+  
+
+  <header>
+    <h1>Finding MeshCore Transmissions Too Weak to Decode: Methods and Measurements</h1>
+    
+    
+      <p style="color: #666; font-style: italic;">
+        Published on: December 27, 2026
+        
+          &nbsp;·&nbsp; <span id="gc-view-count" style="font-style: normal;"></span>
+        
+      </p>
+    
+  </header>
+
+  <main>
+    
+    <p>This is the long companion to <a href="/hamradio/articles/meshcore-weak-signal-listener-2026-12/">Finding MeshCore Transmissions Too Weak
+to Decode</a>, which gives the short answers: how strong a signal a
+MeshCore node is rated to need, how far below that a transmission can
+still be found, and what can be learned from it. One caveat runs
+through both: every SNR here is my SDR’s measurement, and the SX1262’s
+-7.5 dB is its rating, on its own scale. A RAK4631 node on the same
+antenna and filter places a node’s practical limit at about 0 dB on
+my SDR’s scale (<a href="#reference-node">the node on the vertical</a>), from how
+much of one steady repeater each receiver decoded rather than from a
+shared measurement. Here is how each answer was
+measured, one signal processing technique at a time. Each technique’s
+section opens with what it is, what it aims to do and how well it
+worked, then gives the detail.</p>
+
+<p><strong>The code.</strong> The decoder, detectors and analysis tools behind these
+measurements are public on GitHub:
+<a href="https://github.com/hatandspecs/SDRMeshcoreListenerPy">SDRMeshcoreListenerPy</a>.
+Its <code class="language-plaintext highlighter-rouge">docs/reproduce.md</code> gives each experiment as commands, the files
+they write and the result to compare against.</p>
+
+<h2 id="contents">Contents</h2>
+
+<ul>
+  <li><a href="#why-relay">Why a relayed packet gives away the one before it</a></li>
+  <li><a href="#station">The station</a></li>
+  <li><a href="#two-receiver">The two-receiver test: real packets with a known answer</a></li>
+  <li>The techniques tried
+    <ol>
+      <li><a href="#decoding">Decoding, the baseline</a></li>
+      <li><a href="#energy-detector">Preamble detection by energy</a></li>
+      <li><a href="#coherent-detector">Preamble detection, coherent</a></li>
+      <li><a href="#content-search">Exact-content search</a></li>
+      <li><a href="#hash-ranking">Sender hash ranking</a></li>
+      <li><a href="#lookup">From hashes to named repeaters</a></li>
+      <li><a href="#carrier-offset">Carrier offset as a fingerprint</a></li>
+      <li><a href="#coherent-templates">Whole-packet coherent templates</a></li>
+      <li><a href="#cancellation">Cancelling a strong repeater’s own distortion</a></li>
+    </ol>
+  </li>
+  <li><a href="#eight-hours">Where each method gives out, over eight hours</a></li>
+  <li><a href="#reference-node">What the reference node hears</a></li>
+  <li><a href="#alternatives">What else could explain the matches</a></li>
+  <li><a href="#cant-say">What I can’t say yet</a></li>
+  <li><a href="#next">What’s next</a></li>
+  <li><a href="#update-2026-12-28">Update: three more hours, from the faster search (2026-12-28)</a></li>
+  <li><a href="#update-2026-12-30">Update: the faster search checked against the original (2026-12-30)</a></li>
+  <li><a href="#update-2026-12-31">Update: the ranking on the original search, all four hours (2026-12-31)</a></li>
+</ul>
+
+<h2 id="why-relay">Why a relayed packet gives away the one before it</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/relay_gives_away.png" alt="A diagram on a time axis: a weak dashed box, the previous repeater sending a packet with path A B, then under a second later a solid box, the nearby repeater relaying it with path A B C. An arrow from the relay to the weak copy reads: drop the last hash, one hop fewer, and every byte of the weak copy is known." />
+<figcaption>What the listener hears: a weak copy, then the nearby repeater relaying it. The relay gives away the weak copy&#39;s bytes.</figcaption>
+</figure>
+
+<p>A MeshCore repeater changes only two things when it relays a flood
+packet: it appends its own short hash to the path and adds one to the
+hop count. Everything else is identical. So when my listener decodes a
+relay from the nearby repeater, it knows every byte the previous
+repeater sent, which is the same packet with the last hash removed.</p>
+
+<p>LoRa’s coding is deterministic. Given the bytes and the radio settings
+(SF7, 62.5 kHz, coding rate 4/5), every chirp of the transmission is
+fixed by the whitening sequence, the Hamming code, the interleaver and
+the Gray mapping. Knowing the bytes means knowing every chirp, the CRC
+included.</p>
+
+<p>Decoding a chirp means choosing which of 128 frequency bins it landed
+in. Checking a known chirp only asks whether energy sits in the one bin
+it should. That question can be answered at a much lower SNR, and the
+answer improves with every known chirp added, because the signal’s
+energy adds up across them while the noise averages out. A 36-byte
+packet has about 120 data chirps.</p>
+
+<p>The previous hop’s transmission also has a known place in time: it
+ends before the relay starts. At my station one nearby repeater relays
+nearly every packet heard, so nearly every frame
+I decode points back to a weaker one I could not.</p>
+
+<p>Other things repeat on the MeshCore channel and could be used the
+same way:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeated element</th>
+      <th>What is known in advance</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Preamble, sync word, start of frame</td>
+      <td>The same 36 chirps on every packet</td>
+    </tr>
+    <tr>
+      <td>Another repeater’s rebroadcast</td>
+      <td>The decoded packet with one more hash: all but the new hash and the CRC</td>
+    </tr>
+    <tr>
+      <td>A node’s repeated adverts</td>
+      <td>The same public key, name and position each time; only a timestamp and a signature change</td>
+    </tr>
+    <tr>
+      <td>A transmitter’s carrier offset</td>
+      <td>A fixed few hundred hertz, stable over minutes, a rough fingerprint</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is part of a MeshCore transmission that
+can be known before looking for it. The first row is in use, as the
+<a href="#energy-detector">preamble detectors</a>; the last, on decoded frames
+only, as the <a href="#carrier-offset">carrier offset fingerprint</a>. The other
+two are not used yet.</p>
+
+<h2 id="station">The station</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/vertical-on-tripod.jpg" alt="A white 5.8 dBi fiberglass vertical held upright by two clamps on a camera tripod indoors, its coax running down to a gold SAW filter and a black RSPduo on a dining table." />
+<figcaption>The 5.8 dBi vertical on a camera tripod indoors, with the SAW filter and the RSPduo on the table.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Part</th>
+      <th>What I used</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Antenna</td>
+      <td>Rokland 5.8 dBi 915 MHz vertical, indoors, on a tripod</td>
+    </tr>
+    <tr>
+      <td>Filter</td>
+      <td>GPIO Labs 915 MHz SAW filter, then a DC block</td>
+    </tr>
+    <tr>
+      <td>Receiver</td>
+      <td>SDRplay RSPduo, tuner 1, 250 kS/s, tuned 62.5 kHz below 910.525 MHz so the receiver’s DC spike stays off the channel</td>
+    </tr>
+    <tr>
+      <td>Software</td>
+      <td>My own NumPy LoRa decoder and detectors, <a href="https://github.com/hatandspecs/SDRMeshcoreListenerPy">SDRMeshcoreListenerPy</a></td>
+    </tr>
+    <tr>
+      <td>Second receiver, attenuator test only</td>
+      <td>A 6 dB resistive splitter after the DC block: one port to tuner 1, the other through a 0 to 30 dB step attenuator to tuner 2</td>
+    </tr>
+    <tr>
+      <td>Reference receiver</td>
+      <td>My RAK4631 companion node, logging what it decodes, transmitting nothing: first on a stubby antenna about a meter from the vertical, then on the vertical, filter and DC block in place of the SDR</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="two-receiver">The two-receiver test: real packets with a known answer</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/attenuator-30db-buttons.jpg" alt="A gold key-press step attenuator on a dining table, cabled between a small green splitter board and a black RSPduo, with a laptop beside it showing the NIST official U.S. time page." />
+<figcaption>The step attenuator between the splitter and tuner 2, set to 30 dB, with the official time on the laptop so each step could be lined up with the recording. The rest of the laptop screen is blurred.</figcaption>
+</figure>
+
+<p>To test the detector on real packets at a known SNR, I split the
+vertical’s signal two ways and put a 1 dB step attenuator in front of
+tuner 2. Tuner 1 decodes every packet at full strength, which gives its
+time, its content and its SNR. Tuner 2 hears the same packet a set
+number of dB weaker. I stepped the attenuator from 0 to 30 dB in 5 dB
+steps over nine minutes.</p>
+
+<p>A pad has one known weakness as a model of a weak signal: it attenuates
+the antenna’s noise along with the signal. It only lowers SNR if the
+receiver’s own noise, added after the pad, is what sets the floor. On
+my station it is. Tuner 2’s noise floor stayed within 0.3 dB of tuner
+1’s at every setting from 0 to 30 dB, so the antenna’s noise sits at
+least 13 dB below the receiver’s, and each dB of pad took a dB off the
+SNR, as a more distant transmitter would.</p>
+
+<p>The attenuator’s markings are nominal at 910 MHz, so I measured each
+step from the nearby repeater’s signal ratio between the two tuners:
+4.2, 9.9, 14.8, 18.7, 23.1 and 27.1 dB for the settings 5 to 30. Each
+weaker packet’s predicted SNR on tuner 2 is then its SNR on tuner 1
+minus that step.</p>
+
+<h2 id="decoding">Decoding, the baseline</h2>
+
+<p><strong>What it is.</strong> An ordinary LoRa demodulator in NumPy: it dechirps each
+symbol, takes the strongest of 128 frequency bins, and undoes the Gray
+mapping, interleaving, Hamming code and whitening to get the bytes and
+check the CRC.</p>
+
+<p><strong>What it aims to do.</strong> Set the reference. Every other technique is
+measured by how far below this decoder’s limit it still works, and the
+decoder’s limit is compared with a node’s on the same antenna.</p>
+
+<p><strong>How well it worked.</strong> Half the frames decode at -6 dB and all of them
+from -4 dB. Against the chip’s own demodulator, which needs about
+-8 dB on its scale, my decoder needs about 2 dB more SNR. The SDR as a
+whole still hears 6 dB further down than a node on the same antenna,
+because its receiver adds about 8 dB less noise
+(<a href="#reference-node">the node on the vertical</a>). Its SNR
+estimate caps itself near +11 dB on strong signals. Every result in
+these articles used this decoder with a 33-tap channel filter and no
+timing refinement. Since 2026-12-26 it defaults to 129 taps and
+fractional timing, which lifts the cap on synthetic frames (+29.7 dB
+read for a true +30) and leaves the decode limit within one trial in
+24 of where it was.</p>
+
+<h3 id="how-i-measured-my-decoders-limit">How I measured my decoder’s limit</h3>
+
+<p>I took three frames that decoded at +10 dB or better, scaled each down
+to a chosen SNR in software and added it to stretches of the same
+recording with no decoded frame in them, eight stretches per frame. At
+-15 dB the strong frame’s own noise, scaled down with it, adds less than
+0.1 dB to the total. A trial counts when the decoder returns the true
+bytes with a good CRC.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>SNR in 62.5 kHz</th>
+      <th>Decoded</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>-8 dB and below</td>
+      <td>1 of 120</td>
+    </tr>
+    <tr>
+      <td>-7 dB</td>
+      <td>3 of 24</td>
+    </tr>
+    <tr>
+      <td>-6 dB</td>
+      <td>15 of 24</td>
+    </tr>
+    <tr>
+      <td>-5 dB</td>
+      <td>19 of 24</td>
+    </tr>
+    <tr>
+      <td>-4 dB and above</td>
+      <td>96 of 96</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one SNR, in dB in the 62.5 kHz
+channel, and how many of the trials decoded with a good CRC. Higher is
+better. Half decode near -6 dB. The SX1262 is rated to -7.5 dB and
+measured here at about -8 dB, each on its own scale, so my decoder needs
+1.5 to 2 dB more SNR than a real node’s demodulator, as expected for one
+that decides each chirp on its strongest bin alone. A node on the same
+antenna stops at about 0 dB on my scale all the same, because its
+receiver is the noisier one.
+All three frames came from the nearby repeater, the only one strong
+enough to cut cleanly, so this is the limit on that one transmitter.
+Frames from the weaker repeaters, padded down on the second tuner, are
+the next check.</p>
+
+<h3 id="the-estimates-ceiling-on-a-strong-signal">The estimate’s ceiling on a strong signal</h3>
+
+<p>The nearby repeater gave one more result. Its SNR on tuner 2 read the
+same +11 dB as tuner 1 through 15 dB of pad, and only fell to +5 or +6
+at 27 dB. A signal that loses 15 dB without changing its estimate is
+far above where the estimate stops counting; working back from the
+reading at 27 dB puts it near +35 dB, and measuring its power in the
+channel directly gives +37 to +42 dB. The +11 is a ceiling, not the
+repeater’s SNR. I traced it to two causes: my decoder’s channel filter
+and timing grid, which cap even an ideal synthetic frame, and a fixed
+distortion in the repeater’s own signal about 12 dB below it, which
+both tuners see in the same shape and which repeats from one chirp to
+the next. My RAK node, a separate receiver, tops out on this repeater
+at the same +11 to +12.5 dB.</p>
+
+<h2 id="energy-detector">Preamble detection by energy</h2>
+
+<p><strong>What it is.</strong> A search for MeshCore’s 32-chirp preamble, the same on
+every packet. Each one-symbol window is dechirped, and the energy in
+each frequency bin is added across 32 windows. Noise adds up to about
+the same total in every bin; a preamble puts its energy in one bin 32
+times over.</p>
+
+<p><strong>What it aims to do.</strong> Say that a MeshCore transmission is present,
+when it starts, and roughly how strong it is, with no knowledge of its
+content. It also picks the places the slower searches look.</p>
+
+<p><strong>How well it worked.</strong> It finds every frame down to -17 dB and about
+half near -18.5 dB, on synthetic frames and on real ones alike, with
+the false-alarm rate set to one an hour. Its SNR estimate agrees with
+the truth to within 0.6 dB where it detects. Adding energies wastes
+the phase, so the next technique gains about 4 dB on it.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/preamble_detector.png" alt="Left: a heat map of window energy by frequency bin, noise speckle everywhere and one short horizontal dark streak at one bin across 32 windows, labeled preamble. Right: the best bin&#39;s energy summed over 32 windows against the starting window, a single peak near 150 well above a dashed threshold line at 77, with noise near 50 elsewhere." />
+<figcaption>Simulated, one frame at -15 dB SNR. The preamble is one bin lit for 32 windows; summing them lifts it over the threshold.</figcaption>
+</figure>
+
+<h3 id="how-it-works">How it works</h3>
+
+<p>The detector that picks the places to search looks for MeshCore’s
+32-chirp preamble. Identical chirps in a row form one continuous sweep,
+so a window placed anywhere inside it dechirps to a single bin. The
+detector cuts the recording into back-to-back windows one symbol long
+and sums each bin’s energy over 32 windows; a preamble is a bin whose sum
+stands out. Each window’s contribution is capped at 8 times the noise
+level, because a single data chirp of a strong frame would otherwise
+pass the threshold on its own.</p>
+
+<p>Its threshold allows one false alarm an hour in Gaussian noise. To
+measure false alarms in the real band, it also searches for runs of 32
+downchirps, which MeshCore never sends. That search found nothing in
+three minutes of band noise away from strong frames.</p>
+
+<h3 id="on-synthetic-frames">On synthetic frames</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>SNR in 62.5 kHz</th>
+      <th>Detected</th>
+      <th>Median SNR estimate</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>-12 to -17 dB</td>
+      <td>40 of 40 at each</td>
+      <td>within 0.6 dB of true</td>
+    </tr>
+    <tr>
+      <td>-18 dB</td>
+      <td>36 of 40</td>
+      <td>-18.3 dB</td>
+    </tr>
+    <tr>
+      <td>-20 dB</td>
+      <td>9 of 40</td>
+      <td>-19.1 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Synthetic MeshCore frames in Gaussian noise, 40
+per row, at random timing and carrier offset. Higher detection is
+better. The estimate at -20 dB reads high because only the frames that
+happened to land on favorable noise were found. The SNR figures in the
+results table come from this estimator.</p>
+
+<h3 id="on-real-packets-padded-down">On real packets, padded down</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Predicted SNR on tuner 2</th>
+      <th>Packets</th>
+      <th>Detected</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>-0.9 to -12 dB</td>
+      <td>11</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <td>-12 to -18.2 dB</td>
+      <td>8</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>-18.7 to -21.4 dB</td>
+      <td>6</td>
+      <td>2</td>
+    </tr>
+    <tr>
+      <td>Below -21.4 dB</td>
+      <td>22</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each packet decoded on tuner 1 from the four
+weaker repeaters, with the detector run on tuner 2 at the same moment at
+the threshold for one false alarm an hour. More detected is better; a
+detection where none is predicted would be a false alarm; none of the
+22 windows below the floor crossed the threshold, the largest reaching
+64 against 77. The cutoff at
+about -18 dB matches the synthetic test above. Where it detected, the
+estimate agreed with the prediction to within 0.6 dB on average from -12
+to -20 dB, with about 2.5 dB of scatter from packet to packet.</p>
+
+<h2 id="coherent-detector">Preamble detection, coherent</h2>
+
+<p><strong>What it is.</strong> The same 32 preamble windows, added as waves (with
+their phase) instead of as energies. A steady small frequency offset
+turns the phase a fixed step from one window to the next, so the
+detector searches that step, removes it, and adds the arrows head to
+tail.</p>
+
+<p><strong>What it aims to do.</strong> The same as the energy detector, presence and
+timing with nothing known about the content, a few dB further down.
+It only works if the transmitter holds its phase across the preamble.</p>
+
+<p><strong>How well it worked.</strong> The nearby repeater holds phase to 1 to 2
+degrees across its preamble. On real padded packets the coherent
+detector finds half at -22.3 dB, about 4 dB below the energy detector,
+and nearly matches the exact-content search without knowing the
+packet. Searched for a pattern MeshCore never sends, it never fired.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/coherent_preamble.png" alt="Left: arrows added head to tail in the complex plane. With the rotation removed they march in a straight line out to about 45 units; with the rotation left in they curl up near the origin, like the noise-only walk. Right: coherent energy against turning rate, one sharp peak at 0.30 bin." />
+<figcaption>Simulated, a preamble at -15 dB SNR with 0.3 bin of frequency offset. Removing the rotation lines the arrows up; noise wanders.</figcaption>
+</figure>
+
+<h3 id="the-measurement">The measurement</h3>
+
+<p>The nearby repeater’s phase holds to 1 to 2 degrees across its
+32-chirp preamble, so the 32 windows can be added as waves rather than
+as energies, with the phase step between them searched. I ran both
+detectors on the same padded packets, each at its own threshold for one
+false alarm per hour of searching.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Predicted SNR on tuner 2</th>
+      <th>Packets</th>
+      <th>Energy detector</th>
+      <th>Coherent detector</th>
+      <th>Found by content</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>-18 to -20 dB</td>
+      <td>87</td>
+      <td>73</td>
+      <td>87</td>
+      <td>86</td>
+    </tr>
+    <tr>
+      <td>-20 to -22 dB</td>
+      <td>35</td>
+      <td>11</td>
+      <td>32</td>
+      <td>28</td>
+    </tr>
+    <tr>
+      <td>-22 to -24 dB</td>
+      <td>18</td>
+      <td>2</td>
+      <td>8</td>
+      <td>12</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Rows and the content column are as in the
+<a href="#content-search">padded content table</a> below. Each detector column counts packets whose statistic
+passed that detector’s threshold within 50 ms of where the packet had
+to be; higher is better. Searched for runs of downchirps, which
+MeshCore never sends, over 19 minutes of tuner 2 away from every
+decoded or strong transmission, the coherent detector never reached its
+threshold.</p>
+
+<p>The coherent detector gains about 3 dB and nearly matches the content
+search, without knowing anything about the packet. Over the whole
+packet the same trick fails: the repeater’s data symbols do not follow
+the textbook waveform’s phase, so a coherent version of the content
+search will need a model of how this radio sets them.</p>
+
+<h2 id="content-search">Exact-content search</h2>
+
+<p><strong>What it is.</strong> A test of one specific packet’s bytes at one place in
+the recording. The bytes fix every chirp, so the search adds up the
+energy in the one bin each chirp should land in, and compares the total
+with the totals for random packets of the same length tried at the
+same place.</p>
+
+<p><strong>What it aims to do.</strong> Confirm that a signal too weak to decode
+carried a known packet. The bytes come from the decoded relay that
+followed it, with the last hash removed. The search confirms content;
+it does not read unknown bytes.</p>
+
+<p><strong>How well it worked.</strong> On live traffic it matched 7 of 8 weak
+detections before a decoded relay, at -14.5 to -18.9 dB, in one
+two-minute recording. On real padded packets it finds half at -22.7 dB,
+and longer packets further down: -21.2 dB under 40 bytes, -24.7 dB at
+100 bytes or more. A wrong packet’s content, tried at the same place
+with the same search, never passed the match rule in 1,405 tries
+across the two padded tests.</p>
+
+<p><strong>What the false-match figure covers.</strong> Each test searches about 2,000
+start positions (8 symbols either way) and 256 carrier offsets in
+half-bin steps for one packet: about half a million combinations. The
+controls ran that same search, so the zero false matches includes its
+multiplicity. It is a false-match rate for a known packet at a known
+place. It is not the false-alarm rate of an open search over every
+time, offset and possible packet, which would need its own measurement
+in false alarms per hour; the result is not an arbitrary-packet
+discovery threshold.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/content_search.png" alt="Left: a heat map of 48 data symbols against frequency bin, noise speckle with orange circles marking where the known packet&#39;s chirps should land; no circle stands out. Right: a histogram of summed energy for 2,000 random packets, centered near 100, and a single blue line for the true content far to the right at about 217, labeled z = 12." />
+<figcaption>Simulated, a 60-byte packet at -20 dB SNR. No single chirp stands out; their sum does.</figcaption>
+</figure>
+
+<h3 id="hypothesis-controls-and-method">Hypothesis, controls and method</h3>
+
+<p><strong>Hypothesis.</strong> Weak preamble detections that come shortly before a
+decoded relay are the previous hop’s transmission of that packet.</p>
+
+<p><strong>What would falsify it.</strong> The previous hop’s exact content scoring no
+better at those detections than random content of the same length, or
+no better than other packets’ content.</p>
+
+<p><strong>Controls.</strong> Two, both run on the same stretch of the same recording:</p>
+
+<ul>
+  <li><strong>Random content.</strong> Twelve templates of random chirps, the same length
+as the true one, searched at each detection.</li>
+  <li><strong>Other packets.</strong> The previous-hop content of every other decoded
+packet, searched at the same place.</li>
+</ul>
+
+<p>The method in steps:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>decode the recording; keep each flood frame with at least one hop
+for each such frame:
+    previous = frame bytes with the last path hash removed, hop count - 1
+    find preamble detections in the 3 s before the frame
+    for each detection:
+        search previous's data chirps and the 2 start-of-frame downchirps
+            over every start sample within 8 symbols of the detection
+            and every carrier offset in half-bin steps
+        search 12 random templates of the same length the same way
+        search every other frame's previous-hop content the same way
+        z = (true score - mean random score) / std of random scores
+        match if z &gt; 6 and no other packet scores a higher z
+</code></pre></div></div>
+
+<h3 id="live-seven-of-eight-weak-detections-carried-the-previous-hops-packet">Live: seven of eight weak detections carried the previous hop’s packet</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Relay decoded at</th>
+      <th>Previous hop’s path hash</th>
+      <th>Detection SNR</th>
+      <th>z against random</th>
+      <th>z, best other packet</th>
+      <th>Lead time</th>
+      <th>Hash rank, of 256</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>4.94 s</td>
+      <td><code class="language-plaintext highlighter-rouge">2d</code></td>
+      <td>-17.9 dB</td>
+      <td>10.6</td>
+      <td>5.9</td>
+      <td>0.44 s</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>21.22 s</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>-16.9 dB</td>
+      <td>52.0</td>
+      <td>31.2</td>
+      <td>0.82 s</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>27.44 s</td>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>-14.5 dB</td>
+      <td>32.6</td>
+      <td>8.3</td>
+      <td>0.51 s</td>
+      <td>181</td>
+    </tr>
+    <tr>
+      <td>36.49 s</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>-16.3 dB</td>
+      <td>45.4</td>
+      <td>20.9</td>
+      <td>0.82 s</td>
+      <td>5</td>
+    </tr>
+    <tr>
+      <td>41.01 s</td>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>-18.9 dB</td>
+      <td>19.2</td>
+      <td>2.0</td>
+      <td>0.91 s</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>51.99 s</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>-14.8 dB</td>
+      <td>70.7</td>
+      <td>1.9</td>
+      <td>0.94 s</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>103.15 s</td>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>-17.6 dB</td>
+      <td>23.8</td>
+      <td>1.7</td>
+      <td>0.48 s</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>108.54 s</td>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>-19.1 dB</td>
+      <td>1.5</td>
+      <td>3.0</td>
+      <td>no match</td>
+      <td>n/a</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is one decoded relay from the nearby
+repeater and one weak preamble detection before it. “Previous hop” is
+the repeater whose hash comes before the nearby repeater’s in the
+decoded path. The z columns are in standard deviations and have no
+units: how far each template’s score stood above random content of its
+own length at the same place. Near 0 means no better than chance; above
+about 6 is beyond chance here. A match needs the true content to beat
+every other packet’s. Lead time is from the start of the weak
+transmission to the start of the relay, so it includes that
+transmission’s own airtime and is an upper bound on the nearby
+repeater’s delay before relaying. Hash rank is where the previous hop’s
+own hash byte placed among all 256 values when the copy was rebuilt
+with each (see <a href="#hash-ranking">Sender hash ranking</a>); 1 is
+best, and chance puts a hash in the best 5 about 1 time in 50.</p>
+
+<p><strong>What it shows.</strong> In the seven matches the true content scores from
+10.6 to 70.7, and beats every other packet. Other packets score high
+only where they share most of their bytes with the true one: the
+copies at 20.39 s and 35.68 s are both 18-hop text messages through the
+same repeaters, with the same header and path. The eighth detection, at
+-19.1 dB, matches nothing, and is either a different packet or noise.
+In six of the seven matches the named repeater’s hash ranks in the best
+5 of 256, so the copy is that repeater’s. At 27.44 s it ranks 181st:
+the packet was on the air, but the copy came from some other station.</p>
+
+<h3 id="live-hour">Live, over the fixed-gain hour</h3>
+
+<p>The same search over all of <code class="language-plaintext highlighter-rouge">hour-2026-12-26</code>, recorded at full
+receiver gain: 588 relays had preamble detections in the 3 s before
+them, 2,548 detections in all. Counting one match per relay, for the
+previous hops my SDR never decodes:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Previous hop</th>
+      <th>Relays searched</th>
+      <th>Relays with a weak copy</th>
+      <th>Copy SNR, median and range</th>
+      <th>Public map entry for the prefix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>94</td>
+      <td>87</td>
+      <td>-15.4 dB (-19.3 to -5.3)</td>
+      <td>Marty’s Wopsy Paradise., 57.7 km</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code></td>
+      <td>75</td>
+      <td>53</td>
+      <td>-9.7 dB (-17.5 to -1.8)</td>
+      <td>none</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">960d</code></td>
+      <td>20</td>
+      <td>17</td>
+      <td>-8.7 dB (-16.8 to -1.8)</td>
+      <td>W3JAW SenseCap Rptr, 5.5 km north</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2eec</code></td>
+      <td>8</td>
+      <td>5</td>
+      <td>-8.5 dB (-15.9 to -8.3)</td>
+      <td>Blue Knob, 83 km southwest</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> A relay counts as having a weak copy when a
+detection before it matched the previous hop’s exact content at z
+above 6 against random content and no other packet scored as high.
+SNR is the preamble detector’s estimate on my SDR’s scale, where
+decoding needs about -6 dB. The map column is the only node on the
+public map whose key starts with that prefix, or none.</p>
+
+<p><strong>What it shows.</strong> The margins are far beyond the threshold: for <code class="language-plaintext highlighter-rouge">25be</code>
+the true content scored a median z of 66, and beat the best other
+packet by a median 65. Only 1 of the 87 <code class="language-plaintext highlighter-rouge">25be</code> matches starts inside a
+decoded frame’s airtime, so they are not a strong frame’s leftovers,
+and they lead the relay by a median 0.78 s, a repeater’s retransmit
+delay. Weak copies are routine: one came before 93% of the relays
+<code class="language-plaintext highlighter-rouge">25be</code> fed, all hour.</p>
+
+<p><strong>Who transmitted them.</strong> Content alone does not say: a neighbor
+relaying the same flood sends nearly the same bytes, which is why the
+copy at 27.44 s above matched strongly while its hash ranked 181st. The
+<a href="#hash-ranking">hash ranking</a> over every one of these matches does:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Previous hop</th>
+      <th>Copies ranked</th>
+      <th>Its own hash first of 256</th>
+      <th>In the top 5</th>
+      <th>Top 5 expected by chance</th>
+      <th>Chance of that many firsts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>101</td>
+      <td>45</td>
+      <td>56</td>
+      <td>2.0</td>
+      <td>below 1 in 10^70</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code></td>
+      <td>66</td>
+      <td>4</td>
+      <td>8</td>
+      <td>1.3</td>
+      <td>about 1 in 10,000</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">960d</code></td>
+      <td>24</td>
+      <td>2</td>
+      <td>2</td>
+      <td>0.5</td>
+      <td>about 1 in 250</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2eec</code></td>
+      <td>5</td>
+      <td>1</td>
+      <td>1</td>
+      <td>0.1</td>
+      <td>about 1 in 50</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each copy’s true sender hash is scored against
+all 256 values of that byte, and ranked; 1 is best. Random guessing
+puts the true value first once in 256 and in the top 5 about 2% of the
+time, which is the expected column. The last column is the chance of
+at least that many firsts if the copies carried no trace of the sender.
+Paths that name the sender in one byte are left out, so <code class="language-plaintext highlighter-rouge">f9d5</code>, <code class="language-plaintext highlighter-rouge">960d</code>
+and <code class="language-plaintext highlighter-rouge">2eec</code> rank fewer relays here than the content table counts; the
+one-byte <code class="language-plaintext highlighter-rouge">25</code>, which can be <code class="language-plaintext highlighter-rouge">25be</code> or <code class="language-plaintext highlighter-rouge">2587</code>, ranked first in 21 of 34
+and is not counted.</p>
+
+<p><strong>What it shows.</strong> <code class="language-plaintext highlighter-rouge">25be</code>’s own hash ranks first before 45 of the 87
+relays it fed, one copy each, from minute 3 to minute 57, at a median
+-15.5 dB (-19.3 to -5.3). It transmits all hour, and neither my SDR
+nor the node decodes it. The other half are most likely neighbors
+relaying the same packet, or copies too weak for the one differing
+byte to read. <code class="language-plaintext highlighter-rouge">f9d5</code> is on the air too, with 4 firsts where chance
+expects 0.3, but most copies behind it rank at random, so most are
+other stations’. <code class="language-plaintext highlighter-rouge">960d</code> and <code class="language-plaintext highlighter-rouge">2eec</code> are too few to call.</p>
+
+<h3 id="padded-content-finds-packets-the-detector-cannot">Padded: content finds packets the detector cannot</h3>
+
+<p>The step test measured the detector. For the content search I left the
+attenuator at 15 dB for an hour, which measured 16.2 dB between the
+tuners over 118 frames from the nearby repeater. Tuner 1 decoded 165
+packets from the weaker repeaters, and with the pad each one sat at
+-16 to -24 dB on tuner 2, where none decoded. I then searched tuner 2
+for each packet’s exact bytes, as decoded on tuner 1, within eight
+symbols of where it had to be, and scored it the same way as the
+previous-hop matches: against random content of the same length at the
+same place. As a control I searched each place for a different packet,
+drawn at random, which was never sent there.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Predicted SNR on tuner 2</th>
+      <th>Packets</th>
+      <th>Preamble detector</th>
+      <th>Found by content</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>-16 to -18 dB</td>
+      <td>22</td>
+      <td>22</td>
+      <td>22</td>
+    </tr>
+    <tr>
+      <td>-18 to -20 dB</td>
+      <td>87</td>
+      <td>69</td>
+      <td>86</td>
+    </tr>
+    <tr>
+      <td>-20 to -22 dB</td>
+      <td>35</td>
+      <td>11</td>
+      <td>28</td>
+    </tr>
+    <tr>
+      <td>-22 to -24 dB</td>
+      <td>18</td>
+      <td>3</td>
+      <td>12</td>
+    </tr>
+    <tr>
+      <td>-24 to -26 dB</td>
+      <td>3</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a band of predicted SNR on the
+padded tuner, in dB in 62.5 kHz; lower is weaker. “Found by content”
+means the true packet scored more than 6 standard deviations above
+random content and landed within half a symbol of its true start.
+Higher is better in both result columns. The control, a wrong packet’s
+content at the same place, never reached 6 in 166 tries; its largest
+was 5.3.</p>
+
+<p>Knowing the content buys about 4 dB: half the packets are still found
+near -22.5 dB, where the preamble detector finds about one in ten. The
+search found 40 packets that the detector missed. Below -22 dB longer
+packets did better, 9 of 12 over 60 bytes against 3 of 9 shorter ones,
+because a longer packet gives the search more known symbols to add up.
+This is the same search, with every byte known, that found the weak
+previous-hop copies, so it measures how far below decoding that method
+reaches on this receiver.</p>
+
+<h2 id="hash-ranking">Sender hash ranking</h2>
+
+<p><strong>What it is.</strong> Two repeaters’ copies of the same packet differ only in
+the sender’s own hash at the end of the path (and the checksum that
+follows). For a weak copy that matched by content, the packet is
+rebuilt 256 times with the first byte of that hash set to every value,
+and each version is scored at the matched place.</p>
+
+<p><strong>Which byte, and where the rest comes from.</strong> Each packet’s path byte
+gives the size of its path hashes: 1, 2 or 3 bytes, chosen by the
+packet’s original sender. The packets here carry 2-byte hashes. Only
+the first byte is ranked. The second byte is not tested; it comes from
+the decoded relay’s path, which lists the previous hop’s full hash. A
+first-place rank for <code class="language-plaintext highlighter-rouge">25be</code> therefore confirms that the weak copy
+carries <code class="language-plaintext highlighter-rouge">25</code>, and the relay supplies <code class="language-plaintext highlighter-rouge">be</code>.</p>
+
+<p><strong>What it aims to do.</strong> Name the station that transmitted a weak copy,
+not just the packet it carried.</p>
+
+<p><strong>How well it worked.</strong> On decoded frames, where the answer is known,
+the true hash ranks first in 16 of 16. On the seven live weak copies it
+ranks in the best 5 of 256 in six. Random guessing would average 0.14
+such hits in seven tries (an expected count); six or more by chance
+has a probability of about 4 in 10 billion. For <code class="language-plaintext highlighter-rouge">25be</code>, a
+repeater never decoded at any setting, it ranks first in 3 of the 10
+weak copies whose path names it in full, at -16.3 to -17.3 dB. For four other never-decoded hashes it
+ranks at random: those copies were real, but some other station sent
+them.</p>
+
+<p>One path hash, <code class="language-plaintext highlighter-rouge">25be</code>, is in the path of 343 of the 633 frames I
+decoded in the fixed-gain hour. Its packets reach me through the
+repeaters I do hear, but in every recording so far, at every gain and
+pad setting, I have never decoded one it transmitted itself. I ran the
+previous-hop search over that hour, looking before each decoded relay
+for a weak copy of the packet as the hop before it had sent it.</p>
+
+<p>A content match alone does not settle who sent a copy. Most of its
+score comes from the payload, which every copy of a packet shares, and
+two repeaters at the same hop count send the same bytes except one:
+each puts its own hash last in the path. So for each match I rebuilt
+the packet 256 times, with that hash byte set to every possible value
+(the checksum follows), and scored each at the matched place. If the
+copy came from the named repeater, its true hash should score best. By
+chance it would rank first once in 256 tries.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Test</th>
+      <th>Copies</th>
+      <th>SNR</th>
+      <th>True hash ranked first</th>
+      <th>In the top 10</th>
+      <th>Expected by chance, top 10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Control: decoded frames, their own relay’s hash</td>
+      <td>16</td>
+      <td>-9.1 to +2.5 dB</td>
+      <td>16</td>
+      <td>16</td>
+      <td>0.6</td>
+    </tr>
+    <tr>
+      <td>Weak copies whose path names <code class="language-plaintext highlighter-rouge">25be</code> in full (2 or 3 bytes)</td>
+      <td>10</td>
+      <td>-18.7 to -8.3 dB</td>
+      <td>3</td>
+      <td>5</td>
+      <td>0.4</td>
+    </tr>
+    <tr>
+      <td>Weak copies whose path names only <code class="language-plaintext highlighter-rouge">25</code> (1 byte): <code class="language-plaintext highlighter-rouge">25be</code> or another <code class="language-plaintext highlighter-rouge">25</code> repeater</td>
+      <td>8</td>
+      <td>-19.2 to -9.4 dB</td>
+      <td>2</td>
+      <td>5</td>
+      <td>0.3</td>
+    </tr>
+    <tr>
+      <td>Weak copies named as sent by four other never-decoded hashes</td>
+      <td>21</td>
+      <td>-18.8 to -0.9 dB</td>
+      <td>1</td>
+      <td>2</td>
+      <td>0.8</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a set of copies ranked the same way.
+“True hash ranked first” counts the copies where the real hash byte
+outscored all 255 alternatives; more is better, and a sender read from
+its signal shows up as far more firsts than chance. The last column is
+what random placement would give for the top-10 column. SNR is the
+detector’s estimate in 62.5 kHz. The weak rows come from the first 352
+seconds of the hour, the part of the search finished so far.</p>
+
+<p>The control ranks first every time, so the test works where the answer
+is known. Of the 10 weak copies whose path names <code class="language-plaintext highlighter-rouge">25be</code> in full, its
+first byte ranks first in 3, all between -16.3 and -17.3 dB, and in the
+top 10 in 5. The probability of three or more firsts in 10 by chance is
+about 1 in 140,000 (binomial, 1 in 256 per copy). <code class="language-plaintext highlighter-rouge">25be</code> was chosen
+before ranking, because it is never decoded, but it was one of five
+such hashes tested; allowing for that gives about 1 in 28,000.</p>
+
+<p>The 8 copies whose one-byte path says only <code class="language-plaintext highlighter-rouge">25</code> are counted apart.
+Two repeaters heard here have keys starting <code class="language-plaintext highlighter-rouge">25</code> (<code class="language-plaintext highlighter-rouge">25be</code> and a
+repeater 39 km away at 285 degrees), so those copies cannot name
+either. Two of them rank first, which confirms a <code class="language-plaintext highlighter-rouge">25</code> sender. An
+earlier count pooled both groups as 5 firsts in 18; that pooling
+credited <code class="language-plaintext highlighter-rouge">25be</code> with copies it cannot be shown to have sent. Both assume the copies are independent,
+which holds as far as each is a different packet. That is a repeater no
+setting of my receiver decodes, identified by its own hash, read from
+transmissions 9 to 11 dB below my decoder’s limit.</p>
+
+<p><strong>How decisive each first place is.</strong> A rank says whether the true
+value won; the margin says by how much.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Copy</th>
+      <th>Path hash</th>
+      <th>SNR</th>
+      <th>Rank</th>
+      <th>Lead over the runner-up, or gap behind first</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>20.39 s</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>-16.9 dB</td>
+      <td>1</td>
+      <td>0.92 ahead</td>
+    </tr>
+    <tr>
+      <td>51.04 s</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>-14.8 dB</td>
+      <td>1</td>
+      <td>0.90 ahead</td>
+    </tr>
+    <tr>
+      <td>35.68 s</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>-16.3 dB</td>
+      <td>5</td>
+      <td>0.35 behind</td>
+    </tr>
+    <tr>
+      <td>40.10 s</td>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>-18.9 dB</td>
+      <td>3</td>
+      <td>0.16 behind</td>
+    </tr>
+    <tr>
+      <td>102.67 s</td>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>-17.6 dB</td>
+      <td>4</td>
+      <td>0.11 behind</td>
+    </tr>
+    <tr>
+      <td>152.89 s, hour</td>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>-16.7 dB</td>
+      <td>1</td>
+      <td>3.29 ahead</td>
+    </tr>
+    <tr>
+      <td>162.15 s, hour</td>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>-16.3 dB</td>
+      <td>1</td>
+      <td>0.24 ahead</td>
+    </tr>
+    <tr>
+      <td>168.75 s, hour</td>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>-17.3 dB</td>
+      <td>1</td>
+      <td>0.11 ahead</td>
+    </tr>
+    <tr>
+      <td>99.45 s, hour</td>
+      <td><code class="language-plaintext highlighter-rouge">25</code> (1 byte)</td>
+      <td>-14.9 dB</td>
+      <td>1</td>
+      <td>2.24 ahead</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Margins are in standard deviations of the 255
+wrong values’ scores for that copy, so they have no units. Under about
+0.5 is close to a tie with some wrong value; above about 2 is a clear
+win. The first five rows are from the two-minute recording, the rest
+from the fixed-gain hour (<code class="language-plaintext highlighter-rouge">data/hashrank-margins-2026-12-26.jsonl</code>).
+Only two copies win clearly. The evidence for each sender is the
+pattern across its copies, true values landing at or near the top far
+more often than 1 in 256 would put them, not any single rank.</p>
+
+<p>The other four hashes are named as previous hops by the decoded paths,
+and the weak copies before those relays match the packets’ content. But
+their hashes rank at random, even near -8 dB, where the control ranks
+first every time. Those copies were on the air, sent by some other
+station, most likely one at a different hop count, or overlapping
+another transmission. The packet is confirmed; the sender is not.</p>
+
+<h2 id="lookup">From hashes to named repeaters</h2>
+
+<p><strong>What it is.</strong> A lookup of each hash recovered from weak signals in the
+node adverts already decoded, and on the public map. MeshCore
+repeaters periodically flood a signed advert carrying their full
+32-byte public key, their type, and usually their name and position.
+Companion nodes advertise only when their user asks. Repeaters relay
+flooded adverts, so a repeater’s identity reaches stations that cannot
+hear it directly.</p>
+
+<p><strong>What it aims to do.</strong> Turn two bytes read from signals too weak to
+decode into a specific repeater, its operator’s chosen name and its
+place, so its operator can be found and told what would close the gap.</p>
+
+<p><strong>How well it worked.</strong> For all four repeaters the hash ranking named
+(<code class="language-plaintext highlighter-rouge">e0f8</code>, <code class="language-plaintext highlighter-rouge">d61f</code>, <code class="language-plaintext highlighter-rouge">2d27</code>, <code class="language-plaintext highlighter-rouge">25be</code>), exactly. Each two-byte prefix matches
+one key among the 191 heard advertising and on the local part of the
+public map. Three of the four adverts decoded at my station, relayed,
+and all three signatures verify. <code class="language-plaintext highlighter-rouge">d61f</code> is placed from the map alone.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hash</th>
+      <th>Name, as advertised</th>
+      <th>Full key starts</th>
+      <th>Source</th>
+      <th>Weak copies, SNR</th>
+      <th>Distance, bearing</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>Farmy McFarmface Base</td>
+      <td><code class="language-plaintext highlighter-rouge">e0f8240c</code></td>
+      <td>Signed advert, map</td>
+      <td>3, -14.8 to -16.9 dB</td>
+      <td>20.7 km, 271 degrees</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>CPAMe.sh RtlSnk Ovrlk</td>
+      <td><code class="language-plaintext highlighter-rouge">d61f4f45</code></td>
+      <td>Map</td>
+      <td>1, -17.6 dB</td>
+      <td>20.4 km, 327 degrees</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>Wopsy Lookout</td>
+      <td><code class="language-plaintext highlighter-rouge">2d27c294</code></td>
+      <td>Signed advert, map</td>
+      <td>1, -18.9 dB</td>
+      <td>57.4 km, 247 degrees</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>Marty’s Wopsy Paradise.</td>
+      <td><code class="language-plaintext highlighter-rouge">25be6e12</code></td>
+      <td>Signed advert, map</td>
+      <td>3, -16.3 to -17.3 dB</td>
+      <td>57.7 km, 247 degrees</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a repeater whose own hash ranked
+near the top of 256 on its weak copies (the <a href="#hash-ranking">hash ranking</a>).
+“Source” is where its name and position come from: an advert decoded at
+my station whose Ed25519 signature I checked, the public map’s node
+list, or both. “Weak copies” counts the copies that named it and their
+SNR in 62.5 kHz by my SDR; every one is about 15 to 19 dB below the
+0 dB a node on the same antenna needs.</p>
+
+<p><strong>Two strengths of evidence.</strong> Three identities rest on a signed advert
+decoded at my station whose signature verifies against the full key.
+<code class="language-plaintext highlighter-rouge">d61f</code>’s rests on the public map alone: a single listing with that
+prefix. That is corroboration, not proof, since the map holds only what
+its users upload and need not be complete or current. <code class="language-plaintext highlighter-rouge">d61f</code> is
+provisionally identified until its own advert decodes here.
+Distance and bearing are from my station to the advertised position.
+The one-byte <code class="language-plaintext highlighter-rouge">2d</code> copy at -17.9 dB is left out: three keys heard here
+start with <code class="language-plaintext highlighter-rouge">2d</code>.</p>
+
+<p>The worked example is <code class="language-plaintext highlighter-rouge">25be</code>, the repeater no setting of my receiver
+decodes.</p>
+
+<h3 id="the-advert">The advert</h3>
+
+<p>The advert was decoded twice in the fixed-gain hour, 2.8 s apart, as
+two relays of the same packet: at +11.5 dB through the nearby repeater
+and at +3.3 dB through another. Its path, <code class="language-plaintext highlighter-rouge">2d27</code> then <code class="language-plaintext highlighter-rouge">7e55</code>, says
+<code class="language-plaintext highlighter-rouge">25be</code> sent it two hops away from my station. Its timestamp reads
+01:24:17 UTC on 2026-12-26.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Public key</td>
+      <td><code class="language-plaintext highlighter-rouge">25be6e12d117e867fea93e7859e7d2413d9c57f4a518fbea2fb5d1972561b717</code></td>
+    </tr>
+    <tr>
+      <td>Type</td>
+      <td>Repeater</td>
+    </tr>
+    <tr>
+      <td>Name</td>
+      <td>Marty’s Wopsy Paradise.</td>
+    </tr>
+    <tr>
+      <td>Advertised position</td>
+      <td>40.568 N, 78.445 W</td>
+    </tr>
+    <tr>
+      <td>From my station</td>
+      <td>57.7 km, bearing 247 degrees</td>
+    </tr>
+    <tr>
+      <td>Signature</td>
+      <td>Ed25519, verifies over key, timestamp and app data</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a field of the advert as its operator
+set it, except the last two: the distance and bearing are computed from
+the advertised position and mine, and the signature row is my check of
+the advert’s own signature. A signature that verifies means the advert
+was signed with the private half of that key, so a node that merely
+shares the first bytes could not have produced it. The position is
+given to 3 decimals here (about 100 m); the advert carries 6.</p>
+
+<h3 id="why-two-bytes-and-how-a-collision-would-show">Why two bytes, and how a collision would show</h3>
+
+<p>A two-byte hash is one of 65,536 values; a one-byte hash is one
+of 256. Among the 191 keys I have heard advertise, two start with <code class="language-plaintext highlighter-rouge">25</code>
+(the other, a repeater 39 km away at 285 degrees), and one with <code class="language-plaintext highlighter-rouge">25be</code>.
+A one-byte path would have left the lookup ambiguous between them.
+Where two keys do share a hash, the path still helps: a repeater’s
+neighbors, the hashes just before and after it in decoded paths, have
+to be within radio range of it.</p>
+
+<h3 id="the-public-map">The public map</h3>
+
+<p>The public <a href="https://map.meshcore.io">MeshCore map</a> lists repeaters,
+room servers and sensors that its users upload, searchable by name or
+key prefix. Its node list, as fetched on 2026-12-18, carries the same
+full key, name and position, on the local network’s settings
+(910.525 MHz, 62.5 kHz, SF7), with a last advert on 2026-12-17. It
+also carries a second key starting <code class="language-plaintext highlighter-rouge">25be</code>, a repeater in New Mexico, so
+two bytes are unique here but not worldwide. Its uploader sends the
+raw advert, which carries the node’s own signature, so a listing rests
+on the same signed packet as the one I decoded. An advert heard on the
+air is still the stronger source, because it does not depend on anyone
+having uploaded it.</p>
+
+<h3 id="the-paths-and-the-terrain">The paths and the terrain</h3>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/weak_nodes_map.png" alt="A shaded-relief map of central Pennsylvania. Blue lines run from my station near State College to four repeaters: e0f8 20.7 km west, d61f 20.4 km north-northwest, and 2d27 and 25be, 0.4 km apart on one ridge north of Altoona, 57 km west-southwest." />
+<figcaption>The four repeaters, at the positions they advertise.</figcaption>
+</figure>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/weak_nodes_profiles.png" alt="Four terrain profiles from my station, one per repeater, each with a dashed straight sightline and a shaded first Fresnel zone. e0f8: a ridge at 10.8 km 40 m above the line. d61f: ground 21 m below the line at 13.1 km, Fresnel radius 39 m. 2d27: ground 10 m below the line near 7.7 km, Fresnel radius 47 m. 25be: a crest 0.4 km in front of the repeater 4 m above the line." />
+<figcaption>The ground under each line. Antenna heights are assumed, 10 m at both ends.</figcaption>
+</figure>
+
+<p><strong>Reading the profiles.</strong> The gray is the ground along the great-circle
+line, sampled every 30 m from public elevation tiles and raised for an
+effective Earth radius of 4/3 (the usual allowance for the atmosphere
+bending radio waves). The dashed line is the straight sightline
+between antennas assumed 10 m (33 ft) above the ground at both ends;
+no height is measured. The shaded band is the first Fresnel zone at
+910.525 MHz. Ground below the band costs nothing; ground inside it
+costs a few dB; ground through the dashed line costs more. The worst
+point marked on each is the one closest to the sightline relative to
+the zone’s size, ignoring the last 300 m at each end, where only the
+assumed heights decide.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeater</th>
+      <th>Worst point</th>
+      <th>Deygout</th>
+      <th>Epstein-Peterson</th>
+      <th>Bullington</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>40 m above the line, 10.8 km out</td>
+      <td>20.1 dB</td>
+      <td>16.2 dB</td>
+      <td>25.9 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>21 m below the line, 13.1 km out, zone radius 39 m</td>
+      <td>0.2 dB</td>
+      <td>0.0 dB</td>
+      <td>0.6 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>10 m below the line, 7.7 km out, zone radius 47 m</td>
+      <td>8.0 dB</td>
+      <td>0.0 dB</td>
+      <td>8.4 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>4 m above the line, 0.4 km before the repeater</td>
+      <td>9.0 dB</td>
+      <td>10.2 dB</td>
+      <td>19.5 dB</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> The model columns are standard methods for adding
+up the loss from ridges on a path, applied to these profiles and these
+assumed heights, in dB on top of free-space loss (about 118 dB at
+20 km and 127 dB at 57 km). Lower is better; 0 is a clear path. Methods
+that treat each ridge separately (Deygout, Epstein-Peterson) give less
+than the one that collapses the path to a single equivalent edge
+(Bullington), and the spread between them is the honest uncertainty.
+My <a href="/hamradio/articles/terrain-models-915mhz-2026-12/">test of these models against 915 MHz reports</a>
+found that Bullington ranks paths best, and that one predicted dB of
+terrain loss shows up as only about 0.5 to 0.75 dB in practice, so
+these figures likely overstate the terrain’s cost.</p>
+
+<p><strong>What it suggests, and what it does not establish.</strong> The profiles
+point to likely problems to investigate; they do not establish the
+cause of any signal’s level.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeater</th>
+      <th>What the evidence supports</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>Terrain is a plausible contributor: a ridge 40 m above the line in the model</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>Not a weak path: my SDR decodes it at a median +3 dB at full gain, and the node on the same antenna decodes it; its weak copy came from the reduced-gain recording</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>The modeled path is nearly clear, and it decodes at full receiver gain</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>The model places a crest near the repeater above the line; its share of the loss is not measured</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row says how far the terrain evidence goes
+for that repeater, from “plausible contributor” to “not the
+explanation”. None of it is a measurement of the link.</p>
+
+<p><code class="language-plaintext highlighter-rouge">2d27</code> and <code class="language-plaintext highlighter-rouge">25be</code> are the telling pair: 0.4 km apart on the same ridge,
+<code class="language-plaintext highlighter-rouge">2d27</code> decodes at full receiver gain and <code class="language-plaintext highlighter-rouge">25be</code> never has. At the
+assumed heights, the 30 m terrain model places a crest 0.4 km in front
+of <code class="language-plaintext highlighter-rouge">25be</code> about 4 m above the sightline, and nothing comparable on
+<code class="language-plaintext highlighter-rouge">2d27</code>’s line. The crest is one candidate; the two stations could
+equally differ in antenna, feedline or power. About 4 m more mast at
+<code class="language-plaintext highlighter-rouge">25be</code> would restore a straight line over that crest. The first
+Fresnel zone there is 11.4 m deep, so clearing 60% of it, a common
+target, would take about 11 m. Diffraction can still carry a usable
+link through partial obstruction, so neither figure is a requirement.</p>
+
+<p>A 4 m feature on a 30 m grid is a model indication, not a surveyed
+height: the grid can smooth, shift or miss a narrow crest. Pennsylvania
+has statewide lidar at about 1 m, which would settle it. The profiles
+also cannot see my end’s real problem: my vertical is indoors, behind
+walls.</p>
+
+<h2 id="carrier-offset">Carrier offset as a fingerprint</h2>
+
+<p><strong>What it is.</strong> Each transmitter’s crystal sets its carrier a fixed few
+hundred hertz off the nominal frequency, steady over minutes.</p>
+
+<p><strong>What it aims to do.</strong> Tell transmitters apart, and count them,
+without decoding who they are.</p>
+
+<p><strong>How well it worked.</strong> On decoded frames, five repeaters fall in five
+separate bands, +65 to +502 Hz, each steady to about 25 Hz over an
+hour. On weak copies it does not work yet: one sample of timing error
+looks the same as one bin (488 Hz) of offset, and only the two
+start-of-frame downchirps break the tie, which they cannot do below
+about -12 dB.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/offset_clusters.png" alt="A scatter of carrier offset in hertz against minutes into the hour for 633 decoded frames. The dots form five horizontal bands, near 60, 320, 370, 440 and 500 hertz, plus a sparse sixth near 630, each band flat across the hour." />
+<figcaption>Real data, 633 frames in a fixed-gain hour. Each horizontal band is one transmitter.</figcaption>
+</figure>
+
+<table>
+  <thead>
+    <tr>
+      <th>Repeater, by path hash</th>
+      <th>Frames</th>
+      <th>Median SNR</th>
+      <th>Carrier offset, median</th>
+      <th>Spread, 10th to 90th percentile</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The nearby repeater</td>
+      <td>141</td>
+      <td>+11.0 dB</td>
+      <td>+65 Hz</td>
+      <td>19 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>64</td>
+      <td>-3.0 dB</td>
+      <td>+318 Hz</td>
+      <td>24 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code></td>
+      <td>39</td>
+      <td>-6.0 dB</td>
+      <td>+371 Hz</td>
+      <td>15 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code></td>
+      <td>119</td>
+      <td>+3.0 dB</td>
+      <td>+442 Hz</td>
+      <td>26 Hz</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">54a4</code></td>
+      <td>77</td>
+      <td>-1.2 dB</td>
+      <td>+502 Hz</td>
+      <td>27 Hz</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Frames decoded in the fixed-gain hour, grouped by
+the 2-byte hash of their last hop. The carrier offset is how far each
+transmitter’s carrier sits from the channel’s center as my receiver
+measures it, in hertz; it includes my receiver’s own offset, which is
+the same for every row. The spread is the range holding the middle 80%
+of a repeater’s frames; smaller is steadier. Two repeaters can be told
+apart when their offsets differ by more than their spreads. The nearby
+repeater’s +11.0 dB is where my SNR estimate tops out, not its SNR; its
+power in the channel puts it at +37 to +42 dB.</p>
+
+<p><strong>What it shows.</strong> Each repeater’s offset held within about 25 Hz over
+the hour, and the closest pair, <code class="language-plaintext highlighter-rouge">e0f8</code> and <code class="language-plaintext highlighter-rouge">2d27</code>, sit 53 Hz apart.
+Some packets carry 1-byte hashes instead of 2-byte ones; those decoded
+at +442, +320, +370 and +499 Hz, matching the four 2-byte groups whose
+first byte they share, which ties them to the same transmitters by
+their crystals alone.</p>
+
+<h2 id="coherent-templates">Whole-packet coherent templates</h2>
+
+<p><strong>What it is.</strong> The exact-content search with phase: add the whole
+packet’s chirps as waves, the way the coherent detector adds the
+preamble’s, instead of as energies.</p>
+
+<p><strong>What it aims to do.</strong> Gain the same few dB the coherent detector
+gained, over the much longer data part of the packet.</p>
+
+<p><strong>How well it worked.</strong> It did not. Against an ideal copy rebuilt from
+the decoded bytes, the nearby repeater’s preamble is coherent (0.9989
+to 0.9998, where 1 is perfect) but its data chirps are not (0.05 to
+0.19). Their phase rises about 3 degrees per bin of symbol value and
+follows no single straight line. A rule keyed on each symbol’s value
+and the one before it, learned on 9 frames, reached only 0.26 to 0.58
+on 5 held-out frames. The technique needs a model of how this radio
+sets its phase before it can be used.</p>
+
+<p><strong>Reading the numbers.</strong> Coherence is the length of the arrows added
+head to tail over the sum of their lengths: 1 when every arrow points
+the same way, near 0 when they point at random. The gain from adding
+coherently scales with its square, so 0.19 keeps under 4% of it.</p>
+
+<h2 id="cancellation">Cancelling a strong repeater’s own distortion</h2>
+
+<p><strong>What it is.</strong> The nearby repeater’s signal carries a distortion about
+12 dB below it that repeats from one chirp to the next. Cancellation
+learns that distortion and subtracts it, with the repeater’s decoded
+signal, from the recording.</p>
+
+<p><strong>What it aims to do.</strong> Uncover weaker transmissions that overlap the
+nearby repeater’s frames, where nothing else can be searched.</p>
+
+<p><strong>How well it worked.</strong> Partly, and it has not been used to find a
+signal yet. One shape learned from the preamble leaves the remainder
+at about -29 dB on the preamble, but subtracting it from the data makes
+the data worse (-12.7 to -10.1 dB), because the distortion depends on
+each chirp’s value. One shape per value, learned from 30 frames, brings
+10 held-out frames’ data down to -21.0 to -24.0 dB. With this repeater
+near +35 dB, the remainder still sits 11 to 14 dB above the receiver’s
+noise, so under its frames only signals of about -8 to -11 dB or
+stronger could be found: a few dB below the decoder’s limit, against
+the 17 dB the other searches reach in the clear.</p>
+
+<p><strong>Reading the numbers.</strong> Each dB figure is what is left after
+subtracting, relative to the repeater’s own signal; more negative is
+better. The receiver’s noise sits near -35 dB on that scale, so a
+perfect cancellation would leave about that.</p>
+
+<h2 id="eight-hours">Where each method gives out, over eight hours</h2>
+
+<p>To find the floor, I left the attenuator at 20 dB for eight hours. That
+put 1,239 packets from the weaker repeaters at -21 to -28 dB on the
+padded tuner, none of which it decoded, and I scored each one three
+ways.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Predicted SNR on tuner 2</th>
+      <th>Packets</th>
+      <th>Energy detector</th>
+      <th>Coherent detector</th>
+      <th>Found by content</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>-21 to -22 dB</td>
+      <td>55</td>
+      <td>7%</td>
+      <td>71%</td>
+      <td>80%</td>
+    </tr>
+    <tr>
+      <td>-22 to -23 dB</td>
+      <td>253</td>
+      <td>3%</td>
+      <td>44%</td>
+      <td>51%</td>
+    </tr>
+    <tr>
+      <td>-23 to -24 dB</td>
+      <td>345</td>
+      <td>2%</td>
+      <td>22%</td>
+      <td>33%</td>
+    </tr>
+    <tr>
+      <td>-24 to -25 dB</td>
+      <td>264</td>
+      <td>2%</td>
+      <td>16%</td>
+      <td>22%</td>
+    </tr>
+    <tr>
+      <td>-25 to -26 dB</td>
+      <td>140</td>
+      <td>0%</td>
+      <td>4%</td>
+      <td>11%</td>
+    </tr>
+    <tr>
+      <td>below -26 dB</td>
+      <td>179</td>
+      <td>1%</td>
+      <td>0%</td>
+      <td>2%</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a 1 dB band of the SNR the packet
+had on the padded tuner; each column is the share of those packets the
+method found at the right place. Higher is better, and the row where a
+column falls through 50% is that method’s floor. A different packet’s
+content, tried at the same place as a control, never passed the match
+rule in 1,239 tries.</p>
+
+<p><img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/pad20_found.png" alt="Two charts of percent found against predicted SNR. Left: exact content and the coherent preamble detector rise together from about -26 dB to 70 to 80 percent at -21.5 dB, while the energy detector stays under 8 percent. Right: the content search split by packet length, the longest packets found about 3.5 dB further down than the shortest, with the coherent detector between them." /></p>
+
+<p>Half the packets are found at -22.7 dB by content and -22.3 dB by the
+coherent detector, which knows nothing about the packet. The energy
+detector, whose floor is near -18.5 dB, barely registers in this
+range. What separates the other two is length. A content search
+gathers a little evidence from every known symbol, so its floor moves
+with the packet: half found at -21.2 dB under 40 bytes and -24.7 dB at
+100 bytes or more. The preamble is 32 chirps on every packet, so the
+coherent detector sits near -22.3 dB whatever follows. Taking either
+method’s find gives -23.5 dB, about 17 dB below where my decoder works.</p>
+
+<h2 id="reference-node">What the reference node hears</h2>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/rak-reference-stubby.jpg" alt="A RAK4631 WisBlock board on a wooden table, connected by USB, with a short black stubby antenna held upright by a red silicone gear tie bent into a three-legged stand." />
+<figcaption>The RAK4631 reference node with its stubby antenna held upright by a silicone gear tie bent into a makeshift tripod. The module's label is blurred.</figcaption>
+</figure>
+
+<p>My RAK4631 companion, logging passively on a stubby antenna about a
+meter from the vertical, decoded 117 packets from 01:29 to 02:04 UTC,
+every one relayed last by the nearby repeater: SNR +11 to +13 dB, RSSI
+-75 to -85 dBm, against a noise floor the firmware reports as -106 to
+-107 dBm.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Last hop</th>
+      <th>SDR on the vertical, decoded</th>
+      <th>Its median SNR</th>
+      <th>RAK on the stubby, decoded</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>The nearby repeater</td>
+      <td>86</td>
+      <td>+11.0 dB</td>
+      <td>117</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d6</code></td>
+      <td>71</td>
+      <td>+2.7 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">54</code></td>
+      <td>51</td>
+      <td>-1.0 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0</code></td>
+      <td>41</td>
+      <td>-3.6 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d</code></td>
+      <td>38</td>
+      <td>-5.8 dB</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a3</code></td>
+      <td>4</td>
+      <td>-7.3 dB</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> The 28 minutes both receivers ran, 01:29 to 01:57
+UTC. Each row is a repeater, by the first byte of the last hash in the
+packet’s path, and how many packets each receiver decoded with it as the
+last hop. SNR is my listener’s estimate in 62.5 kHz on the vertical; for
+the nearby repeater it is the estimate’s ceiling.</p>
+
+<p><strong>What it shows.</strong> Packets from <code class="language-plaintext highlighter-rouge">d6</code> reached the vertical at +2.7 dB,
+a few dB above where a node on the vertical stops (about 0 dB on this
+scale, <a href="#reference-node">measured later</a>), and the node on the stubby
+decoded none of them, so the stubby, its pigtail and its placement cost
+at least a few dB against the vertical. How many is open; the turns were
+not on the same traffic.
+The node also decoded 117 of the nearby repeater’s packets where my
+decoder found 86, so my decoder misses some strong packets; matching the
+two logs by content is next.</p>
+
+<p>RSSI is the radio’s estimate of the packet’s power in dBm, uncalibrated
+on my node so far. The noise floor is the same reading taken between
+packets. RSSI minus noise floor gives +21 to +30 dB for these packets,
+far above the +12 dB the node reports as SNR. The SX1262’s SNR estimate
+tops out around there, so for strong packets RSSI is the usable figure.</p>
+
+<h3 id="the-node-on-the-vertical">The node on the vertical</h3>
+
+<p><strong>What it is.</strong> The same node moved onto the vertical, through the same
+SAW filter and DC block, with the SDR disconnected; the two receivers
+took turns on the antenna and were never connected to it together.</p>
+
+<p><strong>What it aims to do.</strong> Replace the SX1262’s rating with what a real
+node decodes on this antenna, and compare it with my SDR on equal
+terms.</p>
+
+<p><strong>How well it worked.</strong> The node decoded only three repeaters directly
+in two hours; my SDR, on the same chain in the three hours right after,
+decoded six. A node on this antenna stops at about 0 dB on my SDR’s
+scale, and my SDR out-hears it by about 6 dB.</p>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/rak-on-vertical-chain.jpg" alt="On a wooden table, the vertical's coax ends in a BNC to SMA adapter, a small red SAW filter board, a blue-banded DC block, and a thin pigtail running to a RAK4631 WisBlock board with a USB cable." />
+<figcaption>The node's turn: the vertical's feedline, the SAW filter and the DC block into the RAK4631. The module's label is blurred.</figcaption>
+</figure>
+
+<figure>
+<img src="/hamradio/assets/images/meshcore-weak-signal-listener-2026-12/rspduo-tuner1-chain.jpg" alt="The same feedline, red SAW filter and blue-banded DC block, with the pigtail now in the Tuner 1 50 ohm port of a black SDRplay RSPduo labeled KD3CCO; the Tuner 2 port and the High-Z terminals are empty." />
+<figcaption>The SDR's turn: the same chain into the RSPduo's tuner 1, with no splitter and no attenuator.</figcaption>
+</figure>
+
+<p>The node logged from 22:29 UTC on 2026-12-26 to 00:30 UTC on 2026-12-27,
+670 packets in all, with a noise floor of -109 dBm (on the stubby it had
+read -102 dBm). My SDR then recorded three hours on the same chain,
+00:34 to 03:34 UTC: vertical, filter, DC block, tuner 1 alone at RFGR 0
+and IFGR 30, with no overflows.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Last hop</th>
+      <th>My SDR: packets per hour</th>
+      <th>Its median SNR</th>
+      <th>Its 10th percentile</th>
+      <th>Node: packets per hour</th>
+      <th>Node’s median SNR, own scale</th>
+      <th>Node’s lowest</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">7e55</code> Shingletown Repeater, 1.8 km</td>
+      <td>190</td>
+      <td>+12.1 dB</td>
+      <td>+11.9 dB</td>
+      <td>206</td>
+      <td>+12.0 dB</td>
+      <td>+11.0 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">d61f</code> CPAMe.sh RtlSnk Ovrlk, 20.4 km</td>
+      <td>174</td>
+      <td>+0.1 dB</td>
+      <td>-0.9 dB</td>
+      <td>69</td>
+      <td>-8.0 dB</td>
+      <td>-10.25 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">54a4</code> MoonGoat Base Repeater, 8.2 km</td>
+      <td>60</td>
+      <td>-5.8 dB</td>
+      <td>-7.4 dB</td>
+      <td>7</td>
+      <td>-8.1 dB</td>
+      <td>-9.25 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2d27</code> Wopsy Lookout, 57.4 km</td>
+      <td>20</td>
+      <td>-6.8 dB</td>
+      <td>-8.1 dB</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">a347</code> Pine Grove Mills 2, 8.8 km</td>
+      <td>2</td>
+      <td>-8.4 dB</td>
+      <td>-9.0 dB</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code> Farmy McFarmface Base, 20.7 km</td>
+      <td>2</td>
+      <td>-7.8 dB</td>
+      <td>-9.2 dB</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code> Marty’s Wopsy Paradise., 57.7 km</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Each row is a repeater heard directly, as the
+last hop of a packet’s path, counted only where the path names it in
+two or more bytes. Packets per hour counts the frames each receiver
+decoded with that repeater last, over the SDR’s three hours and the
+node’s two; more is better. The SDR’s SNRs are on its scale and
+the node’s on its own, so compare SNRs down a column, never across.
+Positions come from the public map and, for <code class="language-plaintext highlighter-rouge">7e55</code>, <code class="language-plaintext highlighter-rouge">e0f8</code>, <code class="language-plaintext highlighter-rouge">2d27</code> and
+<code class="language-plaintext highlighter-rouge">25be</code>, from adverts I verified. <code class="language-plaintext highlighter-rouge">a347</code> is new here; its map entry puts
+it 8.8 km southwest.</p>
+
+<p><strong>Where the node stops, on my scale.</strong> On my
+SDR <code class="language-plaintext highlighter-rouge">d61f</code>’s median read +0.2, +0.1 and 0.0 dB in the three hours, with a
+spread of 0.74 dB over 522 packets, and the node’s own median for it
+was -8.0 dB in every half hour of its turn: a steady signal, sitting at
+about 0 dB on my scale, through both turns. The node decoded 59 and 78
+of its packets an hour against my SDR’s 154 to 198, about 40%. A
+receiver that gets about 40% of a steady signal is at its limit, so a
+node on this antenna stops at about 0 dB on my scale. My decoder’s
+halfway point is -6 dB, so the SDR leads by about 6 dB. The weaker
+repeaters agree but cannot pin the figure: they swung from hour to hour
+by a factor of 7 or more (<code class="language-plaintext highlighter-rouge">54a4</code> from 15 to 115 an hour, <code class="language-plaintext highlighter-rouge">2d27</code> from 3
+to 52), so only the steady <code class="language-plaintext highlighter-rouge">d61f</code> gives the threshold.</p>
+
+<p><strong>What the node’s own scale says.</strong> The node decoded single packets
+down to -10.25 dB by its own measure, with none of 670 lower, but those
+are a weak path’s best moments. A steady signal it read at -8 dB got
+through about 40% of the time, so in practice it performs close to the
+SX1262’s -7.5 dB rating. Its scale reads about 8 dB below mine for the
+same signal. Each radio measures SNR against its own receiver’s noise,
+so the offset is most likely how much more noise the node’s receiver
+adds; part of it could be a difference in how the two estimate SNR,
+which stepping the node down behind the attenuator would separate.
+Decoder against decoder, the chip needs about 2 dB less SNR than mine;
+receiver against receiver, mine is about 8 dB quieter, which leaves the
+SDR 6 dB ahead. The node’s medians for weak
+repeaters are pulled up toward its floor because it logs only what it
+decodes.</p>
+
+<p><strong>The night before agrees.</strong> My SDR’s fixed-gain hour on the same chain,
+00:57 to 01:57 UTC on 2026-12-26, read <code class="language-plaintext highlighter-rouge">d61f</code> at +3.0 dB and <code class="language-plaintext highlighter-rouge">54a4</code> at
+-1.2 dB, a stronger evening. Matching rates there puts the node’s limit
+near +3 dB on my scale, within the few dB a day’s propagation moves
+these paths, and gives the same lead of about 6 dB.</p>
+
+<p><strong>One limit on the figure.</strong> The receivers took turns rather than
+listening together, so a shift of a dB or so in <code class="language-plaintext highlighter-rouge">d61f</code> between the turns
+would not show. Stepping the node down behind the attenuator, by
+itself, would tie the two scales exactly.</p>
+
+<p><strong>The strong repeater runs the other way.</strong> The node logged 206 of
+<code class="language-plaintext highlighter-rouge">7e55</code>’s packets an hour against my decoder’s 190, as it did on the
+stubby. My decoder misses some strong frames, likely ones that overlap
+others; it is an open item for the decoder, not a sensitivity result.</p>
+
+<p>The splitter matters for any comparison like this. During the eight
+hours the splitter sat ahead of tuner 1, costing 6 dB in a receiver
+limited by its own noise: <code class="language-plaintext highlighter-rouge">d61f</code> read -2.2 to -3.2 dB there against
++3.0 dB without it, and <code class="language-plaintext highlighter-rouge">e0f8</code> and <code class="language-plaintext highlighter-rouge">2d27</code> all but vanished. Only the
+chain without the splitter compares with the node.</p>
+
+<h2 id="alternatives">What else could explain the matches</h2>
+
+<ul>
+  <li><strong>Chance.</strong> Twelve random templates per detection give the spread of
+scores that content unrelated to the signal produces at that spot. The
+lowest true score is 10.6 standard deviations above their mean.</li>
+  <li><strong>A strong frame’s leftovers.</strong> Hits inside a decoded frame’s airtime
+come from its own data chirps, and I set them aside. The seven matches
+sit before the relay, where nothing strong was being received.</li>
+  <li><strong>The gain control.</strong> This recording used the receiver’s automatic
+gain control, which could change level after a strong frame. The
+matches come before strong frames, not after.</li>
+  <li><strong>Shared content.</strong> Packets that share most of their bytes score high
+against each other. In every match the true content scores higher.</li>
+</ul>
+
+<h2 id="cant-say">What I can’t say yet</h2>
+
+<ul>
+  <li><strong>Whose the rest of the hour’s weak copies are.</strong> <code class="language-plaintext highlighter-rouge">25be</code>’s own hash
+ranks first before 45 of the 87 relays it fed
+(<a href="#live-hour">the hour’s search</a>); the other 42 are most likely
+neighbors’ copies of the same packet, or too weak to read the hash.
+Most copies behind <code class="language-plaintext highlighter-rouge">f9d5</code>, <code class="language-plaintext highlighter-rouge">960d</code> and <code class="language-plaintext highlighter-rouge">2eec</code> rank at random.</li>
+  <li><strong>Exactly where a node’s limit sits on my listener’s scale.</strong> About
+0 dB, from how much of the steady <code class="language-plaintext highlighter-rouge">d61f</code> the node decoded, the two
+receivers taking turns rather than listening together. The node
+decoded none of <code class="language-plaintext highlighter-rouge">e0f8</code>, <code class="language-plaintext highlighter-rouge">2d27</code> or <code class="language-plaintext highlighter-rouge">25be</code> on the vertical in two hours;
+whether it ever would, on a better evening, is open.</li>
+  <li><strong>Why the front-end setting mattered so much.</strong> The two-minute
+recording ran with the receiver’s LNA (low-noise amplifier) at
+reduction state 4 and the hour at state 0. The weak repeaters gained
+10 to 20 dB between the two, while the nearby repeater read +11 dB in
+both, which fits a signal near +38 dB that stays above my estimate’s
+ceiling either way. I have not yet compared the two settings on the
+same traffic.</li>
+  <li><strong>Carrier offsets of the weak matches.</strong> A start one sample late
+looks the same as one bin (488 Hz) more carrier offset, and only the
+two start-of-frame downchirps break that tie, which they cannot do at
+these levels. Decoded frames have their offsets measured (<a href="#carrier-offset">above</a>); the
+weak matches do not.</li>
+  <li><strong>Who sent most weak copies.</strong> The hash ranking reads a sender only
+where its signal carries the one byte that differs. Over the hour it
+named <code class="language-plaintext highlighter-rouge">25be</code> before about half its relays and <code class="language-plaintext highlighter-rouge">f9d5</code> four times;
+<code class="language-plaintext highlighter-rouge">960d</code> and <code class="language-plaintext highlighter-rouge">2eec</code> ranked first twice and once, too few to call, and a
+content match by itself names the packet, not the station.</li>
+  <li><strong>Where these repeaters are.</strong> A path hash is a short prefix of a
+repeater’s public key and can be shared by several nodes. <code class="language-plaintext highlighter-rouge">960d</code> and
+<code class="language-plaintext highlighter-rouge">2eec</code> have one map entry each and <code class="language-plaintext highlighter-rouge">f9d5</code>, now confirmed on the air,
+none; positions for those rest on the map until a signed advert is
+heard.</li>
+</ul>
+
+<h2 id="next">What’s next</h2>
+
+<p>Left to do, if another radio experiment does not get there first:</p>
+
+<ul>
+  <li><strong>The front-end setting, compared on the same traffic</strong>: short
+captures alternating LNA states 0 and 4, scored on a repeater that holds
+steady at +3 dB.</li>
+  <li><strong>The preamble scan and content search over the hour</strong>, with the timing
+of detections against decoded frames compared with a uniform-in-time
+null.</li>
+  <li><strong>My node’s own threshold, exactly</strong>, by putting it behind the step
+attenuator on the antenna, by itself, and stepping the strong
+repeater down through its decode limit. The node and the SDR are never
+connected to the antenna together.</li>
+  <li><strong>Why my decoder misses strong frames</strong> the node decodes, about a
+third of <code class="language-plaintext highlighter-rouge">7e55</code>’s.</li>
+  <li><strong>Rebroadcasts after the relay</strong>, other repeaters’ copies of the same
+packet, which carry one unknown hash to test against all 256.</li>
+</ul>
+
+<p><strong>Still running.</strong> The exact-content search is running over the three
+hours my SDR recorded right after the node’s turn, twice. One run uses a
+new version written to be more efficient: it stops early on detections
+that fail against the first few random templates, skips detections
+inside decoded frames, and searches only behind repeaters this station
+never decodes. On the two-minute recording it found the same 7 matches
+as the original, at the same z values. The other run uses the original
+exhaustive version, to check the new one on a full hour. A dated update
+below will add both sets of results and compare them.</p>
+
+<h2 id="update-2026-12-28">Update: three more hours, from the faster search (2026-12-28)</h2>
+
+<p>The faster search (<code class="language-plaintext highlighter-rouge">precursor_fast.py</code>) finished on the three hours my
+SDR recorded alone on the vertical, 00:34 to 03:34 UTC on December 27,
+right after the <a href="#reference-node">node’s turn</a>. It used the same match
+rule as <a href="#live-hour">the fixed-gain hour</a>: z above 6 against random
+content and no other packet scoring as high.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Hour</th>
+      <th>Relays searched</th>
+      <th>Detections</th>
+      <th>Matched</th>
+      <th>Searches per detection</th>
+      <th>Run time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>First</td>
+      <td>275</td>
+      <td>677</td>
+      <td>347</td>
+      <td>36.2</td>
+      <td>306.6 min</td>
+    </tr>
+    <tr>
+      <td>Second</td>
+      <td>263</td>
+      <td>668</td>
+      <td>377</td>
+      <td>39.1</td>
+      <td>303.7 min</td>
+    </tr>
+    <tr>
+      <td>Third</td>
+      <td>498</td>
+      <td>1,167</td>
+      <td>631</td>
+      <td>37.3</td>
+      <td>441.4 min</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Relays searched are the decoded relays whose
+previous hop my SDR never decoded as a relay in that hour; detections
+are preamble detections in the 3 s before them; matched are those whose
+exact content was the relayed packet’s. Searches per detection is the
+cost the new version cuts: it stops early when the first random
+templates already fail. Each hour ran on one processor core, three at
+once on a four-core laptop.</p>
+
+<p>The <a href="#hash-ranking">hash ranking</a> over every match, with the four- and
+six-byte forms of one hash merged and one-byte paths left out:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Previous hop</th>
+      <th>Hours found</th>
+      <th>Copies ranked</th>
+      <th>Its own hash first of 256</th>
+      <th>In the top 5</th>
+      <th>Top 5 expected by chance</th>
+      <th>Chance of that many firsts</th>
+      <th>Copy SNR when first, median and range</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>all three</td>
+      <td>348</td>
+      <td>149</td>
+      <td>215</td>
+      <td>6.8</td>
+      <td>about 1 in 10^257</td>
+      <td>-16.4 dB (-19.3 to -10.4)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code></td>
+      <td>all three</td>
+      <td>495</td>
+      <td>71</td>
+      <td>113</td>
+      <td>9.7</td>
+      <td>about 1 in 10^84</td>
+      <td>-10.0 dB (-18.2 to -3.3)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code></td>
+      <td>third only</td>
+      <td>67</td>
+      <td>36</td>
+      <td>41</td>
+      <td>1.3</td>
+      <td>about 1 in 10^67</td>
+      <td>-11.2 dB (-14.6 to -8.6)</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">960d</code></td>
+      <td>all three</td>
+      <td>29</td>
+      <td>0</td>
+      <td>1</td>
+      <td>0.6</td>
+      <td>not unusual</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>Five others</td>
+      <td> </td>
+      <td>1 to 5 each</td>
+      <td>0 to 2 each</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> As in the fixed-gain hour: each copy’s true
+sender hash is ranked against all 256 values of its byte, 1 best.
+Chance puts it first once in 256 and in the top 5 about 2% of the time.
+The chance column is the probability of at least that many firsts if
+the copies carried no trace of the sender. The one-byte <code class="language-plaintext highlighter-rouge">25</code> ranked
+first in 33 of 73 and is not counted, since <code class="language-plaintext highlighter-rouge">2587</code> shares it.</p>
+
+<p><strong>What it shows.</strong></p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">25be</code> transmits all night and is never decoded.</strong> It ranks first
+in 43% of its copies, 34, 47 and 68 per hour, on 149 different
+relays. That is the fixed-gain hour’s 45 of 87 relays again, over
+three more hours.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">e0f8</code> was named in the hour the decoder lost it.</strong> My SDR decoded it as a
+relay 5 times in the first hour, once in the second and not at all
+in the third. In the third hour its own hash ranks first in 36 of 67
+weak copies, at a median -11.2 dB, 5 dB under my decoder. Its path
+crosses a ridge 40 m above the sightline, which leaves it close to
+the limit in any hour.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">f9d5</code> is on the air</strong>, with 71 firsts where chance expects 1.9,
+but only 14% of its copies rank first, so most are neighbors relaying
+the same flood. The fixed-gain hour had 4 firsts in 66.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">960d</code> is still not its own copy</strong>, first in none of 29. <code class="language-plaintext highlighter-rouge">01a9</code>
+and <code class="language-plaintext highlighter-rouge">fb1c</code> ranked first in 2 of 4 copies each in the third hour, too
+few to call.</li>
+</ul>
+
+<p><strong>The original version on these hours is not done.</strong> Its first run used
+<code class="language-plaintext highlighter-rouge">precursor.py</code>’s default, which scores every detection against the
+previous-hop content of every other packet in the hour, 440 to 730 of
+them, not the <code class="language-plaintext highlighter-rouge">--others 10</code> it ran with on the fixed-gain hour. After
+7 hours it had written nothing; at that rate it needed a week or more
+per hour on my old laptop, far from my estimate of about a day, so I
+stopped it. The plan now:</p>
+
+<ol>
+  <li><code class="language-plaintext highlighter-rouge">precursor_fast.py</code> on the fixed-gain hour, <code class="language-plaintext highlighter-rouge">hour-2026-12-26</code>,
+where the original finished with <code class="language-plaintext highlighter-rouge">--others 10</code> in about 19 hours.</li>
+  <li><code class="language-plaintext highlighter-rouge">precursor.py --others 10</code> on the three night hours, about a day.</li>
+</ol>
+
+<p>A later update will compare the faster version with itself and the
+original with itself across the two recordings (matches, z values,
+the ranking), and the two versions on each recording, run time
+included.</p>
+
+<p><strong>The code is public:</strong> <a href="https://github.com/hatandspecs/SDRMeshcoreListenerPy">SDRMeshcoreListenerPy</a>. Its
+<code class="language-plaintext highlighter-rouge">docs/reproduce.md</code> gives each experiment above as commands, the files
+they write and the result to compare against.</p>
+
+<h2 id="update-2026-12-30">Update: the faster search checked against the original (2026-12-30)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">precursor.py --others 10</code> finished on the fixed-gain hour
+(<code class="language-plaintext highlighter-rouge">hour-2026-12-26</code>) and, at 14:29 UTC on December 30, on the three
+night hours, after about 33 hours each, three at once at the lowest
+priority. <code class="language-plaintext highlighter-rouge">precursor_fast.py</code> had already run on all four. Detections
+are matched across the two by frame time, sender and detection time.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Recording</th>
+      <th>Original detections / matches</th>
+      <th>Faster detections / matches</th>
+      <th>Tested by both</th>
+      <th>Different verdict</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed-gain hour</td>
+      <td>2,548 / 781</td>
+      <td>687 / 363</td>
+      <td>687</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Night, first hour</td>
+      <td>1,697 / 639</td>
+      <td>677 / 347</td>
+      <td>677</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Night, second hour</td>
+      <td>1,767 / 744</td>
+      <td>668 / 377</td>
+      <td>668</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>Night, third hour</td>
+      <td>3,109 / 1,034</td>
+      <td>1,167 / 631</td>
+      <td>1,167</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> Detections are preamble detections in the 3 s
+before a decoded relay; matches are those whose exact content is the
+relayed packet’s (<a href="#content-search">content search</a>). The faster
+version searches fewer on purpose: only relays whose previous hop my
+SDR never decoded as a relay that hour, and no detection inside decoded
+airtime. Tested by both counts detections in both outputs. A different
+verdict would mean the faster version’s gated controls changed an
+outcome. Every detection the faster version tested, the original
+tested too.</p>
+
+<ul>
+  <li><strong>Zero disagreements in 3,199 detections.</strong> Every faster match is an
+original match, and the median z difference on the fixed-gain hour
+is 0.0.</li>
+  <li><strong>The original’s extra matches are the stations the faster version
+skips by design.</strong> At night, 1,062 matches, 1,023 of them on
+previous hops decoded as a relay that hour: <code class="language-plaintext highlighter-rouge">a347</code> 329, <code class="language-plaintext highlighter-rouge">7e55</code> 160,
+<code class="language-plaintext highlighter-rouge">2d27</code> 148, <code class="language-plaintext highlighter-rouge">e0f8</code> 64 (first and second hours only), <code class="language-plaintext highlighter-rouge">54a4</code> 42,
+<code class="language-plaintext highlighter-rouge">d61f</code> 23, counting the 2-byte form of each hash only. On the fixed-gain
+hour their z runs 6 to 542, median 52: strong, ordinary copies of
+stations already heard.</li>
+  <li><strong>The remaining 39 are on searched senders but skipped detections:</strong>
+<code class="language-plaintext highlighter-rouge">f9d5</code> 26, <code class="language-plaintext highlighter-rouge">25be</code> 5, <code class="language-plaintext highlighter-rouge">e0f8</code> 3 (third hour), <code class="language-plaintext highlighter-rouge">960d</code> 2, and one each of
+<code class="language-plaintext highlighter-rouge">fb60</code>, <code class="language-plaintext highlighter-rouge">fb1c</code> and <code class="language-plaintext highlighter-rouge">01a9</code>. On the fixed-gain hour the nine of this
+kind were all inside decoded airtime. Against 666 original matches
+for <code class="language-plaintext highlighter-rouge">f9d5</code> and 382 for <code class="language-plaintext highlighter-rouge">25be</code>, the loss is 4% and 1%.</li>
+</ul>
+
+<p>The <a href="#hash-ranking">hash ranking</a> on the fixed-gain hour, over the
+output of each version:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Previous hop</th>
+      <th>Original: copies, first, top 5</th>
+      <th>Faster: copies, first, top 5</th>
+      <th>Top 5 by chance (faster)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>101, 45, 56</td>
+      <td>113, 45, 57</td>
+      <td>2.2</td>
+    </tr>
+    <tr>
+      <td>One-byte <code class="language-plaintext highlighter-rouge">25</code></td>
+      <td>34, 21, 26</td>
+      <td>40, 22, 29</td>
+      <td>0.8</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code></td>
+      <td>66, 4, 8</td>
+      <td>67, 5, 11</td>
+      <td>1.3</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">960d</code></td>
+      <td>24, 2, 2</td>
+      <td>26, 2, 2</td>
+      <td>0.5</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">2eec</code></td>
+      <td>5, 1, 1</td>
+      <td>6, 1, 1</td>
+      <td>0.1</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> As in the <a href="#update-2026-12-28">night ranking</a>:
+first means the copy’s own hash byte beat the other 255 values, top 5
+by chance is copies times 5/256. 240 copies were ranked by both, all
+240 at the same rank. The copy counts differ because <code class="language-plaintext highlighter-rouge">hash_rank.py</code>
+keeps one frame per detection, the highest z: in the original, a
+stronger match on a decoded sender’s frame can claim a detection that
+the faster version, never having searched that frame, ranks under
+<code class="language-plaintext highlighter-rouge">25be</code> or <code class="language-plaintext highlighter-rouge">f9d5</code>.</p>
+
+<ul>
+  <li><strong>Every conclusion holds.</strong> <code class="language-plaintext highlighter-rouge">25be</code> ranks first in 45 copies either
+way, <code class="language-plaintext highlighter-rouge">f9d5</code> is real but rarely its own copy, <code class="language-plaintext highlighter-rouge">960d</code> and <code class="language-plaintext highlighter-rouge">2eec</code> are
+too few to call.</li>
+  <li><strong>So the <a href="#update-2026-12-28">night table</a> and the fixed-gain hour
+compare fairly</strong>, faster against faster: <code class="language-plaintext highlighter-rouge">25be</code> first in 40% of its
+copies on the fixed-gain hour and 43% at night.</li>
+</ul>
+
+<p>Run time: about 19 hours for the original on the fixed-gain hour
+against 117.8 minutes for the faster version on two workers. The
+night originals ran three at once on the four-thread laptop, about 33
+hours each, against 5.1 to 7.4 hours.</p>
+
+<p><code class="language-plaintext highlighter-rouge">hash_rank.py</code> on the night originals is running; a later update
+compares their ranking with the faster version’s.</p>
+
+<h2 id="update-2026-12-31">Update: the ranking on the original search, all four hours (2026-12-31)</h2>
+
+<p><code class="language-plaintext highlighter-rouge">hash_rank.py</code> finished on the night originals at 10:21 UTC on
+December 31, after 9.4, 9.5 and 12.6 hours for the three hours, run
+together at the lowest priority. Same default as the
+<a href="#update-2026-12-28">night ranking</a>: senders never decoded as a relay
+that hour, 4- and 6-byte forms merged, one-byte hashes left out.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Previous hop</th>
+      <th>Copies, faster / original</th>
+      <th>First, faster / original</th>
+      <th>Top 5, original</th>
+      <th>Top 5 by chance</th>
+      <th>p (first), original</th>
+      <th>Median SNR when first</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">25be</code></td>
+      <td>348 / 337</td>
+      <td>149 / 149</td>
+      <td>214</td>
+      <td>6.6</td>
+      <td>1e-260</td>
+      <td>-16.4 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">f9d5</code></td>
+      <td>495 / 426</td>
+      <td>71 / 61</td>
+      <td>94</td>
+      <td>8.3</td>
+      <td>2e-73</td>
+      <td>-10.0 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">e0f8</code> (third hour)</td>
+      <td>67 / 65</td>
+      <td>36 / 36</td>
+      <td>41</td>
+      <td>1.3</td>
+      <td>5e-69</td>
+      <td>-11.3 dB</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">960d</code></td>
+      <td>29 / 29</td>
+      <td>0 / 0</td>
+      <td>1</td>
+      <td>0.6</td>
+      <td>1</td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">fb1c</code>, <code class="language-plaintext highlighter-rouge">01a9</code>, <code class="language-plaintext highlighter-rouge">f094</code>, <code class="language-plaintext highlighter-rouge">2eec</code>, <code class="language-plaintext highlighter-rouge">fb60</code>, <code class="language-plaintext highlighter-rouge">0662</code></td>
+      <td>1 to 5 each</td>
+      <td>0 to 3</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Reading the table.</strong> As in the <a href="#update-2026-12-28">night ranking</a>:
+first means the copy’s own hash byte beat the other 255 values, top 5
+by chance is copies times 5/256, and p is the chance of that many
+firsts if the hash were no better than a random candidate. SNR is on
+the SDR scale, where decoding needs about -6 dB.</p>
+
+<ul>
+  <li><strong>Same rank on all 981 copies both rankings hold.</strong> The differences
+are only in which bursts each search credits to whom.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">25be</code> and <code class="language-plaintext highlighter-rouge">e0f8</code> are unchanged.</strong> <code class="language-plaintext highlighter-rouge">25be</code> keeps all 149 firsts, 33
+of 94, 47 of 122 and 69 of 121 by hour. With the fixed-gain hour’s
+45 of 101, also from the original, it is first in 194 of 438 copies,
+44%, across four hours on two nights.</li>
+  <li><strong>133 copies are in the faster ranking only.</strong> In 131 the original
+searched a relay the faster version skips and found a better content
+match for the same burst, median z 66 higher, on a previous hop
+decoded as a relay that hour: <code class="language-plaintext highlighter-rouge">e0f8</code> 29 (first and second hours),
+<code class="language-plaintext highlighter-rouge">2d27</code> 28, <code class="language-plaintext highlighter-rouge">a347</code> 27, <code class="language-plaintext highlighter-rouge">7e55</code> 14, <code class="language-plaintext highlighter-rouge">54a4</code> 11, <code class="language-plaintext highlighter-rouge">d61f</code> 5, plus one-byte
+forms. <code class="language-plaintext highlighter-rouge">hash_rank.py</code> keeps the highest-z match per detection, as
+<a href="#update-2026-12-30">on the fixed-gain hour</a>, so those bursts leave
+the table. <code class="language-plaintext highlighter-rouge">f9d5</code> loses 89 copies this way, 14 of them firsts;
+<code class="language-plaintext highlighter-rouge">25be</code> 15, one first.</li>
+  <li><strong>34 copies are in the original ranking only</strong>, the skipped
+detections of <a href="#update-2026-12-30">December 30</a>: <code class="language-plaintext highlighter-rouge">f9d5</code> 20 (4
+firsts), <code class="language-plaintext highlighter-rouge">25be</code> 4 (1 first), and a few single ones.</li>
+  <li><strong>The 14 reassigned <code class="language-plaintext highlighter-rouge">f9d5</code> firsts are probably still <code class="language-plaintext highlighter-rouge">f9d5</code>.</strong> In 11
+of them <code class="language-plaintext highlighter-rouge">f9d5</code> is in the better-matching packet’s path, mostly
+directly ahead of the hop credited, for example
+<code class="language-plaintext highlighter-rouge">... 2eec f9d5 e0f8 7e55</code> credited to <code class="language-plaintext highlighter-rouge">e0f8</code>. The search credits a
+burst to the hop just before the decoded relay. <code class="language-plaintext highlighter-rouge">f9d5</code>’s own copy
+two hops back carries the same content and <code class="language-plaintext highlighter-rouge">f9d5</code>’s hash, and the
+ranking finds the hash. Three of the 14 have no <code class="language-plaintext highlighter-rouge">f9d5</code> in that path
+and are unexplained.</li>
+</ul>
+
+<p>So the faster search’s shortcut costs <code class="language-plaintext highlighter-rouge">f9d5</code> some credit and changes
+nothing about <code class="language-plaintext highlighter-rouge">25be</code> or <code class="language-plaintext highlighter-rouge">e0f8</code>. The open question moves to attribution:
+a burst ahead of a decoded relay can come from any earlier hop in the
+path, not only the last one. Ranking each burst against every hop of
+the path would settle it.</p>
+
+<!-- Next dated update goes here. -->
+
+  </main>
+
+  
+  
+  <section id="comments" style="margin-top: 3rem;">
+    <hr>
+    <h2 style="font-size: 1.4rem;">Comments &amp; Feedback</h2>
+    <script src="https://giscus.app/client.js"
+      data-repo="hatandspecs/hamradio"
+      data-repo-id="R_kgDOUZyF0g"
+      data-category="General"
+      data-category-id="DIC_kwDOUZyF0s4DFi8b"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="preferred_color_scheme"
+      data-lang="en"
+      crossorigin="anonymous"
+      async>
+    </script>
+  </section>
+  
+
+  <footer>
+    <hr>
+    <p>© 2027 Natale (KD3CCO)</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/medium-zoom/dist/medium-zoom.min.js"></script>
+  <script>
+    mediumZoom('img:not(.no-zoom)');   // no-zoom: linked map screenshots, which open the live map instead
+  </script>
+
+  
+
+  <script data-goatcounter="https://hamradio.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
+
+  
+  <script>
+    fetch('https://hamradio.goatcounter.com/counter/' + encodeURIComponent(location.pathname.replace(/\/$/, '')) + '.json')
+      .then(r => r.json())
+      .then(data => {
+        var el = document.getElementById('gc-view-count');
+        if (el) el.textContent = data.count + ' views';
+      })
+      .catch(function() {});
+  </script>
+  
+</body>
+</html>
